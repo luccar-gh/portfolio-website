@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>InSight — Carlos Lucero</title>
+    <meta
+      name="description"
+      content="InSight — a co-design game that helps Danish municipalities and communication centers map and reduce friction in their assistive-aid workflows. A systems-design project at the Technical University of Denmark."
+    />
+    <meta name="author" content="Carlos Lucero" />
+    <meta name="theme-color" content="#FAFAF7" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="InSight — Carlos Lucero" />
+    <meta property="og:description" content="A co-design game for mapping and improving public-service workflows. Systems-design project at the Technical University of Denmark." />
+    <meta property="og:locale" content="en_US" />
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@luccar_x" />
+    <meta name="twitter:title" content="InSight — Carlos Lucero" />
+    <meta name="twitter:description" content="A co-design game for mapping and improving public-service workflows." />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/switzer-400.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/switzer-500.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/styles/reset.css" />
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+  </head>
+  <body>
+    <main class="page project-detail">
+      <header class="masthead grid" role="banner">
+        <div class="masthead__index">
+          <a class="t-label" href="/">&larr; Index</a>
+        </div>
+        <div class="masthead__where t-label t-muted">Copenhagen, DK</div>
+        <div class="masthead__clock t-meta">P02 / 2026</div>
+      </header>
+
+      <section class="block grid" aria-labelledby="p-title">
+        <div class="block__num t-num">P02</div>
+        <h1 class="statement t-statement" id="p-title">InSight</h1>
+      </section>
+
+      <section class="block grid" aria-label="Project metadata">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-meta">
+          <h2 class="sr-only">Metadata</h2>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Course</p>
+            <p class="t-lede">Holistic Design of Engineering Systems</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Institution</p>
+            <p class="t-lede">Technical University of Denmark</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Year</p>
+            <p class="t-lede">2026</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Role</p>
+            <p class="t-lede">Group project &mdash; seven authors</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block grid" aria-labelledby="p-summary">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-prose">
+          <h2 class="sr-only" id="p-summary">Summary</h2>
+          <p class="t-lede">
+            A semester-long systems-design project for two Danish public
+            clients, reframing a slow, fragmented public service into a problem
+            of coordination &mdash; and answering it not with new technology but
+            with a co-design game that lets the people inside the system map and
+            repair their own workflows.
+          </p>
+
+          <p class="t-body">
+            Visually impaired citizens in Denmark wait six to twelve months for
+            state-provided assistive aids, far beyond the eight-week legal
+            deadline. Working with Hillerød Communication Center (CKU Hillerød)
+            and Rudersdal Municipality, we set out to find where the time goes.
+          </p>
+
+          <p class="t-body">
+            We combined desk research with field work: interviews with IBOS and
+            visually impaired users, and cold-calling fourteen municipalities
+            and communication centers to secure stakeholder meetings. The early
+            instinct &mdash; build a better assistive device &mdash; dissolved
+            as the evidence pointed elsewhere.
+          </p>
+
+          <p class="t-body">
+            The core issue was organizational, not technological. Cases stall in
+            the hand-offs between municipalities, communication centers, and
+            doctors, and every municipality structures the process differently,
+            so no single &ldquo;ideal&rdquo; workflow could be imposed. Using
+            systems thinking and the N-model, we treated it as a wicked problem
+            and reframed the brief: design a flexible tool that lets stakeholders
+            see and reduce friction in their own processes.
+          </p>
+
+          <p class="t-body">
+            That tool became InSight &mdash; a tabletop design game. Participants
+            pick a real process, map the stakeholders, tasks, inputs, outputs,
+            and timings, mark the friction points, and use prompt cards drawn
+            from lean, systems-engineering, and behavioral-design theory to
+            brainstorm fixes. It works as a boundary object: a shared surface
+            where people who each see only part of the system can reconstruct the
+            whole together.
+          </p>
+
+          <p class="t-body">
+            We refined it across co-creation workshops with real stakeholders
+            from CKU Hillerød and Rudersdal Municipality. The first sessions
+            exposed usability problems; we simplified the rules, added a video
+            guide, and moved the map to a wall with a dedicated note-taker. Tacit
+            knowledge normalized in everyday work surfaced, and participants were
+            surprised how many dependencies hid inside &ldquo;simple&rdquo;
+            workflows.
+          </p>
+
+          <p class="t-body">
+            InSight ships as an open, print-and-play toolkit &mdash; boards,
+            stakeholder and method cards, task trackers, friction markers
+            &mdash; alongside a landing page that explains the system and hosts
+            the downloads, built with Claude Code and deployed on Vercel. Rather
+            than a one-time analysis, it is a reusable instrument municipalities
+            can run themselves, again and again, as their processes change.
+          </p>
+
+          <p class="t-body">
+            As an exploratory extension, we also prototyped the analysis as a
+            CrewAI multi-agent simulation in Python &mdash; autonomous agents
+            walking a scenario to surface friction points &mdash; testing how
+            far the workflow reasoning could be automated.
+          </p>
+        </div>
+      </section>
+
+      <section class="block grid" aria-label="Resources">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-links">
+          <h2 class="sr-only">Resources</h2>
+          <div class="project-links__group">
+            <p class="t-label t-muted">Links</p>
+            <p class="t-body">
+              <a
+                href="https://qrco.de/bgnxHz"
+                target="_blank"
+                rel="noopener"
+                data-scramble
+                >InSight toolkit &mdash; landing page</a
+              >
+            </p>
+            <p class="t-body">
+              <a
+                href="https://github.com/luccar-gh/CrewAI"
+                target="_blank"
+                rel="noopener"
+                data-scramble
+                >Agent simulation &mdash; GitHub (CrewAI)</a
+              >
+            </p>
+          </div>
+          <div class="project-links__group">
+            <p class="t-label t-muted">Document</p>
+            <p class="t-body">
+              <a href="/assets/projects/insight.pdf" download data-scramble
+                >Project report &mdash; PDF &mdash; 46 MB</a
+              >
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon grid" role="contentinfo">
+        <div class="colophon__lead">
+          <p class="t-label">Index</p>
+          <p class="t-body">
+            <a href="/" data-scramble>&larr; Back to index</a>
+          </p>
+        </div>
+      </footer>
+
+      <aside class="system t-meta" aria-label="Colophon">
+        <span>Set in Switzer</span>
+        <span class="system__sep">&middot;</span>
+        <span>Volume 01</span>
+        <span class="system__sep">&middot;</span>
+        <span>&copy; 2026 Carlos Lucero</span>
+        <span class="system__sep">&middot;</span>
+        <span>Built in Copenhagen</span>
+      </aside>
+    </main>
+    <script src="/scripts/main.js" defer></script>
+  </body>
+</html>

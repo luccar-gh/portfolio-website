@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sustainability of language models — Carlos Lucero</title>
+    <meta
+      name="description"
+      content="Life-cycle sustainability assessment of language models. A master's project at the Technical University of Denmark measuring the environmental, economic, and social impact of a language model from a single training run to a global fleet."
+    />
+    <meta name="author" content="Carlos Lucero" />
+    <meta name="theme-color" content="#FAFAF7" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Sustainability of language models — Carlos Lucero" />
+    <meta property="og:description" content="Life-cycle assessment of a language model across environmental, economic, and social impact. Master's project at the Technical University of Denmark." />
+    <meta property="og:locale" content="en_US" />
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@luccar_x" />
+    <meta name="twitter:title" content="Sustainability of language models — Carlos Lucero" />
+    <meta name="twitter:description" content="Life-cycle assessment of a language model across environmental, economic, and social impact." />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/switzer-400.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/switzer-500.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/styles/reset.css" />
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+  </head>
+  <body>
+    <main class="page project-detail">
+      <header class="masthead grid" role="banner">
+        <div class="masthead__index">
+          <a class="t-label" href="/">&larr; Index</a>
+        </div>
+        <div class="masthead__where t-label t-muted">Copenhagen, DK</div>
+        <div class="masthead__clock t-meta">P01 / 2026</div>
+      </header>
+
+      <section class="block grid" aria-labelledby="p-title">
+        <div class="block__num t-num">P01</div>
+        <h1 class="statement t-statement" id="p-title">
+          Sustainability of language models
+        </h1>
+      </section>
+
+      <section class="block grid" aria-label="Project metadata">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-meta">
+          <h2 class="sr-only">Metadata</h2>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Course</p>
+            <p class="t-lede">Quantitative methods to assess sustainability</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Institution</p>
+            <p class="t-lede">Technical University of Denmark</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Year</p>
+            <p class="t-lede">2026</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Role</p>
+            <p class="t-lede">Group project &mdash; four authors</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block grid" aria-labelledby="p-summary">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-prose">
+          <h2 class="sr-only" id="p-summary">Summary</h2>
+          <p class="t-lede">
+            A full life-cycle assessment of the sustainability of language
+            models, using a small language model as a measurable proxy for
+            large-scale systems. The work spans environmental, economic, and
+            social impact &mdash; from a single training run to the aggregate
+            footprint of a global fleet.
+          </p>
+
+          <p class="t-body">
+            Language models are being woven into global digital infrastructure
+            faster than their costs are understood. The brief was to quantify
+            those costs across the full life cycle: not to estimate them in the
+            abstract, but to measure a real model end to end and reason from
+            there to production scale.
+          </p>
+
+          <p class="t-body">
+            We framed the work as a life-cycle assessment with defined
+            functional units &mdash; one training run and one inference &mdash;
+            and drew the system boundary around the operational phase, where
+            energy use concentrates, excluding hardware manufacture and
+            decommissioning. The object of study was a character-level,
+            decoder-only GPT-style transformer of roughly 6.5 million
+            parameters, trained on the Tiny Shakespeare dataset on a single
+            laptop.
+          </p>
+
+          <p class="t-body">
+            Energy and power were measured directly with CodeCarbon on an NVIDIA
+            RTX 3060, and emissions derived from the Danish DK2 electricity mix
+            &mdash; a weighted average of about 0.059 kg CO<sub>2</sub>e per kWh,
+            dominated by wind and low-carbon imports.
+          </p>
+
+          <p class="t-body">
+            From a baseline configuration we ran five single-parameter
+            scenarios, isolating the parameters that drive impact: training
+            iterations, embedding dimension, and batch size for training, and
+            prompt length and generated tokens for inference. Each run was
+            costed against AWS EC2 on-demand pricing as a cloud reference, and
+            translated into human-health terms through a
+            disability-adjusted-life-year impact factor.
+          </p>
+
+          <p class="t-body">
+            To judge whether the impact was &ldquo;safe&rdquo;, we placed it
+            inside a planetary boundary: a grandfathering allocation of the
+            1.5&nbsp;&deg;C carbon budget that attributes one percent to AI and
+            assumes a million global training runs a year, giving a boundary of
+            roughly 330 kg CO<sub>2</sub>e per run. We then compared the small
+            model against a production-scale system using EcoLogits data for
+            Mistral Large 2.
+          </p>
+
+          <p class="t-body">
+            Training dominates the life cycle. A single training run emitted
+            about 0.15 g CO<sub>2</sub>e &mdash; some 45,000 times a single
+            inference at 0.0000033 g &mdash; and scaling the architecture or
+            training duration raised both emissions and cloud cost in near
+            proportion. Every scenario sat several orders of magnitude below the
+            330 kg boundary.
+          </p>
+
+          <p class="t-body">
+            The headline finding is one of scale. For a single model the impact
+            is negligible; across a global fleet, millions of concurrent
+            deployments compound local compute into real environmental and
+            health burdens that fall hardest on communities near power
+            generation and hardware mining. The practical levers are
+            right-sizing architectures to the task, scheduling heavy training on
+            low-carbon grids, and cutting wasted training cycles &mdash; and,
+            longer term, narrowing, slowing, and closing the resource loop
+            through specialized models, open weights, and hardware recycling.
+            All of it set against the rebound effect, where cheaper inference
+            drives enough new demand to erase the per-prompt savings.
+          </p>
+        </div>
+      </section>
+
+      <section class="block grid" aria-label="Document">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-download">
+          <h2 class="sr-only">Document</h2>
+          <p class="t-label t-muted">Document</p>
+          <p class="t-body">
+            <a
+              href="/assets/projects/language-models-sustainability.pdf"
+              download
+              data-scramble
+              >Final report &mdash; PDF &mdash; 613 KB</a
+            >
+          </p>
+        </div>
+      </section>
+
+      <footer class="colophon grid" role="contentinfo">
+        <div class="colophon__lead">
+          <p class="t-label">Index</p>
+          <p class="t-body">
+            <a href="/" data-scramble>&larr; Back to index</a>
+          </p>
+        </div>
+      </footer>
+
+      <aside class="system t-meta" aria-label="Colophon">
+        <span>Set in Switzer</span>
+        <span class="system__sep">&middot;</span>
+        <span>Volume 01</span>
+        <span class="system__sep">&middot;</span>
+        <span>&copy; 2026 Carlos Lucero</span>
+        <span class="system__sep">&middot;</span>
+        <span>Built in Copenhagen</span>
+      </aside>
+    </main>
+    <script src="/scripts/main.js" defer></script>
+  </body>
+</html>
