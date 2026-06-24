@@ -416,6 +416,154 @@
   opacity: 0.5;
 }
 
+/* projects strip (08) — tira de auto-scroll; recuadros = enlaces reales.
+   Misma técnica que .marquee, pero las celdas son navegables. */
+
+.projects {
+  grid-column: 2 / span 11;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--space-40),
+    #000 calc(100% - var(--space-40)),
+    transparent 100%
+  );
+}
+
+.projects__track {
+  display: inline-flex;
+  align-items: stretch;
+  white-space: nowrap;
+  animation: projects-scroll 80s linear infinite;
+  will-change: transform;
+}
+
+/* pausa al hover o foco de teclado dentro de la tira */
+.projects:hover .projects__track,
+.projects:focus-within .projects__track {
+  animation-play-state: paused;
+}
+
+@keyframes projects-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* celda = recuadro fiel al sistema: 1px, esquinas rectas, sin sombra */
+.project-cell {
+  flex: 0 0 auto;
+  /* margin (no gap) para que el bucle a -50% sea sin costura */
+  margin-inline-end: var(--space-24);
+  width: clamp(280px, 26vw, 360px);
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-40);
+  padding: var(--space-24);
+  border: var(--rule-width) solid var(--rule);
+  white-space: normal;
+  transition: border-color 320ms var(--ease), transform 360ms var(--ease);
+}
+
+.project-cell:hover,
+.project-cell:focus-visible {
+  border-color: var(--ink);
+}
+
+.project-cell__title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.project-cell__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.project-cell__desc {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* sin animación: scroll manual y se oculta el set duplicado */
+  .projects {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .projects__track {
+    animation: none;
+  }
+
+  .project-cell[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* project detail page — reaprovecha .page/.block/.statement/type roles */
+
+.project-detail .masthead__index a {
+  border-bottom-color: transparent;
+}
+
+.project-detail .masthead__index a:hover,
+.project-detail .masthead__index a:focus-visible {
+  border-bottom-color: var(--ink);
+}
+
+.project-meta {
+  grid-column: 2 / span 11;
+  display: grid;
+  grid-template-columns: 3.5fr 3fr 1.5fr 3fr;
+  column-gap: var(--grid-gutter);
+  row-gap: var(--space-40);
+  padding-top: var(--space-16);
+  border-top: var(--rule-width) solid var(--rule);
+}
+
+.project-meta__item .t-label {
+  margin-bottom: var(--space-16);
+}
+
+.project-prose {
+  grid-column: 3 / span 8;
+}
+
+.project-prose p + p {
+  margin-top: var(--space-24);
+}
+
+.project-prose .t-lede {
+  margin-bottom: var(--space-40);
+}
+
+.project-download,
+.project-links {
+  grid-column: 3 / span 8;
+}
+
+.project-links__group + .project-links__group {
+  margin-top: var(--space-40);
+}
+
+.project-links .t-label {
+  margin-bottom: var(--space-16);
+}
+
+.project-links p.t-body + p.t-body {
+  margin-top: var(--space-16);
+}
+
 /* tablet — ajustes para 641–1024px */
 
 @media (min-width: 641px) and (max-width: 1024px) {
@@ -459,10 +607,19 @@
   .index,
   .capabilities,
   .languages,
+  .projects,
+  .project-meta,
+  .project-prose,
+  .project-download,
+  .project-links,
   .colophon__lead,
   .colophon__col {
     grid-column: 1 / -1;
     text-align: left;
+  }
+
+  .project-meta {
+    grid-template-columns: 1fr 1fr;
   }
 
   .masthead__where,

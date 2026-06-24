@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Computational data analysis — Carlos Lucero</title>
+    <meta
+      name="description"
+      content="Two case studies for a computational data analysis course at the Technical University of Denmark: sparse high-dimensional regression with Elastic Net, and representation learning on human biosignals with PCA, CCA, t-SNE and UMAP."
+    />
+    <meta name="author" content="Carlos Lucero" />
+    <meta name="theme-color" content="#FAFAF7" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Computational data analysis — Carlos Lucero" />
+    <meta property="og:description" content="Two case studies: sparse high-dimensional regression and biosignal representation learning. Technical University of Denmark." />
+    <meta property="og:locale" content="en_US" />
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@luccar_x" />
+    <meta name="twitter:title" content="Computational data analysis — Carlos Lucero" />
+    <meta name="twitter:description" content="Two case studies: sparse high-dimensional regression and biosignal representation learning." />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/switzer-400.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/switzer-500.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/styles/reset.css" />
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+  </head>
+  <body>
+    <main class="page project-detail">
+      <header class="masthead grid" role="banner">
+        <div class="masthead__index">
+          <a class="t-label" href="/">&larr; Index</a>
+        </div>
+        <div class="masthead__where t-label t-muted">Copenhagen, DK</div>
+        <div class="masthead__clock t-meta">P03 / 2026</div>
+      </header>
+
+      <section class="block grid" aria-labelledby="p-title">
+        <div class="block__num t-num">P03</div>
+        <h1 class="statement t-statement" id="p-title">
+          Computational data analysis
+        </h1>
+      </section>
+
+      <section class="block grid" aria-label="Project metadata">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-meta">
+          <h2 class="sr-only">Metadata</h2>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Course</p>
+            <p class="t-lede">02582 Computational Data Analysis</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Institution</p>
+            <p class="t-lede">Technical University of Denmark</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Year</p>
+            <p class="t-lede">2026</p>
+          </div>
+          <div class="project-meta__item">
+            <p class="t-label t-muted">Role</p>
+            <p class="t-lede">Group project &mdash; three authors</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block grid" aria-labelledby="p-summary">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-prose">
+          <h2 class="sr-only" id="p-summary">Summary</h2>
+          <p class="t-lede">
+            Two case studies applying rigorous, validation-first machine
+            learning to two very different problems &mdash; predicting from more
+            features than observations, and finding structure in noisy human
+            biosignals.
+          </p>
+
+          <p class="t-body">
+            The first case was a regression problem deep in the curse of
+            dimensionality: 100 features against only 100 observations, where
+            ordinary least squares overfits completely. We built an Elastic Net
+            pipeline &mdash; KNN imputation for the roughly 15% of missing
+            entries, robust scaling, one-hot encoding of categoricals &mdash; and
+            tuned it inside a nested cross-validation so hyperparameters never
+            saw the test fold. The model converged to a pure LASSO, keeping 26 of
+            115 coefficients and reaching an honestly estimated RMSE of 27.55.
+          </p>
+
+          <p class="t-body">
+            The second case was a representation-learning study of the
+            EmoPairCompete biosignals &mdash; heart rate, electrodermal
+            activity, skin temperature &mdash; recorded from 26 people during a
+            stressful team puzzle. The question was whether physiological stress
+            is separable from rest, against the large differences between
+            individuals. We compared PCA, CCA, t-SNE and UMAP across three
+            standardization pipelines, validated throughout with
+            leave-one-subject-out cross-validation so a person's identity could
+            not leak across folds.
+          </p>
+
+          <p class="t-body">
+            The findings were as much methodological as empirical. Inter-subject
+            variability dominated &mdash; about 45% of variance between people
+            versus 2% between task phases &mdash; so the stress signal only
+            emerged after removing each person's baseline, lifting
+            phase-prediction accuracy from 48% to roughly 57% and pointing to
+            phasic electrodermal activity as the key channel. Non-linear
+            embeddings added nothing over PCA, indicating an approximately linear
+            signal, and in-sample canonical correlations overstated the
+            physiology&ndash;emotion link by a factor of two until subject-level
+            validation cut them down.
+          </p>
+
+          <p class="t-body">
+            Across both cases the throughline was discipline about
+            generalization: nested and leave-one-subject-out cross-validation,
+            leakage-free preprocessing, and reporting the honest number rather
+            than the flattering one.
+          </p>
+        </div>
+      </section>
+
+      <section class="block grid" aria-label="Resources">
+        <div class="block__num t-num" aria-hidden="true"></div>
+        <div class="project-links">
+          <h2 class="sr-only">Resources</h2>
+          <div class="project-links__group">
+            <p class="t-label t-muted">Links</p>
+            <p class="t-body">
+              <a
+                href="https://github.com/albertcasajuana01/cda_case2"
+                target="_blank"
+                rel="noopener"
+                data-scramble
+                >Case 2 &mdash; code (GitHub)</a
+              >
+            </p>
+          </div>
+          <div class="project-links__group">
+            <p class="t-label t-muted">Documents</p>
+            <p class="t-body">
+              <a href="/assets/projects/cda-case1.pdf" download data-scramble
+                >Case 1 &mdash; regression &mdash; PDF &mdash; 151 KB</a
+              >
+            </p>
+            <p class="t-body">
+              <a href="/assets/projects/cda-case2.pdf" download data-scramble
+                >Case 2 &mdash; representation learning &mdash; PDF &mdash; 879
+                KB</a
+              >
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon grid" role="contentinfo">
+        <div class="colophon__lead">
+          <p class="t-label">Index</p>
+          <p class="t-body">
+            <a href="/" data-scramble>&larr; Back to index</a>
+          </p>
+        </div>
+      </footer>
+
+      <aside class="system t-meta" aria-label="Colophon">
+        <span>Set in Switzer</span>
+        <span class="system__sep">&middot;</span>
+        <span>Volume 01</span>
+        <span class="system__sep">&middot;</span>
+        <span>&copy; 2026 Carlos Lucero</span>
+        <span class="system__sep">&middot;</span>
+        <span>Built in Copenhagen</span>
+      </aside>
+    </main>
+    <script src="/scripts/main.js" defer></script>
+  </body>
+</html>
