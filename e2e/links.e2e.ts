@@ -18,7 +18,9 @@ const FILE = /\.(txt|md|json|pdf|zip|png|svg|ico)$/;
 
 /** the site's own addresses printed in a text, as paths, without closing punctuation */
 const ownPaths = (text: string) =>
-	[...text.matchAll(OWN)].map((m) => (m[1] ?? '/').replace(/[.,;:]+$/, '') || '/');
+	[...text.matchAll(OWN)].map(
+		(m) => (m[1] ?? '/').replace(/\?.*$/, '').replace(/[.,;:]+$/, '') || '/'
+	);
 
 test('every link on the site and every address given to agents exists', async ({
 	page,

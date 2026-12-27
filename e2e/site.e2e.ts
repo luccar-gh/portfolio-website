@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** The page is prerendered; listeners attach on hydration. The visitor's clock only ticks after mount. */
@@ -837,6 +838,22 @@ test.describe('portfolio', () => {
 		await expect(page.locator('html')).toHaveClass(/clear/);
 		await page.keyboard.press('Escape');
 		await expect(page.locator('html')).not.toHaveClass(/clear/);
+	});
+
+	test('a shared link says both sentences, and its image has the address of its version', async ({
+		page,
+		request
+	}) => {
+		await page.goto('/');
+		const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
+		expect(await meta('og:description')).toBe(
+			'I design things and build them myself, with no handoff in between. Product, code and AI, start to finish.'
+		);
+		const image = new URL((await meta('og:image'))!);
+		const file = await request.get(image.pathname + image.search);
+		expect(file.headers()['content-type']).toBe('image/png');
+		const hash = createHash('sha256').update(await file.body());
+		expect(image.searchParams.get('v')).toBe(hash.digest('hex').slice(0, 8));
 	});
 
 	test('agent files are served and generated from content', async ({ request }) => {

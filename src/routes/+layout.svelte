@@ -19,6 +19,7 @@
 	import Pencil, { pencilPress } from '#lib/sections/Pencil.svelte';
 	import Eraser from '#lib/sections/Eraser.svelte';
 	import { eggs, eggsOff } from '#lib/state/eggs.svelte.ts';
+	import og from '#lib/data/og.json';
 	import { sfx, type Sound } from '#lib/sound/sfx.svelte.ts';
 
 	let { children }: LayoutProps = $props();
@@ -175,8 +176,9 @@
 	<link rel="icon" href={favicon} type="image/svg+xml" />
 	<meta name="theme-color" content={defaultPalette.colors.bg} />
 	<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
-	<!-- the share image, made by scripts/og.ts (pnpm gen:og) from the same content -->
-	<meta property="og:image" content="{SITE_URL}/og.png" />
+	<!-- the share image, made by scripts/og.ts (pnpm gen:og) from the same content; WhatsApp,
+	     LinkedIn and the rest keep an image by its address, so a new one gets a new v -->
+	<meta property="og:image" content="{SITE_URL}/og.png?v={og.v}" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="{profile.headline.join(' ')} {profile.status}." />
