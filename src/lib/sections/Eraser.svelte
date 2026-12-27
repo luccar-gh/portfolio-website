@@ -4,16 +4,15 @@
 	page's own background. The background and its grid are the canvas, so they stay.
 	What is rubbed out belongs to the page, not the screen: scroll and it stays where it
 	was rubbed. Stop for a moment and it is over: the page comes back in a few hard steps.
-	With a mouse, never while a button is held (that is the pencil, a drag or a
-	selection). On a touch screen a finger rubbed fast from side to side does it
-	(Carlos, 26 Dec 2026), the touch version of the shake; then the page holds still
-	while the finger rubs. The nav and Clear mode sit above it.
+	Only with a mouse, never while a button is held (that is the pencil, a drag or a
+	selection), and off on a phone (eggsOff, state/eggs.svelte.ts). The nav and Clear
+	mode sit above it.
 	The harder it is rubbed, the bigger it gets (Carlos, 27 Dec 2026): the eraser grows in
 	whole pixels and rubs out a wider square, and shrinks back as it slows down.
 -->
 <script lang="ts">
 	import { palette } from '#lib/state/palette.svelte.ts';
-	import { eggs } from '#lib/state/eggs.svelte.ts';
+	import { eggs, eggsOff } from '#lib/state/eggs.svelte.ts';
 	import { sfx } from '#lib/sound/sfx.svelte.ts';
 	import { ERASER_PIXELS, ERASER_TIP, eraserSvg } from '#lib/design/cursor.ts';
 
@@ -98,70 +97,9 @@
 		if (run < RUN) return;
 		turns = [...turns.filter((p) => now - p.t < WINDOW), { t: now, x }];
 		const xs = turns.map((p) => p.x);
-		if (turns.length >= TURNS && Math.max(...xs) - Math.min(...xs) < SPAN) start(x, y);
+		if (turns.length >= TURNS && Math.max(...xs) - Math.min(...xs) < SPAN && !eggsOff())
+			start(x, y);
 	}
-
-	/*
-	 * A finger: rubbed fast from side to side on the page, the same turns as a shake. Not
-	 * on what a finger already moves sideways (a row of cards, the stamps, a post-it) or
-	 * on a control. Once the eraser is out the page holds still under it, and a finger
-	 * put back down before it rests keeps rubbing.
-	 */
-	let finger: { id: number; x: number } | null = null;
-	const SIDEWAYS =
-		'a, button, input, textarea, select, label, summary, canvas, [role="button"], [role="tab"], .rail, .note, [data-no-pencil]';
-	function ontouchstart(e: TouchEvent) {
-		finger = null;
-		if (e.touches.length !== 1) return;
-		const t = e.target as Element | null;
-		if (!t || (!rubbing && t.closest(SIDEWAYS))) return;
-		const p = e.touches[0];
-		finger = { id: p.identifier, x: p.clientX };
-		dir = 0;
-		runFrom = p.clientX;
-		turns = [];
-		if (rubbing) {
-			clearTimeout(rest);
-			rubbing.last = { x: p.clientX, y: p.clientY };
-			at = { x: p.clientX, y: p.clientY };
-		}
-	}
-	function ontouchmove(e: TouchEvent) {
-		const p = finger && [...e.changedTouches].find((t) => t.identifier === finger!.id);
-		if (!p || !finger) return;
-		if (rubbing) {
-			if (e.cancelable) e.preventDefault();
-			at = { x: p.clientX, y: p.clientY };
-			const from = rubbing.last;
-			push(Math.hypot(p.clientX - from.x, p.clientY - from.y), e.timeStamp);
-			rub(p.clientX, p.clientY);
-			return;
-		}
-		const dx = p.clientX - finger.x;
-		finger.x = p.clientX;
-		watch(p.clientX, p.clientY, dx, e.timeStamp);
-	}
-	function ontouchend(e: TouchEvent) {
-		if (!finger || ![...e.changedTouches].some((t) => t.identifier === finger!.id)) return;
-		finger = null;
-		if (rubbing) {
-			clearTimeout(rest);
-			rest = setTimeout(finish, REST);
-		}
-	}
-	// touchmove has to be able to stop the scroll, so it is not passive
-	$effect(() => {
-		addEventListener('touchstart', ontouchstart, { passive: true });
-		addEventListener('touchmove', ontouchmove, { passive: false });
-		addEventListener('touchend', ontouchend);
-		addEventListener('touchcancel', ontouchend);
-		return () => {
-			removeEventListener('touchstart', ontouchstart);
-			removeEventListener('touchmove', ontouchmove);
-			removeEventListener('touchend', ontouchend);
-			removeEventListener('touchcancel', ontouchend);
-		};
-	});
 
 	function start(x: number, y: number) {
 		turns = [];
@@ -186,8 +124,7 @@
 		square(x, y);
 		sfx.play('peel');
 		eggs.find('eraser');
-		// a finger still on the glass keeps it out until it lifts
-		if (!finger) rest = setTimeout(finish, REST);
+		rest = setTimeout(finish, REST);
 	}
 
 	/**
@@ -282,12 +219,7 @@
 	});
 </script>
 
-<svelte:window
-	{onpointermove}
-	{onscroll}
-	onpointerdown={(e) => e.pointerType !== 'touch' && finish()}
-	onblur={finish}
-/>
+<svelte:window {onpointermove} {onscroll} onpointerdown={finish} onblur={finish} />
 
 {#if at}
 	<img

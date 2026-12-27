@@ -5,7 +5,7 @@
 	import { EGGS, eggs } from '#lib/state/eggs.svelte.ts';
 </script>
 
-<!-- the last line of the page: the motto, who and where, and how many of the hidden things you found -->
+<!-- the last line of the page: the motto, who and where, and how many of the hidden things you found. A phone has none to find: it says where they are -->
 <footer class="colophon" data-x="Colophon">
 	<div class="wrap row">
 		<p class="pixel sign">
@@ -16,8 +16,12 @@
 			<span>© 2026 {profile.name} · Built in {profile.location.city}</span>
 		</p>
 		<p class="pixel eggs" data-x="Eggs">
-			<span>{eggs.all ? 'All easter eggs found' : 'Easter eggs found'}</span>
-			<span class="sr-only">, {eggs.found.length} of {EGGS.length}</span>
+			<span class="count">
+				{eggs.all ? 'All easter eggs found' : 'Easter eggs found'}<span class="sr-only">
+					, {eggs.found.length} of {EGGS.length}
+				</span>
+			</span>
+			<span class="hint">Open this on a desktop to find the easter eggs.</span>
 			<span class="set" aria-hidden="true">
 				{#each EGGS as e (e.id)}
 					<span
@@ -71,6 +75,19 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
+	}
+	.hint {
+		display: none;
+		text-wrap: balance;
+	}
+	/* where the eggs are off: the same query as EGGS_OFF in state/eggs.svelte.ts */
+	@media (hover: none) and (pointer: coarse), (max-width: 43.98rem) {
+		.count {
+			display: none;
+		}
+		.hint {
+			display: inline;
+		}
 	}
 	.set {
 		display: inline-flex;

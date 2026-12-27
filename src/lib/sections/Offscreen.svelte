@@ -43,6 +43,35 @@
 		hold: () => !!focus
 	});
 
+	/*
+	 * Under a finger, on a phone or a tablet, there is no belt: a short row that holds
+	 * still, as many stamps as fit, each one to tap, and the arrows deal the next ones
+	 * (Carlos, 27 Dec 2026). The belt there was 96 stamps moved by script on every frame:
+	 * they blinked out, came back and raced. Here nothing moves unless an arrow is tapped,
+	 * and only the stamps on show exist.
+	 */
+	let touch = $state(false);
+	$effect(() => {
+		const mq = matchMedia('(pointer: coarse), (max-width: 43.98rem)');
+		const read = () => (touch = mq.matches);
+		read();
+		mq.addEventListener('change', read);
+		return () => mq.removeEventListener('change', read);
+	});
+	let rowWidth = $state(0);
+	let first = $state(0);
+	const scale = $derived(phone.on ? 0.72 : 1);
+	const fit = $derived(
+		rowWidth ? Math.max(2, 1 + Math.floor((rowWidth - 136 * scale) / (SLOT * scale))) : 4
+	);
+	const dealt = $derived(
+		Array.from({ length: fit }, (_, i) => ordered[(first + i) % ordered.length])
+	);
+	const turn = (dir: 1 | -1) => {
+		if (touch) first = (first + dir * fit + ordered.length) % ordered.length;
+		else belt.nudge(dir);
+	};
+
 	// the key counts its own shapes from the data
 	const of = (k: Place['kind']) => travel.places.filter((p) => p.kind === k);
 	const based = of('based')[0];
@@ -145,27 +174,29 @@
 						{#if !showAlbum}
 							<button
 								class="pxbtn turn"
-								onclick={() => belt.nudge(-1)}
-								aria-label="Previous stamp"
+								onclick={() => turn(-1)}
+								aria-label={touch ? 'Previous stamps' : 'Previous stamp'}
 								data-sfx="step"
 							>
 								←
 							</button>
 							<button
 								class="pxbtn turn"
-								onclick={() => belt.nudge(1)}
-								aria-label="Next stamp"
+								onclick={() => turn(1)}
+								aria-label={touch ? 'Next stamps' : 'Next stamp'}
 								data-sfx="step"
 							>
 								→
 							</button>
-							<button
-								class="pxbtn turn"
-								onclick={() => (belt.running = !belt.running)}
-								data-sfx={belt.running ? 'off' : 'on'}
-							>
-								{belt.running ? 'Pause' : 'Play'}
-							</button>
+							{#if !touch}
+								<button
+									class="pxbtn turn"
+									onclick={() => (belt.running = !belt.running)}
+									data-sfx={belt.running ? 'off' : 'on'}
+								>
+									{belt.running ? 'Pause' : 'Play'}
+								</button>
+							{/if}
 						{/if}
 						<button
 							class="pxbtn"
@@ -197,6 +228,26 @@
 										{/each}
 									</div>
 								</section>
+							{/each}
+						</div>
+					{:else if touch}
+						<div
+							class="hand"
+							role="group"
+							aria-label="Stamps"
+							bind:clientWidth={rowWidth}
+							style:--stamp-k={scale}
+							style:--fit={fit}
+						>
+							{#each dealt as p, i (p.id)}
+								<div class={['slot', { on: focus === p.id }]} style:z-index={i + 1}>
+									<Stamp
+										place={p}
+										index={place.get(p.id) ?? 0}
+										active={focus === p.id}
+										onselect={() => select(p.id)}
+									/>
+								</div>
 							{/each}
 						</div>
 					{:else}
@@ -365,19 +416,6 @@
 		cursor: grabbing;
 		user-select: none;
 	}
-	/*
-	 * A finger only taps a stamp: it never drags the row, which drifts by itself (Carlos,
-	 * 27 Dec 2026). A vertical swipe that starts on it still scrolls the page.
-	 */
-	@media (pointer: coarse) {
-		.strip {
-			overflow-x: hidden;
-			touch-action: pan-y;
-			user-select: none;
-			-webkit-user-select: none;
-			-webkit-touch-callout: none;
-		}
-	}
 	.slot {
 		position: relative;
 		flex: none;
@@ -385,18 +423,35 @@
 	.slot + .slot {
 		margin-left: -32px;
 	}
+	/* the row that holds still: the overlap takes up what is left, so it ends on both margins */
+	.hand {
+		display: flex;
+		padding-block: calc(var(--spacing) * 3);
+		isolation: isolate;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+	.hand .slot + .slot {
+		margin-left: calc((100% - 136px * var(--stamp-k) * var(--fit)) / (var(--fit) - 1));
+	}
 	/* the next stamp covers the last 32 px: the words wrap before it */
-	.track :global(:is(.name, .meta)) {
+	:is(.track, .hand) :global(:is(.name, .meta)) {
 		max-width: calc(100% - 17px);
 	}
 	/* the next stamp covers the right 32 px: strike the postmark where it shows */
-	.track :global(.postmark) {
+	:is(.track, .hand) :global(.postmark) {
 		right: calc(var(--pm-x) + 34px);
 	}
-	.slot:hover,
 	.slot:focus-within,
 	.slot.on {
 		z-index: 100 !important;
+	}
+	/* a finger leaves its hover behind on the last thing it tapped */
+	@media (hover: hover) {
+		.slot:hover {
+			z-index: 100 !important;
+		}
 	}
 	/* sheets sit side by side when they fit: small continents share a row */
 	.album {
@@ -424,9 +479,8 @@
 
 	/*
 	 * A phone: the short version. The tally is six small figures in two rows (the notes
-	 * wait for a wider screen), the sentence above it goes, and the stamps drift by,
-	 * edge to edge and smaller, each one to tap, so the belt's buttons and the album go
-	 * too. With reduced motion the belt stands still, so its buttons stay.
+	 * wait for a wider screen), the sentence above it goes, and the stamps are
+	 * smaller, a row that holds still with its two arrows, and the album goes.
 	 */
 	@media (max-width: 43.98rem) {
 		.grid {
@@ -459,22 +513,6 @@
 		}
 		.ctl > :not(.turn) {
 			display: none;
-		}
-		@media (prefers-reduced-motion: no-preference) {
-			.ctl {
-				display: none;
-			}
-		}
-		/* smaller stamps, so a screen holds more of them: four and a bit (Carlos, 26 Dec 2026) */
-		.strip {
-			--stamp-k: 0.72;
-		}
-		.strip {
-			margin-inline: calc(var(--spacing) * -3);
-		}
-		.slot + .slot,
-		.copy + .copy {
-			margin-left: calc(-32px * 0.72);
 		}
 	}
 </style>

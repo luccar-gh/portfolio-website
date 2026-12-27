@@ -18,7 +18,7 @@
 	import Sticker from '#lib/sections/Sticker.svelte';
 	import Pencil, { pencilPress } from '#lib/sections/Pencil.svelte';
 	import Eraser from '#lib/sections/Eraser.svelte';
-	import { eggs } from '#lib/state/eggs.svelte.ts';
+	import { eggs, eggsOff } from '#lib/state/eggs.svelte.ts';
 	import { sfx, type Sound } from '#lib/sound/sfx.svelte.ts';
 
 	let { children }: LayoutProps = $props();
@@ -34,7 +34,8 @@
 	 *
 	 * Clicking fast trips acid mode: five palette changes inside two seconds and the
 	 * colors run through the rainbow while the sticker lands. Clicks during the trip
-	 * slap more stickers. Reduced motion: no rainbow, the sticker only.
+	 * slap more stickers. Reduced motion: no rainbow, the sticker only. On a phone there is
+	 * no acid mode, like the other eggs: every tap is a palette change.
 	 */
 	const BURST = 5;
 	const WINDOW = 2000;
@@ -82,6 +83,7 @@
 		const dragged = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4;
 		if (dragged && window.getSelection()?.toString()) return;
 		if (tripping) return stick(e.clientX, e.clientY);
+		if (eggsOff()) return palette.next({ x: e.clientX, y: e.clientY });
 		const now = performance.now();
 		burst = burst.filter((b) => now - b < WINDOW);
 		burst.push(now);

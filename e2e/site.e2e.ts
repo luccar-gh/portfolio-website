@@ -266,7 +266,12 @@ test.describe('portfolio', () => {
 		test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
 		/** a real touch, so the browser scrolls when the page lets it */
-		async function swipe(page: Page, from: [number, number], to: [number, number]) {
+		async function swipe(
+			page: Page,
+			from: [number, number],
+			to: [number, number],
+			rest = 300 // time for a scroll, had there been one
+		) {
 			const cdp = await page.context().newCDPSession(page);
 			const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: [number, number]) =>
 				cdp.send('Input.dispatchTouchEvent', {
@@ -279,7 +284,7 @@ test.describe('portfolio', () => {
 					from[0] + ((to[0] - from[0]) * i) / 12,
 					from[1] + ((to[1] - from[1]) * i) / 12
 				]);
-			await page.waitForTimeout(300); // time for a scroll, had there been one
+			await page.waitForTimeout(rest);
 			await send('touchEnd');
 			await cdp.detach();
 		}
@@ -289,6 +294,28 @@ test.describe('portfolio', () => {
 		};
 		const middle = (l: Locator) =>
 			l.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+
+		test('the easter eggs are off, and the footer says to look on a desktop', async ({ page }) => {
+			await open(page);
+			const html = page.locator('html');
+			const [x, y] = [180, 100]; // empty page, beside the clock
+			// a finger held still brings out no pencil
+			await swipe(page, [x, y], [x, y]);
+			await swipe(page, [x, y], [x, y], 700);
+			// five fast taps are five palette changes, not acid mode
+			const before = await html.getAttribute('data-palette');
+			for (let i = 0; i < 6; i++) await page.touchscreen.tap(x, y);
+			await expect(html).not.toHaveAttribute('data-palette', before ?? 'none');
+			await expect(page.locator('.acid')).toHaveCount(0);
+			// nor does a finger rubbed from side to side erase
+			for (let i = 0; i < 4; i++) await swipe(page, [x - 40, y], [x + 40, y], 0);
+			await expect(page.locator('.pencil-layer, .eraser-layer')).toHaveCount(0);
+			const line = page.locator('[data-x="Eggs"]');
+			await expect(line.getByText('Open this on a desktop')).toBeVisible();
+			await expect(line.getByText('Easter eggs found')).toBeHidden();
+			await expect(line.locator('.egg')).toHaveCount(3);
+			await expect(line.locator('[data-found="true"]')).toHaveCount(0);
+		});
 
 		test('a post-it follows the finger and the page holds still, up to the edge', async ({
 			page
@@ -310,24 +337,55 @@ test.describe('portfolio', () => {
 			expect(await page.evaluate(() => scrollY)).toBe(y);
 		});
 
-		test('a finger taps a stamp and never drags the row, and still scrolls the page', async ({
-			page
-		}) => {
+		test('the stamps hold still under a finger, which only taps them', async ({ page }) => {
 			await open(page);
-			const strip = page.locator('#offscreen .strip');
-			await middle(strip);
+			const row = page.locator('#offscreen .hand');
+			await middle(row);
 			await page.waitForLoadState('networkidle');
-			await middle(strip);
-			const at = () => strip.evaluate((el) => el.scrollLeft);
-			const [x, y] = await centre(strip);
-			const before = await at();
+			await middle(row);
+			const stamps = row.locator('.stamp');
+			const names = () => stamps.evaluateAll((l) => l.map((s) => s.getAttribute('aria-label')));
+			/** where each stamp's slot is in the row, on every frame for a while: one place each */
+			const places = (ms: number) =>
+				row.evaluate(async (el, ms) => {
+					const seen = new Set<string>();
+					const end = performance.now() + ms;
+					while (performance.now() < end) {
+						const at = el.getBoundingClientRect().left;
+						seen.add(
+							[...el.querySelectorAll('.slot')]
+								.map((s) => Math.round(s.getBoundingClientRect().left - at))
+								.join()
+						);
+						await new Promise(requestAnimationFrame);
+					}
+					return [...seen];
+				}, ms);
+			const dealt = await names();
+			expect(dealt).toHaveLength(4);
+			const [x, y] = await centre(row);
+
+			// tapped over and over, and swiped sideways: the same stamps in the same places
+			const watching = places(2500);
+			for (const i of [0, 1, 2, 3, 2, 2, 2, 0]) {
+				const b = (await stamps.nth(i).boundingBox())!;
+				await page.touchscreen.tap(b.x + 20, b.y + 60);
+			}
+			await expect(stamps.nth(0)).toHaveAttribute('aria-pressed', 'true');
+			await expect(row.locator('.stamp[aria-pressed="true"]')).toHaveCount(1);
 			await swipe(page, [x + 120, y], [x - 120, y]);
-			// a hand on it stops the drift, so what is left is a pixel or two
-			expect(Math.abs((await at()) - before)).toBeLessThan(10);
+			expect(await watching).toHaveLength(1);
+			expect(await names()).toEqual(dealt);
 
-			await page.touchscreen.tap(x, y);
-			await expect(strip.locator('.stamp[aria-pressed="true"]')).not.toHaveCount(0);
+			// an arrow deals the next ones, and back
+			await page.getByRole('button', { name: 'Next stamps' }).tap();
+			const next = await names();
+			expect(next).toHaveLength(4);
+			expect(next.some((n) => dealt.includes(n))).toBe(false);
+			await page.getByRole('button', { name: 'Previous stamps' }).tap();
+			expect(await names()).toEqual(dealt);
 
+			// a vertical swipe that starts on them scrolls the page
 			const top = await page.evaluate(() => scrollY);
 			await swipe(page, [x, y], [x, y - 200]);
 			expect(await page.evaluate(() => scrollY)).toBeGreaterThan(top + 100);

@@ -210,9 +210,14 @@
 	.stamp.bronze {
 		--meta: var(--obj-ink);
 	}
-	.stamp:hover,
 	.stamp.active {
 		transform: rotate(0deg) translateY(-6px);
+	}
+	/* a mouse only: a finger leaves its hover behind, and the stamp stayed up */
+	@media (hover: hover) {
+		.stamp:hover {
+			transform: rotate(0deg) translateY(-6px);
+		}
 	}
 	.sheet {
 		position: relative;
@@ -272,7 +277,7 @@
 		background-position: 100% 0;
 		pointer-events: none;
 	}
-	@media (prefers-reduced-motion: no-preference) {
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
 		.stamp:is(.gold, .silver, .bronze):hover .paper::after {
 			animation: glint 560ms steps(7) both;
 		}

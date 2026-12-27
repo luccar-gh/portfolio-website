@@ -14,7 +14,7 @@
  * copies are not inert: the edges of the view always show some of them, and a click
  * there has to work like a click on the middle copy.
  *
- * Used by the stamps (Off-screen) and the projects (Work).
+ * Used by the stamps (Off-screen, not on touch: a still row there) and the projects (Work).
  */
 type Options = {
 	/** px from one item to the next */
@@ -143,7 +143,7 @@ export class Belt {
 		};
 	}
 
-	/* hands: wheel and touch scroll natively (the stamps turn touch off in CSS); a mouse drags */
+	/* hands: wheel and touch scroll natively ; a mouse drags */
 	handlers = {
 		onpointerdown: (e: PointerEvent) => {
 			this.#hand();

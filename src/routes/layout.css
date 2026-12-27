@@ -74,7 +74,7 @@
 		-moz-osx-font-smoothing: grayscale;
 		text-rendering: optimizeLegibility;
 		scroll-padding-top: 6rem;
-		/* no double-tap zoom: five quick taps are acid mode, not a zoom (pinch still zooms) */
+		/* no double-tap zoom: quick taps change the palette (pinch still zooms) */
 		touch-action: manipulation;
 	}
 	@media (prefers-reduced-motion: no-preference) {

@@ -2,9 +2,8 @@
 	Easter egg: hold the click down on the page and the cursor turns into a pencil.
 	Move while holding and it draws, in pixels, in the cursor's own color. Let go and
 	the drawing fades. A quick click still changes the palette; clicking fast still trips
-	acid mode (+layout.svelte). On a touch screen a finger held still does the same
-	(Carlos, 26 Dec 2026): once the pencil is out the page holds still while it draws,
-	and a finger that moves first is only scrolling.
+	acid mode (+layout.svelte). For a mouse or a pen on a desktop: a finger
+	only scrolls and taps, and on a phone it is off (eggsOff, state/eggs.svelte.ts).
 -->
 <script module lang="ts">
 	let held = false;
@@ -20,7 +19,7 @@
 <script lang="ts">
 	import { palette } from '#lib/state/palette.svelte.ts';
 	import { cursorColors } from '#lib/design/cursor.ts';
-	import { eggs } from '#lib/state/eggs.svelte.ts';
+	import { eggs, eggsOff } from '#lib/state/eggs.svelte.ts';
 	import { sfx } from '#lib/sound/sfx.svelte.ts';
 
 	type Props = { interactive: string };
@@ -28,8 +27,6 @@
 
 	/** How long the press has to stay still before the pencil comes out. */
 	const HOLD = 320;
-	/** a finger waits a little longer: a tap is longer than a click */
-	const TOUCH_HOLD = 420;
 	/** Pixel size of the lead, in CSS px. */
 	const PX = 3;
 	const LINGER = 500;
@@ -45,7 +42,7 @@
 
 	function onpointerdown(e: PointerEvent) {
 		held = false;
-		if (e.button !== 0 || e.pointerType === 'touch') return;
+		if (e.button !== 0 || e.pointerType === 'touch' || eggsOff()) return;
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		const t = e.target as Element | null;
 		if (!t || t.closest(`${interactive}, [data-no-pencil]`)) return;
@@ -54,54 +51,9 @@
 		timer = setTimeout(start, HOLD);
 	}
 
-	/* a finger: held still, the pencil; moved first, a scroll */
-	let finger: number | null = null;
-	function ontouchstart(e: TouchEvent) {
-		held = false;
-		finger = null;
-		if (e.touches.length !== 1) return finish();
-		const t = e.target as Element | null;
-		if (!t || t.closest(`${interactive}, [data-no-pencil], .rail, .note`)) return;
-		const p = e.touches[0];
-		finger = p.identifier;
-		down = { x: p.clientX, y: p.clientY, id: -1 };
-		clearTimeout(timer);
-		timer = setTimeout(start, TOUCH_HOLD);
-	}
-	function ontouchmove(e: TouchEvent) {
-		const p = [...e.changedTouches].find((t) => t.identifier === finger);
-		if (!p || !down) return;
-		if (!drawing) {
-			if (Math.hypot(p.clientX - down.x, p.clientY - down.y) > 8) cancel();
-			return;
-		}
-		// the pencil is out: this finger draws, the page does not scroll
-		if (e.cancelable) e.preventDefault();
-		line(p.clientX, p.clientY);
-	}
-	function ontouchend(e: TouchEvent) {
-		if ([...e.changedTouches].some((t) => t.identifier === finger)) {
-			finger = null;
-			finish();
-		}
-	}
-	// touchmove has to be able to stop the scroll, so it is not passive
-	$effect(() => {
-		const opts = { passive: false };
-		addEventListener('touchstart', ontouchstart, { passive: true });
-		addEventListener('touchmove', ontouchmove, opts);
-		addEventListener('touchend', ontouchend);
-		addEventListener('touchcancel', ontouchend);
-		return () => {
-			removeEventListener('touchstart', ontouchstart);
-			removeEventListener('touchmove', ontouchmove);
-			removeEventListener('touchend', ontouchend);
-			removeEventListener('touchcancel', ontouchend);
-		};
-	});
-	// a held finger would open the phone's own menu or select a word
+	// a pen held still would open the menu
 	function oncontextmenu(e: Event) {
-		if (drawing || finger !== null) e.preventDefault();
+		if (drawing) e.preventDefault();
 	}
 
 	function start() {
@@ -182,8 +134,8 @@
 <svelte:window
 	{onpointerdown}
 	{onpointermove}
-	onpointerup={(e) => e.pointerType !== 'touch' && finish()}
-	onpointercancel={(e) => e.pointerType !== 'touch' && finish()}
+	onpointerup={finish}
+	onpointercancel={finish}
 	onblur={finish}
 	{oncontextmenu}
 />
@@ -208,6 +160,5 @@
 	:global(html.drawing *) {
 		user-select: none !important;
 		-webkit-user-select: none !important;
-		-webkit-touch-callout: none !important;
 	}
 </style>

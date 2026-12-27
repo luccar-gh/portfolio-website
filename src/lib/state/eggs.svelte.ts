@@ -14,6 +14,14 @@ export const EGGS = [
 
 export type Egg = (typeof EGGS)[number]['id'];
 
+/**
+ * The eggs are for a desktop (Carlos, 27 Dec 2026): on a touch screen or the phone
+ * layout they are off, and the footer says where to find them. Colophon.svelte has the
+ * same query in its CSS. Asked at the gesture, so it follows the window.
+ */
+export const EGGS_OFF = '(hover: none) and (pointer: coarse), (max-width: 43.98rem)';
+export const eggsOff = () => matchMedia(EGGS_OFF).matches;
+
 class Eggs {
 	found = $state<Egg[]>([]);
 	/** the one just found, so the footer can make it jump; cleared after */

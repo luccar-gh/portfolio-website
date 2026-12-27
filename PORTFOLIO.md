@@ -232,15 +232,13 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
 - Lists that would stack into long columns run sideways as rails (`.rail` in
   `layout.css`), edge to edge, the next item peeking in: the four skills, the
   manifesto's twelve, the schools, the patches and the capabilities. The chat's
-  suggested questions are one row. The two belts (case files, stamps) also run
-  edge to edge.
+  suggested questions are one row.
 - The always-on specs and redlines wait for Clear mode, which brings all of them
   back.
 - Left for a wider screen: the job descriptions in the index (names, roles and
   years stay), the schools' caption lines, the sentence under the Method steps, the
   travel intro and the tally's notes, the Anatomy specimen, the favorites machine,
-  and the belts' arrows and Pause (the stamps keep them with reduced motion, where the
-  belt stands still).
+  and the projects belt with its buttons.
 - The hobbies are three small post-its a row. The travel tally is six figures in
   two rows.
 - The Stalker field hides on touch screens, where there is no cursor to label.
@@ -261,9 +259,11 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   room to read with its four questions on the same screen. The visitor's name field
   goes, since it labels a mouse cursor and a phone has none, and all six colors take
   its place on the left of the top bar. There is no bar at the bottom and no section
-  menu: the page is read by scrolling. All three eggs work by touch.
-  Swiping is left for the twelve theses: a finger on the stamps only taps one, the row
-  drifts by itself, and a finger on a post-it moves the note and never the page.
+  menu: the page is read by scrolling. The easter eggs
+  are off, and the footer keeps the three and says to look for them on a desktop.
+  Swiping is left for the twelve theses: the stamps are a row that holds still, four on
+  most phones, each one to tap, with two arrows for the next ones (tablets too: a
+  drifting belt blinked and raced there), and a finger on a post-it moves the note and never the page.
 
 ## 6. The transparency system ("Clear Edition")
 
@@ -376,6 +376,9 @@ llms.txt says all of it, the chat the short form. The footer still signs with it
 Three, and the colophon counts them: "Easter eggs found" and three pixel eggs,
 faint until found, then blue, yellow and red in the order below (the shapes'
 order). Found eggs are kept for the visit only: reload and they hide again.
+They are for a desktop (Carlos, 27 Dec 2026): on a touch screen or the phone layout
+all three are off, and the line over the pixel eggs reads "Open this on a desktop to
+find the easter eggs."
 
 All three unlock **Negativ**, a secret sixth palette. Its swatch waits in the nav
 from the start as an empty dashed square. When the set is complete the page turns
@@ -386,8 +389,7 @@ swatch and part of the click cycle. See `docs/design-system.md` §3.
 1. The pencil (below).
 2. The eraser: shake the mouse, short and fast, and the cursor becomes an
    eraser that rubs the page back to its blank grid. It stays where it rubbed
-   when the page scrolls, then fades in steps. On a touch screen, rub a finger
-   fast from side to side; the page holds still while it erases.
+   when the page scrolls, then fades in steps.
 3. Acid mode, with the sticker: a pixel-art middle-finger sticker gets slapped
    on the page when acid mode trips. Click a sticker to peel it off.
 
@@ -400,10 +402,8 @@ swatch and part of the click cycle. See `docs/design-system.md` §3.
 - The pencil: hold the click down on the page (mouse or pen, about a third of
   a second without moving) and the cursor becomes a pencil that draws pixels in
   the cursor's color. Letting go keeps the drawing a moment, then it fades in
-  hard steps. A quick click still changes the palette. On a touch screen, hold a
-  finger still a little under half a second; then it draws and the page holds
-  still, and a finger that moves first only scrolls.
-- Five quick taps trip acid mode on a phone too: the page turns off double-tap
+  hard steps. A quick click still changes the palette.
+- On a phone every quick tap is a palette change: the page turns off double-tap
   zoom (touch-action: manipulation) so no tap is taken for a zoom.
 - A message for whoever opens DevTools.
 
