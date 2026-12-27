@@ -43,6 +43,27 @@ class Sfx {
 	private waking = false;
 
 	/*
+	 * A phone takes the audio away when it locks, changes app or gets a call, and Safari may
+	 * never give it back to the same context: it stays "interrupted", or says it runs and
+	 * is silent. So it is let go then, and the next tap opens a new one.
+	 */
+	private drop() {
+		const old = this.ctx;
+		this.ctx = this.out = undefined;
+		if (old && old.state !== 'closed') void old.close().catch(() => {});
+	}
+
+	/** Let go of the audio while the page is hidden. Call after mount; returns the cleanup. */
+	watch() {
+		const hide = () => document.visibilityState === 'hidden' && this.drop();
+		document.addEventListener('visibilitychange', hide);
+		return () => {
+			document.removeEventListener('visibilitychange', hide);
+			this.drop();
+		};
+	}
+
+	/*
 	 * Opening the audio device is slow (tens of ms, more on a busy machine) and used to
 	 * happen inside the first click, so the first palette change stuttered. Now the
 	 * first sound opens it after the next frame has painted, then plays: a few ms late,
@@ -115,6 +136,7 @@ class Sfx {
 
 	play(name: Sound, n = 0) {
 		if (!this.on) return;
+		if ((this.ctx?.state as string) === 'interrupted') this.drop();
 		if (
 			!this.ctx &&
 			typeof window !== 'undefined' &&

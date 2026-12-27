@@ -122,7 +122,9 @@
 	.machine {
 		position: relative;
 		display: block;
-		width: calc(100% - 16px);
+		/* the window is as long as the three files above it; the lever stands outside, in
+		   the margin (Carlos, 27 Dec 2026) */
+		width: 100%;
 		text-align: left;
 		color: var(--obj-ink);
 		transition: transform 80ms steps(2);

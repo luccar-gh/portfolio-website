@@ -385,6 +385,95 @@ test.describe('portfolio', () => {
 			}
 		});
 
+		test('a tap sounds, also after the phone has taken the audio away', async ({ page }) => {
+			// listen to what goes to the speaker: the loudest sample since the last look
+			await page.addInitScript(() => {
+				const w = window as unknown as {
+					heard: () => number;
+					contexts: AudioContext[];
+					notes: number;
+				};
+				w.contexts = [];
+				let peak = 0;
+				w.heard = () => {
+					const p = peak;
+					peak = 0;
+					return p;
+				};
+				// every note the page starts, heard or not
+				const start = AudioScheduledSourceNode.prototype.start;
+				w.notes = 0;
+				OscillatorNode.prototype.start = function (this: OscillatorNode, at?: number) {
+					w.notes++;
+					start.call(this, at);
+				};
+				const connect = AudioNode.prototype.connect as (n: AudioNode) => AudioNode;
+				AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
+					if (to instanceof AudioDestinationNode) {
+						const ear = this.context.createAnalyser();
+						w.contexts.push(this.context as AudioContext);
+						connect.call(this, ear);
+						// a trickle far under hearing: with no input at all, the ear would stop
+						// and go on showing the last note
+						const hum = new ConstantSourceNode(this.context, { offset: 1e-6 });
+						connect.call(hum, ear);
+						hum.start();
+						const data = new Float32Array(ear.fftSize);
+						setInterval(() => {
+							if (this.context.state !== 'running') return;
+							ear.getFloatTimeDomainData(data);
+							for (const v of data) peak = Math.max(peak, Math.abs(v));
+						}, 10);
+					}
+					return connect.call(this, to);
+				} as typeof AudioNode.prototype.connect;
+			});
+			await open(page);
+			type Ears = { heard: () => number; contexts: AudioContext[]; notes: number };
+			const heard = () => page.evaluate(() => (window as unknown as Ears).heard());
+			const contexts = () =>
+				page.evaluate(() => (window as unknown as Ears).contexts.map((c) => c.state));
+			const swatch = page.getByRole('button', { name: 'Paper palette' });
+			const other = page.getByRole('button', { name: 'Nacht palette' });
+
+			await swatch.tap();
+			await expect.poll(heard).toBeGreaterThan(0.02);
+			expect(await contexts()).toEqual(['running']);
+
+			// another app, or the lock screen: let go, and back with the next tap
+			await page.evaluate(() => {
+				Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+				document.dispatchEvent(new Event('visibilitychange'));
+				delete (document as unknown as Record<string, unknown>).visibilityState;
+			});
+			await expect.poll(contexts).toEqual(['closed']);
+			await expect.poll(heard).toBeLessThan(0.001);
+			await other.tap();
+			await expect.poll(heard).toBeGreaterThan(0.02);
+
+			// a call: Safari leaves the context interrupted
+			await page.evaluate(() =>
+				Object.defineProperty((window as unknown as Ears).contexts[1], 'state', {
+					value: 'interrupted'
+				})
+			);
+			await expect.poll(heard).toBeLessThan(0.001);
+			await swatch.tap();
+			await expect.poll(heard).toBeGreaterThan(0.02);
+			expect((await contexts())[2]).toBe('running');
+
+			// and off is off
+			await page.locator('.snd').tap();
+			await expect.poll(heard).toBeLessThan(0.001);
+			const notes = () => page.evaluate(() => (window as unknown as Ears).notes);
+			const before = await notes();
+			expect(before).toBeGreaterThan(0);
+			await other.tap();
+			await page.waitForTimeout(400);
+			expect(await notes()).toBe(before);
+			expect(await heard()).toBeLessThan(0.001);
+		});
+
 		test('the hero has one filled button, and all three share their type', async ({ page }) => {
 			await open(page);
 			const look = (l: Locator) =>
@@ -693,6 +782,43 @@ test.describe('portfolio', () => {
 		await page.setViewportSize({ width: 768, height: 1024 });
 		await expect(talk.locator('.chat')).toBeVisible();
 		await expect(talk.getByText('Or ask the human.')).toBeVisible();
+	});
+
+	test('a phone shows the three flags where wider screens show the letters', async ({ page }) => {
+		await open(page);
+		const rows = page.locator('#offscreen .tally .row');
+		for (const [width, flags] of [
+			[375, true],
+			[768, false],
+			[1440, false]
+		] as const) {
+			await page.setViewportSize({ width, height: 900 });
+			for (const [i, name, code] of [
+				[0, 'Denmark', 'DK'],
+				[1, 'Chile', 'CL'],
+				[2, 'Spain', 'ES']
+			] as const) {
+				const value = rows.nth(i).locator('.n');
+				await expect(value.locator('svg')).toBeVisible({ visible: flags });
+				await expect(value.getByText(code, { exact: true })).toBeVisible({ visible: !flags });
+				await expect(value.locator('.sr-only')).toHaveText(name);
+			}
+		}
+	});
+
+	test('the favorites machine is as long as the three files, on every screen', async ({ page }) => {
+		await open(page, '/#talk');
+		for (const width of [320, 375, 430, 700, 768, 1024, 1440, 1920]) {
+			await page.setViewportSize({ width, height: 900 });
+			const files = (await page.locator('#documents').boundingBox())!;
+			const machine = (await page.locator('#talk .window').boundingBox())!;
+			expect([width, machine.x, machine.width]).toEqual([width, files.x, files.width]);
+			// the lever stands in the margin, on the screen
+			const ball = (await page.locator('#talk .ball').boundingBox())!;
+			expect(ball.x + ball.width).toBeLessThan(width);
+			const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+			expect(wide).toBeLessThanOrEqual(width);
+		}
 	});
 
 	test('the pile turns round and the design system has as many layers as the code stack', async ({

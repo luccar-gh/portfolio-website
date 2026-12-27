@@ -4,6 +4,7 @@
 	import SectionHead from './SectionHead.svelte';
 	import Notes from './Notes.svelte';
 	import Stamp from './Stamp.svelte';
+	import Flag, { hasFlag } from './Flag.svelte';
 	import { Belt, untab } from '#lib/state/belt.svelte.ts';
 	import { phone } from '#lib/state/phone.svelte.ts';
 	import {
@@ -189,7 +190,7 @@
 	const of = (k: Place['kind']) => travel.places.filter((p) => p.kind === k);
 	const based = of('based')[0];
 	const row = (label: string, p: Place | undefined) =>
-		p && { label, value: p.code, note: [p.where, p.name].filter(Boolean).join(', ') };
+		p && { label, value: p.code, name: p.name, note: [p.where, p.name].filter(Boolean).join(', ') };
 	const lived = of('lived');
 	// the tally: big value + note, Swiss index style
 	const tally = [
@@ -274,7 +275,15 @@
 							{#each tally as t (t.label)}
 								<div class="row">
 									<dt class="pixel">{t.label}</dt>
-									<dd class="n">{t.value}</dd>
+									<dd class="n">
+										{#if 'name' in t && hasFlag(t.value)}
+											<!-- a phone shows the flag, wider the letters -->
+											<span class="letters">{t.value}</span>
+											<span class="printed">
+												<Flag code={t.value} height={24} /><span class="sr-only">{t.name}</span>
+											</span>
+										{:else}{t.value}{/if}
+									</dd>
 									<dd class="who">{t.note}</dd>
 								</div>
 							{/each}
@@ -491,6 +500,9 @@
 		letter-spacing: -0.03em;
 		font-variant-numeric: tabular-nums;
 	}
+	.printed {
+		display: none;
+	}
 	.who {
 		color: var(--c-muted);
 	}
@@ -623,8 +635,16 @@
 			gap: 4px;
 			padding-block: 0;
 		}
-		.who {
+		.who,
+		.letters {
 			display: none;
+		}
+		/* where he is based, from and rooted: the flag, not two letters (Carlos, 27 Dec 2026),
+		   standing on the line the figures stand on */
+		.printed {
+			display: flex;
+			align-items: center;
+			height: 28px;
 		}
 		.stampbar {
 			margin-top: calc(var(--spacing) * 4);

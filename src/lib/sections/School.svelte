@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
 	import type { Credential } from '#lib/content/work.ts';
-	import { designs } from '#lib/design/stamps.ts';
+	import Flag from './Flag.svelte';
 
 	type Props = { c: Credential };
 	let { c }: Props = $props();
@@ -17,14 +17,6 @@
 	const foil = $derived(
 		c.level === 'Certificate' ? 'bronze' : c.level === 'Exchange' ? 'silver' : 'gold'
 	);
-	/** the flag itself, small, from the stamps' official colors: three constructions */
-	const flag = $derived(c.flag ? { code: c.flag, ...designs[c.flag] } : undefined);
-	/** Chile's star: five points round (6, 6) in its 12 by 12 canton */
-	const star = Array.from({ length: 10 }, (_, i) => {
-		const r = i % 2 ? 1.25 : 3.2;
-		const a = (i * Math.PI) / 5;
-		return `${(6 + r * Math.sin(a)).toFixed(2)},${(6.3 - r * Math.cos(a)).toFixed(2)}`;
-	}).join(' ');
 
 	/**
 	 * The logo loads only when the schools are near the screen, so it is not part of the
@@ -65,26 +57,7 @@
 			<span class="nm">{c.mark}</span>{#if c.mark !== c.name}<span class="sr-only">
 					, {c.name}
 				</span>{/if}
-			{#if flag?.code === 'DK'}
-				<svg class="flag" viewBox="0 0 37 28" width="16" height="12" aria-hidden="true">
-					<rect width="37" height="28" fill={flag.ground} />
-					<rect x="12" width="4" height="28" fill={flag.shape} />
-					<rect y="12" width="37" height="4" fill={flag.shape} />
-				</svg>
-			{:else if flag?.code === 'CH'}
-				<svg class="flag" viewBox="0 0 32 32" width="12" height="12" aria-hidden="true">
-					<rect width="32" height="32" fill={flag.ground} />
-					<rect x="13" y="6" width="6" height="20" fill={flag.shape} />
-					<rect x="6" y="13" width="20" height="6" fill={flag.shape} />
-				</svg>
-			{:else if flag?.code === 'CL'}
-				<svg class="flag" viewBox="0 0 36 24" width="18" height="12" aria-hidden="true">
-					<rect width="36" height="24" fill={flag.ground} />
-					<rect y="12" width="36" height="12" fill={flag.after} />
-					<rect width="12" height="12" fill={flag.shape} />
-					<polygon points={star} fill={flag.emblem} />
-				</svg>
-			{/if}
+			{#if c.flag}<Flag code={c.flag} />{/if}
 		</span>
 		<!-- one line of text, so it wraps between words and the square stays with the first -->
 		<span class="pixel meta">
@@ -136,11 +109,6 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-	}
-	/* a printed flag, 12 px tall at its own proportions, with an ink edge like the foil */
-	.flag {
-		flex: none;
-		outline: 1px solid var(--c-ink);
 	}
 	.nm {
 		font-weight: 650;

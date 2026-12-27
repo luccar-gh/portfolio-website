@@ -223,6 +223,8 @@ palette changes, and every color rule with its test, is in `docs/design-system.m
   the album arpeggiates open and shut, the sticker lands with a "pa!".
 - Quiet, on by default, never before the first gesture. Toggle in the nav or M;
   the choice is remembered.
+- The audio is let go when the page is hidden or a phone interrupts it, and the next
+  tap opens it again. An iPhone on silent keeps the page silent too.
 
 ### 5.7 Phones: the short version
 
@@ -238,10 +240,9 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   back.
 - Left for a wider screen: the job descriptions in the index (names, roles and
   years stay), the schools' caption lines, the sentence under the Method steps, the
-  travel intro and the tally's notes, the Anatomy specimen, the favorites machine,
-  and the projects belt with its buttons.
+  travel intro and the tally's notes, the Anatomy specimen, and the projects belt with its buttons.
 - The hobbies are three small post-its a row. The travel tally is six figures in
-  two rows.
+  two rows, with the flags of Denmark, Chile and Spain in place of their letters.
 - The Stalker field hides on touch screens, where there is no cursor to label.
 - Made for the phone, not only fitted to it (26 Dec 2026, from about ten screens of
   scrolling to seven). Work shows one part at a time under four tabs (Worked,
@@ -259,7 +260,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   those do not fit, the opening statement of Human is a step
   lighter, the footer's eggs sit apart and centred, the
   stamps are smaller so a screen holds more and have no album, and Talk goes
-  without the chat and its "Or ask the human": the address comes first. The visitor's name field
+  without the chat and its "Or ask the human": the address comes first, and the favorites machine
+  closes it, as long as the three files. The visitor's name field
   goes, since it labels a mouse cursor and a phone has none, and all six colors take
   its place on the left of the top bar. There is no bar at the bottom and no section
   menu: the page is read by scrolling. The easter eggs

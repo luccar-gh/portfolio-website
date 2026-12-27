@@ -153,6 +153,7 @@
 
 	onMount(() => {
 		sfx.load();
+		const unwatch = sfx.watch();
 		addEventListener('luccar:secret', unlockSecret);
 		console.log(
 			'%c CLEAR EDITION %c\nYou opened DevTools. Everything you see here is also in the source.\nPress X on the page to see the grid, the boxes and the tokens. M mutes the sound.\nSay hi at ' +
@@ -160,7 +161,10 @@
 			'background:#141414;color:#F4F0E6;font:700 12px monospace;padding:4px 6px',
 			'font:12px monospace;line-height:1.6'
 		);
-		return () => removeEventListener('luccar:secret', unlockSecret);
+		return () => {
+			unwatch();
+			removeEventListener('luccar:secret', unlockSecret);
+		};
 	});
 </script>
 

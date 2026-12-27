@@ -395,9 +395,11 @@
 		gap: calc(var(--spacing) * 2);
 	}
 	/* a phone: margin to margin, whatever its width (Carlos, 27 Dec 2026); wider, a third
-	   of the column is too long a tile, so the three keep to 26rem */
+	   of the column is too long a tile, so the three keep to 26rem,
+	   and the favorites machine is always as long as they are */
 	@media (min-width: 44rem) {
-		.docs {
+		.docs,
+		.faves-slot {
 			max-width: 26rem;
 		}
 	}
@@ -501,7 +503,6 @@
 	}
 	.faves-slot {
 		margin-top: calc(var(--spacing) * 4);
-		max-width: 26rem;
 		min-width: 0;
 	}
 	/* beside each other, the chat and the column next to it end on the same line: the chat
@@ -538,12 +539,11 @@
 	/*
 	 * A phone: the short version, straight to Carlos. No chat, so no "or ask the human"
 	 * either (Carlos, 27 Dec 2026): the address comes first. The languages stay one under
-	 * another, and the favorites machine waits for a wider screen.
+	 * another, and the favorites machine closes the page, margin to margin like the files.
 	 */
 	@media (max-width: 43.98rem) {
 		.chatcol,
-		.lead,
-		.faves-slot {
+		.lead {
 			display: none;
 		}
 		.mail {
