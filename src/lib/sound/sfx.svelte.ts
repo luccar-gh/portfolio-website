@@ -78,15 +78,19 @@ class Sfx {
 		return this.ctx;
 	}
 
+	private open(volume: number) {
+		this.ctx = new AudioContext();
+		this.out = this.ctx.createGain();
+		this.out.gain.value = volume;
+		this.out.connect(this.ctx.destination);
+	}
+
 	private wake(then: () => void) {
 		if (this.waking) return;
 		this.waking = true;
 		requestAnimationFrame(() =>
 			setTimeout(() => {
-				this.ctx = new AudioContext();
-				this.out = this.ctx.createGain();
-				this.out.gain.value = 0.09;
-				this.out.connect(this.ctx.destination);
+				this.open(0.09);
 				this.waking = false;
 				then();
 			}, 0)
@@ -143,8 +147,13 @@ class Sfx {
 			'AudioContext' in window &&
 			!(navigator.userActivation && !navigator.userActivation.hasBeenActive)
 		) {
-			this.wake(() => this.play(name, n));
-			return;
+			// a phone may only allow sound opened inside the tap itself, not a frame later,
+			// and its small speaker needs more than a desktop's quiet (Carlos, 27 Dec 2026)
+			if (matchMedia('(hover: none) and (pointer: coarse)').matches) this.open(0.27);
+			else {
+				this.wake(() => this.play(name, n));
+				return;
+			}
 		}
 		const ctx = this.audio();
 		if (!ctx) return;

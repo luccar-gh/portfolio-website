@@ -223,6 +223,8 @@ palette changes, and every color rule with its test, is in `docs/design-system.m
   the album arpeggiates open and shut, the sticker lands with a "pa!".
 - Quiet, on by default, never before the first gesture. Toggle in the nav or M;
   the choice is remembered.
+- On touch the audio opens inside the first tap, and plays three times louder than on
+  a desktop, for a phone's small speaker.
 - The audio is let go when the page is hidden or a phone interrupts it, and the next
   tap opens it again. An iPhone on silent keeps the page silent too.
 

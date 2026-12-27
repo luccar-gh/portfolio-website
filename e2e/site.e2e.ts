@@ -436,8 +436,19 @@ test.describe('portfolio', () => {
 			const swatch = page.getByRole('button', { name: 'Paper palette' });
 			const other = page.getByRole('button', { name: 'Nacht palette' });
 
+			// opened inside the tap itself, as an iPhone wants it: already there when the click ends
+			const inTheTap = page.evaluate(
+				() =>
+					new Promise<number>((done) =>
+						addEventListener('click', () => done((window as unknown as Ears).contexts.length), {
+							once: true
+						})
+					)
+			);
 			await swatch.tap();
-			await expect.poll(heard).toBeGreaterThan(0.02);
+			expect(await inTheTap).toBe(1);
+			// loud enough for a phone's speaker, and not distorted
+			await expect.poll(heard).toBeGreaterThan(0.15);
 			expect(await contexts()).toEqual(['running']);
 
 			// another app, or the lock screen: let go, and back with the next tap
