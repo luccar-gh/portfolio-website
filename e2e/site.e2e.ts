@@ -682,6 +682,19 @@ test.describe('portfolio', () => {
 		await expect(page.locator('.log')).toContainText("don't guess");
 	});
 
+	test('a phone has no chat, and Talk opens with the address', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await open(page, '/#talk');
+		const talk = page.locator('#talk');
+		await expect(talk.locator('.mail')).toBeVisible();
+		await expect(talk.locator('.chat')).toBeHidden();
+		await expect(talk.getByText('Or ask the human.')).toBeHidden();
+		// a tablet keeps both
+		await page.setViewportSize({ width: 768, height: 1024 });
+		await expect(talk.locator('.chat')).toBeVisible();
+		await expect(talk.getByText('Or ask the human.')).toBeVisible();
+	});
+
 	test('the pile turns round and the design system has as many layers as the code stack', async ({
 		page
 	}) => {

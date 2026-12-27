@@ -233,8 +233,7 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
 
 - Lists that would stack into long columns run sideways as rails (`.rail` in
   `layout.css`), edge to edge, the next item peeking in: the four skills, the
-  manifesto's twelve, the schools, the patches and the capabilities. The chat's
-  suggested questions are one row.
+  manifesto's twelve, the schools, the patches and the capabilities.
 - The always-on specs and redlines wait for Clear mode, which brings all of them
   back.
 - Left for a wider screen: the job descriptions in the index (names, roles and
@@ -259,8 +258,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   margin to margin and the buttons are lower, side by side, without their arrows where
   those do not fit, the opening statement of Human is a step
   lighter, the footer's eggs sit apart and centred, the
-  stamps are smaller so a screen holds more and have no album, and the chat keeps
-  room to read with its four questions on the same screen. The visitor's name field
+  stamps are smaller so a screen holds more and have no album, and Talk goes
+  without the chat and its "Or ask the human": the address comes first. The visitor's name field
   goes, since it labels a mouse cursor and a phone has none, and all six colors take
   its place on the left of the top bar. There is no bar at the bottom and no section
   menu: the page is read by scrolling. The easter eggs
@@ -306,7 +305,7 @@ Single page, numbered like a Swiss document.
 | 04  | Work          | Index; schools by their classic emblem in ink, short name and flag (a foil square ranks the level) and patches; an endless belt of case files; big type                    |
 | 05  | Off-screen    | Hobbies as post-its you can move around; Travel (voxel globe + stamps)                                                                                                     |
 | 06  | Anatomy       | Stack, tokens, palettes, build info                                                                                                                                        |
-| 07  | Talk          | Chat (offline mode for now); beside it contact icons, languages, the favorites machine (shuffled on every visit)                                                           |
+| 07  | Talk          | Chat (offline mode for now; not on phones); beside it contact icons, languages, the favorites machine (shuffled on every visit)                                            |
 | —   | Colophon      | One line: ©, where it was built, and the easter eggs found so far                                                                                                          |
 
 ### 7.1 Agent block

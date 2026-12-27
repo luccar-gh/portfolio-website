@@ -271,7 +271,7 @@
 		text-transform: none;
 		color: var(--c-ink);
 	}
-	/* stacked on a phone, so they grow for real: 42px, a finger each */
+	/* on a tablet they grow for real: 42px, a finger each */
 	@media (pointer: coarse) {
 		.chip {
 			padding-block: 12px;
@@ -536,34 +536,18 @@
 	}
 
 	/*
-	 * A phone: the short version. The four questions all show at once, two to a row,
-	 * nothing to swipe, under a log with room to read (Carlos, 26 Dec 2026), the whole
-	 * chat on one screen; the languages stay one under another, and the favorites
-	 * machine waits for a wider screen.
+	 * A phone: the short version, straight to Carlos. No chat, so no "or ask the human"
+	 * either (Carlos, 27 Dec 2026): the address comes first. The languages stay one under
+	 * another, and the favorites machine waits for a wider screen.
 	 */
 	@media (max-width: 43.98rem) {
-		.body {
-			row-gap: calc(var(--spacing) * 5);
-		}
-		/* room for a few answers before it scrolls, and the box still fits one screen */
-		.log {
-			height: auto;
-			min-height: 240px;
-			max-height: 400px;
-		}
-		.sugg {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			padding: 12px;
-			gap: 8px;
-		}
-		.chip {
-			min-height: 40px;
-			padding-inline: 8px;
-			text-align: center;
-		}
+		.chatcol,
+		.lead,
 		.faves-slot {
 			display: none;
+		}
+		.mail {
+			margin-top: 0;
 		}
 	}
 </style>
