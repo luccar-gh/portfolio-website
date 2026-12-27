@@ -1,9 +1,12 @@
 /**
  * Sound: a tiny chip synth on Web Audio. No files, nothing loads until the first click.
  * Square and triangle waves with short envelopes, like an 8-bit console.
- * On by default and quiet; the nav has a toggle (M) and the choice is remembered.
+ * With a mouse it is on by default and quiet; under a finger it is off until the speaker
+ * in the nav is tapped. That button (or M) toggles it, and the choice is remembered.
  */
 const KEY = 'luccar:sound';
+/** a finger's choice has its own key: the first one dates from when phones began with it on */
+const TOUCH_KEY = 'luccar:sound-touch';
 
 /** C major pentatonic, one note per palette: clicking through them plays a phrase.
  * Negativ, the secret sixth, ends it an octave up */
@@ -17,40 +20,38 @@ const byTouch = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 class Sfx {
 	on = $state(true);
+	/** false in the prerendered page, which cannot know if a finger or a mouse will read it */
+	known = $state(false);
 	private ctx?: AudioContext;
 	private out?: GainNode;
 
+	/*
+	 * Off by default under a finger (Carlos, 27 Dec 2026). An iPhone on silent mutes a page,
+	 * and Safari does not tell the page, so a button that began on could be lying. Off, one
+	 * tap turns it on and it is always heard.
+	 */
 	/** Read the saved choice. Call after mount. */
 	load() {
+		const touch = byTouch();
+		this.on = !touch;
 		try {
-			this.on = localStorage.getItem(KEY) !== 'off';
+			const saved = localStorage.getItem(touch ? TOUCH_KEY : KEY);
+			if (saved) this.on = saved === 'on';
 		} catch {
 			/* private mode: keep the default */
 		}
+		this.known = true;
 	}
 
 	set(value: boolean) {
 		this.on = value;
 		try {
-			localStorage.setItem(KEY, value ? 'on' : 'off');
+			localStorage.setItem(byTouch() ? TOUCH_KEY : KEY, value ? 'on' : 'off');
 		} catch {
 			/* ignore */
 		}
-		this.insist(value);
 		if (value) this.play('on');
-	}
-
-	/*
-	 * An iPhone on silent mutes the page, and Safari does not tell a page that it is on
-	 * silent, so the button cannot show it. Whoever turns the sound on by hand wants to
-	 * hear it: from then on, for this visit, it plays like a video does, silent or not
-	 * (Carlos, 27 Dec 2026). That stops the visitor's own music, so it is never the default.
-	 */
-	private insist(value: boolean) {
-		const session = (navigator as { audioSession?: { type: string } }).audioSession;
-		if (!session || !byTouch()) return;
-		this.drop();
-		session.type = value ? 'playback' : 'auto';
+		else if (byTouch()) this.drop(); // and the visitor's own music may go on
 	}
 
 	toggle() {
@@ -68,6 +69,7 @@ class Sfx {
 		const old = this.ctx;
 		this.ctx = this.out = undefined;
 		if (old && old.state !== 'closed') void old.close().catch(() => {});
+		this.session('auto');
 	}
 
 	/** Let go of the audio while the page is hidden. Call after mount; returns the cleanup. */
@@ -95,7 +97,17 @@ class Sfx {
 		return this.ctx;
 	}
 
+	/**
+	 * Safari's audio session. "playback" is heard like a video, on silent or not, and stops
+	 * the visitor's own music: right for a sound turned on by hand, the only kind on touch.
+	 */
+	private session(type: 'auto' | 'playback') {
+		const session = (navigator as { audioSession?: { type: string } }).audioSession;
+		if (session && byTouch()) session.type = type;
+	}
+
 	private open(volume: number) {
+		this.session('playback');
 		this.ctx = new AudioContext();
 		this.out = this.ctx.createGain();
 		this.out.gain.value = volume;

@@ -160,14 +160,20 @@
 			</button>
 
 			<button
-				class="pxbtn snd"
+				class={['pxbtn', 'snd', { unknown: !sfx.known }]}
 				aria-pressed={sfx.on}
 				aria-label="Sound"
 				onclick={() => sfx.toggle()}
 				title="Sound (M)"
 				data-sfx="none"
 			>
-				<Pixels map={sfx.on ? speakerOn : speakerOff} colors={iconInk} size={2} />
+				{#if sfx.known}
+					<Pixels map={sfx.on ? speakerOn : speakerOff} colors={iconInk} size={2} />
+				{:else}
+					<!-- until the page wakes: each kind of screen shows its own default -->
+					<span class="by-mouse"><Pixels map={speakerOn} colors={iconInk} size={2} /></span>
+					<span class="by-touch"><Pixels map={speakerOff} colors={iconInk} size={2} /></span>
+				{/if}
 			</button>
 		</div>
 	</div>
@@ -410,6 +416,24 @@
 		display: inline-grid;
 		place-items: center;
 		padding-inline: 8px;
+	}
+	.by-mouse {
+		display: grid;
+	}
+	.by-touch {
+		display: none;
+	}
+	@media (hover: none) and (pointer: coarse) {
+		.by-mouse {
+			display: none;
+		}
+		.by-touch {
+			display: grid;
+		}
+		.snd.unknown {
+			transform: none;
+			box-shadow: 2px 2px 0 var(--c-ink);
+		}
 	}
 	.clear-btn {
 		display: inline-flex;

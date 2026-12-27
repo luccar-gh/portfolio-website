@@ -445,9 +445,12 @@ test.describe('portfolio', () => {
 						})
 					)
 			);
-			await swatch.tap();
+			await page.locator('.snd').tap();
 			expect(await inTheTap).toBe(1);
+			await expect.poll(heard).toBeGreaterThan(0.1);
 			// loud enough for a phone's speaker, and not distorted
+			await expect.poll(heard).toBeLessThan(0.001);
+			await swatch.tap();
 			await expect.poll(heard).toBeGreaterThan(0.15);
 			expect(await contexts()).toEqual(['running']);
 
@@ -485,9 +488,7 @@ test.describe('portfolio', () => {
 			expect(await heard()).toBeLessThan(0.001);
 		});
 
-		test('sound turned on by hand plays on a silent iPhone too, for that visit', async ({
-			page
-		}) => {
+		test('sound is off until one tap turns it on, on a silent iPhone too', async ({ page }) => {
 			// Safari's audio session, which Chrome does not have: "playback" ignores silent mode
 			await page.addInitScript(() => {
 				Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
@@ -511,22 +512,29 @@ test.describe('portfolio', () => {
 			const opened = () => page.evaluate(() => (window as unknown as { opened: string[] }).opened);
 			const sound = page.locator('.snd');
 
-			// by itself it is on, and leaves the phone's silent mode and music alone
-			await expect(sound).toHaveAttribute('aria-pressed', 'true');
-			await page.getByRole('button', { name: 'Paper palette' }).tap();
-			await expect.poll(opened).toEqual(['auto']);
-
-			await sound.tap();
+			// off, and nothing opens: the phone's own music plays on
 			await expect(sound).toHaveAttribute('aria-pressed', 'false');
+			await page.getByRole('button', { name: 'Paper palette' }).tap();
+			await page.waitForTimeout(300);
+			expect(await opened()).toEqual([]);
 			expect(await type()).toBe('auto');
+
+			// one tap
 			await sound.tap();
 			await expect(sound).toHaveAttribute('aria-pressed', 'true');
 			expect(await type()).toBe('playback');
-			expect(await opened()).toEqual(['auto', 'playback']);
+			expect(await opened()).toEqual(['playback']);
 
-			// the next visit starts politely again
+			// remembered, and heard with the first tap of the next visit
 			await page.reload();
 			await expect(sound).toHaveAttribute('aria-pressed', 'true');
+			expect(await opened()).toEqual([]);
+			await page.getByRole('button', { name: 'Nacht palette' }).tap();
+			await expect.poll(opened).toEqual(['playback']);
+
+			// off again, and the phone's music may go on
+			await sound.tap();
+			await expect(sound).toHaveAttribute('aria-pressed', 'false');
 			expect(await type()).toBe('auto');
 		});
 
@@ -794,6 +802,30 @@ test.describe('portfolio', () => {
 			await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(400);
 			await carlos.click();
 			await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBe(0);
+		}
+	});
+
+	test('with a mouse the sound starts on, and is remembered off', async ({ page }) => {
+		await open(page);
+		const sound = page.locator('.snd');
+		await expect(sound).toHaveAttribute('aria-pressed', 'true');
+		await sound.click();
+		await page.reload();
+		await expect(sound).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	test('the page shows the right speaker before it wakes', async ({ browser }) => {
+		for (const touch of [true, false]) {
+			const context = await browser.newContext({
+				javaScriptEnabled: false,
+				hasTouch: touch,
+				isMobile: touch
+			});
+			const page = await context.newPage();
+			await page.goto('/');
+			await expect(page.locator('.snd .by-touch')).toBeVisible({ visible: touch });
+			await expect(page.locator('.snd .by-mouse')).toBeVisible({ visible: !touch });
+			await context.close();
 		}
 	});
 

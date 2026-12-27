@@ -221,14 +221,13 @@ palette changes, and every color rule with its test, is in `docs/design-system.m
 - A chip synth on Web Audio: square and triangle waves, no audio files. Every
   control clicks; palette changes play a note each (C E G A C), stamps thud,
   the album arpeggiates open and shut, the sticker lands with a "pa!".
-- Quiet, on by default, never before the first gesture. Toggle in the nav or M;
-  the choice is remembered.
-- On touch the audio opens inside the first tap, and plays three times louder than on
-  a desktop, for a phone's small speaker.
+- With a mouse: quiet, on by default, never before the first gesture. On touch: off by
+  default, because an iPhone on silent mutes a page and no page can tell, so a button
+  that began on could be lying. Toggle in the nav or M; the choice is remembered.
+- On touch, one tap on the speaker turns it on, silent phone or not. It opens inside
+  that tap and plays three times louder than on a desktop, for a phone's small speaker.
 - The audio is let go when the page is hidden or a phone interrupts it, and the next
-  tap opens it again. An iPhone on silent keeps the page silent too,
-  and no page can tell that it is. Turning the sound on with its button plays it anyway,
-  for that visit.
+  tap opens it again.
 
 ### 5.7 Phones: the short version
 
