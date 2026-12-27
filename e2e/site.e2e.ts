@@ -392,6 +392,51 @@ test.describe('portfolio', () => {
 		});
 	});
 
+	for (const [screen, viewport] of Object.entries({
+		desktop: { width: 1280, height: 720 },
+		phone: { width: 375, height: 812 }
+	}))
+		test(`a reload starts at the top, going back returns to the place: ${screen}`, async ({
+			page
+		}) => {
+			await page.setViewportSize(viewport);
+			const y = () => page.evaluate(() => scrollY);
+			/** the highest the page gets to while it loads and settles */
+			const settled = async () => {
+				let max = 0;
+				for (let i = 0; i < 10; i++) {
+					max = Math.max(max, await y());
+					await page.waitForTimeout(100);
+				}
+				return max;
+			};
+			const down = () => page.evaluate(() => scrollTo({ top: 2400, behavior: 'instant' }));
+			await open(page);
+			await down();
+			for (let i = 0; i < 2; i++) {
+				await page.reload();
+				expect(await settled()).toBe(0);
+				await expect(page.locator('.clock .tabular')).toHaveText(/^\d\d:\d\d:\d\d$/);
+				await down();
+			}
+			// an address with a section still opens there, and its reload starts at the top
+			await open(page, '/#work');
+			await expect.poll(y).toBeGreaterThan(500);
+			await page.reload();
+			expect(await settled()).toBe(0);
+			expect(new URL(page.url()).hash).toBe('');
+
+			// to a project and back: where it was
+			await down();
+			const left = await y();
+			await page.evaluate(() =>
+				document.querySelector<HTMLElement>('a[href^="/projects/"]:not([href*="."])')!.click()
+			);
+			await expect(page).toHaveURL(/projects\//);
+			await page.goBack();
+			await expect.poll(async () => Math.abs((await y()) - left)).toBeLessThan(200);
+		});
+
 	test('the projects belt comes in and goes out at the margins of the page', async ({ page }) => {
 		await open(page);
 		const bar = (await page.locator('#work .reelbar').boundingBox())!;

@@ -213,6 +213,8 @@ palette changes, and every color rule with its test, is in `docs/design-system.m
   logo marquee): a slow drift, about one stamp every five seconds, that eases
   to a stop under the pointer, on focus or on a selected stamp, with a Pause
   button. Reduced motion starts it paused.
+- A reload starts at the top of the page, on every screen (`src/app.html`). Going back
+  to a page returns to where it was.
 
 ### 5.6 Sound
 

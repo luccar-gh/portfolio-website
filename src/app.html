@@ -4,6 +4,18 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<!--
+			A reload starts at the top of the page (Carlos, 27 Dec 2026), whatever was on
+			screen and whatever #section the address had. Browsers and SvelteKit both put the
+			page back where it was: the first is told not to, and the second forgets this
+			entry with its history state. Going back to a page still returns to its place.
+		-->
+		<script>
+			if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+				history.scrollRestoration = 'manual';
+				history.replaceState(null, '', location.pathname + location.search);
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
