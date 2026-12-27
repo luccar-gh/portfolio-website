@@ -44,10 +44,12 @@
 	});
 
 	/*
-	 * Under a finger, on a phone or a tablet, there is no belt: the stamps are one plain
-	 * row, each printed once, that the browser itself scrolls sideways (Carlos, 27 Dec
-	 * 2026). No script moves it: the belt there was 96 stamps placed on every frame while
-	 * the phone scrolled them too, and they blinked out, came back and raced.
+	 * Under a finger, on a phone or a tablet, the row drifts as the belt does, but it is
+	 * not a scroller: a finger only taps a stamp and can never drag the row (Carlos, 27 Dec
+	 * 2026). One animation of the browser's own carries it, from the first stamp to the
+	 * start of the second copy, which looks the same, and round again. No script runs per
+	 * frame: the belt there was placed by script while the phone scrolled it too, and it
+	 * blinked out, came back and raced.
 	 */
 	let touch = $state(false);
 	$effect(() => {
@@ -57,16 +59,73 @@
 		mq.addEventListener('change', read);
 		return () => mq.removeEventListener('change', read);
 	});
-	let hand = $state<HTMLElement>();
+	let track = $state<HTMLElement>();
+	let drift = $state.raw<Animation>();
+	let inside = $state(false);
+	/** px per second, as the belt */
+	const SPEED = 22;
+	/** the second copy only has to fill the widest tablet: this many stamps do */
+	const TAIL = 16;
+	/** where the row was, as a share of the round, so a turned phone carries on from there */
+	let share = 0;
+	/** how far round it is, 0 to 1 */
+	const lap = (a: Animation) => a.effect?.getComputedTiming().progress ?? 0;
+	$effect(() => {
+		// the stamps change size with the phone layout
+		void phone.on;
+		const [head, tail] = track?.children ?? [];
+		if (!track || !tail) return;
+		const round = tail.getBoundingClientRect().left - head.getBoundingClientRect().left;
+		const duration = (round / SPEED) * 1000;
+		const anim = track.animate(
+			{ transform: ['translateX(0)', `translateX(${-round}px)`] },
+			{ duration, iterations: Infinity }
+		);
+		anim.pause();
+		anim.currentTime = share * duration;
+		drift = anim;
+		return () => {
+			share = lap(anim);
+			anim.cancel();
+			drift = undefined;
+		};
+	});
+	/** put stamp n (0 to 32, parts too) at the left edge */
+	const seek = (a: Animation, n: number) => {
+		const items = ordered.length;
+		const { duration } = a.effect!.getComputedTiming();
+		a.currentTime = ((((n % items) + items) % items) / items) * Number(duration);
+	};
+	const rolling = $derived(belt.running && !focus && !inside);
+	$effect(() => {
+		if (rolling) drift?.play();
+		else drift?.pause();
+	});
+
+	let easing = 0;
+	/** one stamp along: the belt nudges itself, the row is eased there */
 	const turn = (dir: 1 | -1) => {
 		if (!touch) return belt.nudge(dir);
-		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-		// most of a screen at a time, so the last stamp seen stays in sight
-		hand?.scrollBy({
-			left: dir * (hand.clientWidth - SLOT),
-			behavior: smooth ? 'smooth' : 'instant'
-		});
+		const a = drift;
+		if (!a) return;
+		cancelAnimationFrame(easing);
+		const from = lap(a) * ordered.length;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return seek(a, from + dir);
+		const start = performance.now();
+		const step = (now: number) => {
+			if (a !== drift) return;
+			const t = Math.min(1, Math.max(0, now - start) / 280);
+			seek(a, from + dir * (1 - (1 - t) ** 3));
+			if (t < 1) easing = requestAnimationFrame(step);
+		};
+		easing = requestAnimationFrame(step);
 	};
+	/** a keyboard on a tablet: the row waits and shows the stamp in focus */
+	function onfocusin(e: FocusEvent, i: number) {
+		if (!(e.target as Element).matches(':focus-visible')) return;
+		inside = true;
+		if (drift) seek(drift, i);
+	}
 
 	// the key counts its own shapes from the data
 	const of = (k: Place['kind']) => travel.places.filter((p) => p.kind === k);
@@ -171,7 +230,7 @@
 							<button
 								class="pxbtn turn"
 								onclick={() => turn(-1)}
-								aria-label={touch ? 'Previous stamps' : 'Previous stamp'}
+								aria-label="Previous stamp"
 								data-sfx="step"
 							>
 								←
@@ -179,20 +238,18 @@
 							<button
 								class="pxbtn turn"
 								onclick={() => turn(1)}
-								aria-label={touch ? 'Next stamps' : 'Next stamp'}
+								aria-label="Next stamp"
 								data-sfx="step"
 							>
 								→
 							</button>
-							{#if !touch}
-								<button
-									class="pxbtn turn"
-									onclick={() => (belt.running = !belt.running)}
-									data-sfx={belt.running ? 'off' : 'on'}
-								>
-									{belt.running ? 'Pause' : 'Play'}
-								</button>
-							{/if}
+							<button
+								class="pxbtn turn"
+								onclick={() => (belt.running = !belt.running)}
+								data-sfx={belt.running ? 'off' : 'on'}
+							>
+								{belt.running ? 'Pause' : 'Play'}
+							</button>
 						{/if}
 						<button
 							class="pxbtn"
@@ -227,17 +284,29 @@
 							{/each}
 						</div>
 					{:else if touch}
-						<div class="hand" role="group" aria-label="Stamps" bind:this={hand}>
-							{#each ordered as p, i (p.id)}
-								<div class={['slot', { on: focus === p.id }]} style:z-index={i + 1}>
-									<Stamp
-										place={p}
-										index={place.get(p.id) ?? 0}
-										active={focus === p.id}
-										onselect={() => select(p.id)}
-									/>
-								</div>
-							{/each}
+						<div class="hand" data-no-pencil role="group" aria-label="Stamps">
+							<div class="track" bind:this={track}>
+								<!-- the row, then its start again; only the first is read out -->
+								{#each [ordered, ordered.slice(0, TAIL)] as copy, c (c)}
+									<div class="copy" aria-hidden={c === 1 || undefined} {@attach c === 1 && untab}>
+										{#each copy as p, i (p.id)}
+											<div
+												class={['slot', { on: focus === p.id }]}
+												style:z-index={c * ordered.length + i + 1}
+												onfocusin={(e) => onfocusin(e, i)}
+												onfocusout={() => (inside = false)}
+											>
+												<Stamp
+													place={p}
+													index={place.get(p.id) ?? 0}
+													active={focus === p.id}
+													onselect={() => select(p.id)}
+												/>
+											</div>
+										{/each}
+									</div>
+								{/each}
+							</div>
 						</div>
 					{:else}
 						<!-- shingled like a stockbook row: each stamp overlaps the last -->
@@ -412,27 +481,26 @@
 	.slot + .slot {
 		margin-left: -32px;
 	}
-	/* the row a finger scrolls: the browser's own scrolling, with its ends */
+	/* the row under a finger: clipped, not a scroller, so there is nothing to drag */
 	.hand {
-		display: flex;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
+		overflow: hidden;
+		overflow: clip;
+		touch-action: pan-y;
 		padding: calc(var(--spacing) * 3) 8px;
 		isolation: isolate;
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
 	}
-	.hand::-webkit-scrollbar {
-		display: none;
+	.hand .track {
+		will-change: transform;
 	}
 	/* the next stamp covers the last 32 px: the words wrap before it */
-	:is(.track, .hand) :global(:is(.name, .meta)) {
+	.track :global(:is(.name, .meta)) {
 		max-width: calc(100% - 17px);
 	}
 	/* the next stamp covers the right 32 px: strike the postmark where it shows */
-	:is(.track, .hand) :global(.postmark) {
+	.track :global(.postmark) {
 		right: calc(var(--pm-x) + 34px);
 	}
 	.slot:focus-within,
@@ -472,7 +540,7 @@
 	/*
 	 * A phone: the short version. The tally is six small figures in two rows (the notes
 	 * wait for a wider screen), the sentence above it goes, and the stamps are
-	 * smaller, swiped edge to edge, so the arrows and the album go too.
+	 * smaller and drift by edge to edge, and the album goes.
 	 */
 	@media (max-width: 43.98rem) {
 		.grid {
@@ -503,7 +571,7 @@
 		.stampbar {
 			margin-top: calc(var(--spacing) * 4);
 		}
-		.ctl {
+		.ctl > :not(.turn) {
 			display: none;
 		}
 		/* smaller stamps, so a screen holds more of them: four and a bit (Carlos, 26 Dec 2026) */
@@ -512,7 +580,8 @@
 			margin-inline: calc(var(--spacing) * -3);
 			padding-inline: calc(var(--spacing) * 3);
 		}
-		.slot + .slot {
+		.slot + .slot,
+		.copy + .copy {
 			margin-left: calc(-32px * 0.72);
 		}
 	}

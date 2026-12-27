@@ -14,7 +14,7 @@
  * copies are not inert: the edges of the view always show some of them, and a click
  * there has to work like a click on the middle copy.
  *
- * Used by the stamps (Off-screen, not on touch: a plain row there) and the projects (Work).
+ * Used by the stamps (Off-screen, not on touch: an animation there) and the projects (Work).
  */
 type Options = {
 	/** px from one item to the next */

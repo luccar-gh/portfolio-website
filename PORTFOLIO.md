@@ -256,7 +256,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   plays it again. Anatomy waits behind one row that opens it, like the manifesto.
   The agent block is one Copy the prompt button, outlined like My BCI project so only
   Visit my studio is filled, the hero's paragraph and buttons run
-  margin to margin and the buttons are lower, the opening statement of Human is a step
+  margin to margin and the buttons are lower, side by side, without their arrows where
+  those do not fit, the opening statement of Human is a step
   lighter, the footer's eggs sit apart and centred, the
   stamps are smaller so a screen holds more and have no album, and the chat keeps
   room to read with its four questions on the same screen. The visitor's name field
@@ -264,9 +265,10 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   its place on the left of the top bar. There is no bar at the bottom and no section
   menu: the page is read by scrolling. The easter eggs
   are off, and the footer keeps the three and says to look for them on a desktop.
-  Swiping is left for the stamps and the twelve theses. The stamps are one plain row the
-  browser scrolls by itself, each printed once, on tablets too: the endless belt, moved
-  by script, blinked and raced under a finger. A finger on a post-it moves the note and never the page.
+  Swiping is left for the twelve theses. The stamps drift by themselves, on tablets
+  too, and a finger only taps one, which holds the row: it cannot be dragged. The
+  arrows and Pause stay with them, to get to a stamp without waiting for it.
+  A finger on a post-it moves the note and never the page.
 
 ## 6. The transparency system ("Clear Edition")
 

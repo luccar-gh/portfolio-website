@@ -294,8 +294,8 @@
 		letter-spacing: var(--text-lead--letter-spacing);
 	}
 	/* the one call to action on the page: inked, with a hard shadow in the redline color */
-	/* two buttons side by side, one width each, as wide as the name together; on a
-	   phone the name is too narrow for two, so they stack, still at its width */
+	/* two buttons side by side, one width each, as wide as the name together; on a narrow
+	   tablet the name is too narrow for two, so they stack, still at its width */
 	.ctas {
 		display: grid;
 		gap: 16px;
@@ -343,15 +343,31 @@
 	.cta.alt:focus-visible {
 		box-shadow: 6px 6px 0 var(--c-ink);
 	}
-	/* a phone: lower buttons, each label on one line */
+	/* a phone: lower buttons, still side by side (Carlos, 27 Dec 2026). The arrows go
+	   where they would break a label in two, and the label takes the middle */
 	@media (max-width: 43.98rem) {
 		.ctas {
 			gap: 12px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.cta {
+			justify-content: center;
 			min-height: 48px;
-			padding: 12px 16px;
+			padding: 12px 8px;
 			font-size: 1rem;
+			white-space: nowrap;
+		}
+		.cta :global(svg) {
+			display: none;
+		}
+		@container (min-width: 23rem) {
+			.cta {
+				justify-content: space-between;
+				padding-inline: 16px;
+			}
+			.cta :global(svg) {
+				display: block;
+			}
 		}
 	}
 </style>

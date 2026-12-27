@@ -331,6 +331,26 @@ test.describe('portfolio', () => {
 			expect(project.type).toBe(studio.type);
 			expect(copy).toEqual(project);
 			expect(studio.fill).toBe(project.ink);
+
+			// the two sites side by side, each label whole on one line, down to a 320 px screen
+			for (const width of [320, 360, 375, 393, 430, 700]) {
+				await page.setViewportSize({ width, height: 812 });
+				const [a, b] = await page.locator('#top .cta').evaluateAll((l) =>
+					l.map((el) => {
+						const text = document.createRange();
+						text.selectNode([...el.childNodes].find((n) => n.textContent!.trim())!);
+						const t = text.getBoundingClientRect();
+						const { x, y, right, width, height } = el.getBoundingClientRect();
+						const fits = t.left >= x + 8 && t.right <= right - 8;
+						return { y, right, width, height, fits };
+					})
+				);
+				expect(b.y).toBe(a.y);
+				expect(b.width).toBeCloseTo(a.width, 0);
+				expect(a.height).toBeLessThan(60);
+				expect([width, a.fits, b.fits]).toEqual([width, true, true]);
+				expect(b.right).toBeLessThanOrEqual(width - 20);
+			}
 		});
 
 		test('a post-it follows the finger and the page holds still, up to the edge', async ({
@@ -353,48 +373,86 @@ test.describe('portfolio', () => {
 			expect(await page.evaluate(() => scrollY)).toBe(y);
 		});
 
-		test('a finger scrolls the stamps, and nothing else ever moves them', async ({ page }) => {
+		test('the stamps drift by themselves; a finger taps one and never drags them', async ({
+			page
+		}) => {
 			await open(page);
 			const row = page.locator('#offscreen .hand');
 			await middle(row);
 			await page.waitForLoadState('networkidle');
 			await middle(row);
-			const stamps = row.locator('.stamp');
-			await expect(stamps).toHaveCount(32); // each one once
-			const at = () => row.evaluate((el) => el.scrollLeft);
+			const track = row.locator('.track');
 			const [x, y] = await centre(row);
+			const at = () => track.evaluate((el) => -new DOMMatrix(getComputedStyle(el).transform).e);
+			/** how the row moves for a while: px a second, and the longest single jump */
+			const watch = (ms: number) =>
+				track.evaluate(async (el, ms) => {
+					const read = () => -new DOMMatrix(getComputedStyle(el).transform).e;
+					const start = performance.now();
+					const first = read();
+					let last = first;
+					let jump = 0;
+					while (performance.now() - start < ms) {
+						await new Promise(requestAnimationFrame);
+						const now = read();
+						jump = Math.max(jump, Math.abs(now - last));
+						last = now;
+					}
+					return { speed: ((last - first) / (performance.now() - start)) * 1000, jump };
+				}, ms);
 
-			// tapped over and over: no frame shows the row anywhere else, or a stamp gone
-			const watching = row.evaluate(async (el) => {
-				const seen = new Set<string>();
-				const end = performance.now() + 2500;
-				while (performance.now() < end) {
-					seen.add(`${el.scrollLeft} ${el.querySelectorAll('.stamp').length}`);
-					await new Promise(requestAnimationFrame);
-				}
-				return [...seen];
-			});
-			for (const i of [0, 1, 2, 3, 2, 2, 2, 0]) {
-				const b = (await stamps.nth(i).boundingBox())!;
-				await page.touchscreen.tap(b.x + 20, b.y + 60);
-			}
-			await expect(row.locator('.stamp[aria-pressed="true"]')).toHaveCount(1);
-			expect(await watching).toEqual(['0 32']);
+			// by itself, slowly
+			const alone = await watch(1000);
+			expect(alone.speed).toBeGreaterThan(15);
+			expect(alone.speed).toBeLessThan(30);
 
-			// swiped: it goes as far as the finger, stays there, and comes back
+			// swiped both ways: it goes on as if nobody were there
+			const swiped = watch(1500);
 			await swipe(page, [x + 120, y], [x - 120, y]);
-			const there = await at();
-			expect(there).toBeGreaterThan(150);
-			expect(there).toBeLessThan(260);
-			await page.waitForTimeout(2200); // the belt would have drifted off by now
-			expect(await at()).toBe(there);
 			await swipe(page, [x - 120, y], [x + 120, y]);
-			expect(await at()).toBeLessThan(20);
+			const { speed, jump } = await swiped;
+			expect(speed).toBeGreaterThan(15);
+			expect(speed).toBeLessThan(30);
+			expect(jump).toBeLessThan(12);
+			expect(await row.evaluate((el) => el.scrollLeft)).toBe(0);
 
-			// all the way to the last one, where it ends
-			for (let i = 0; i < 12; i++) await swipe(page, [340, y], [30, y], 50);
-			const last = (await stamps.last().boundingBox())!;
-			expect(last.x + last.width).toBeLessThanOrEqual(375);
+			// a tap takes that stamp and the row holds still; again, and it drifts on
+			await page.touchscreen.tap(x, y);
+			const taken = row.locator('.copy').first().locator('.stamp[aria-pressed="true"]');
+			await expect(taken).toHaveCount(1);
+			expect((await watch(800)).jump).toBeLessThan(1); // it stops on the next frame
+			expect((await watch(300)).jump).toBe(0);
+			await swipe(page, [x + 120, y], [x - 120, y]);
+			expect((await watch(300)).jump).toBe(0);
+			await page.touchscreen.tap(x, y);
+			await expect(taken).toHaveCount(0);
+			expect((await watch(800)).speed).toBeGreaterThan(15);
+
+			// Pause stops it, and the arrows go one stamp along
+			await page.locator('#offscreen').getByRole('button', { name: 'Pause' }).tap();
+			const before = await at();
+			await page.getByRole('button', { name: 'Next stamp' }).tap();
+			await expect.poll(async () => Math.round((await at()) - before)).toBe(75);
+			await page.getByRole('button', { name: 'Previous stamp' }).tap();
+			await expect.poll(async () => Math.round((await at()) - before)).toBe(0);
+
+			// the end of a round shows the same stamps, in the same places, as its start
+			const show = (part: number) =>
+				track.evaluate((el, part) => {
+					const [a] = el.getAnimations();
+					a.currentTime = Number(a.effect!.getComputedTiming().duration) * part;
+					const box = el.parentElement!.getBoundingClientRect();
+					return [...el.querySelectorAll('.slot')]
+						.map((s) => ({
+							r: s.getBoundingClientRect(),
+							n: s.querySelector('.code')!.textContent
+						}))
+						.filter(({ r }) => r.right > box.left && r.left < box.right - 1)
+						.map(({ r, n }) => `${n} ${Math.round(r.left)}`);
+				}, part);
+			const start = await show(0);
+			expect(start.length).toBeGreaterThan(3);
+			expect((await show(0.9999999)).slice(-start.length)).toEqual(start);
 
 			// a vertical swipe that starts on them scrolls the page
 			const top = await page.evaluate(() => scrollY);
