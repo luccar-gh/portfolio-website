@@ -254,7 +254,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   them, and the row slides a little way and back the first time it opens. Method's two cards
   are one small switch, with no timeline and no turn buttons, and a tap on the car
   plays it again. Anatomy waits behind one row that opens it, like the manifesto.
-  The agent block is one Copy the prompt button, the hero's paragraph and buttons run
+  The agent block is one Copy the prompt button, outlined like My BCI project so only
+  Visit my studio is filled, the hero's paragraph and buttons run
   margin to margin and the buttons are lower, the opening statement of Human is a step
   lighter, the footer's eggs sit apart and centred, the
   stamps are smaller so a screen holds more and have no album, and the chat keeps
@@ -263,9 +264,9 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   its place on the left of the top bar. There is no bar at the bottom and no section
   menu: the page is read by scrolling. The easter eggs
   are off, and the footer keeps the three and says to look for them on a desktop.
-  Swiping is left for the twelve theses: the stamps are a row that holds still, four on
-  most phones, each one to tap, with two arrows for the next ones (tablets too: a
-  drifting belt blinked and raced there), and a finger on a post-it moves the note and never the page.
+  Swiping is left for the stamps and the twelve theses. The stamps are one plain row the
+  browser scrolls by itself, each printed once, on tablets too: the endless belt, moved
+  by script, blinked and raced under a finger. A finger on a post-it moves the note and never the page.
 
 ## 6. The transparency system ("Clear Edition")
 

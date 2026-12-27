@@ -448,8 +448,18 @@
 		.foot {
 			display: none;
 		}
+		/* outlined like the hero's second button, its type and height too: filled with ink it
+		   weighed as much as the first, which leads (Carlos, 27 Dec 2026) */
+		.agent {
+			box-shadow: 4px 4px 0 var(--c-ink);
+		}
 		.copy {
 			border-top: 0;
+			min-height: 48px;
+			padding: 12px 16px;
+			font-size: 1rem;
+			background: var(--c-bg);
+			color: var(--c-ink);
 		}
 	}
 </style>

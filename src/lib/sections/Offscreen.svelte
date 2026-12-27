@@ -44,11 +44,10 @@
 	});
 
 	/*
-	 * Under a finger, on a phone or a tablet, there is no belt: a short row that holds
-	 * still, as many stamps as fit, each one to tap, and the arrows deal the next ones
-	 * (Carlos, 27 Dec 2026). The belt there was 96 stamps moved by script on every frame:
-	 * they blinked out, came back and raced. Here nothing moves unless an arrow is tapped,
-	 * and only the stamps on show exist.
+	 * Under a finger, on a phone or a tablet, there is no belt: the stamps are one plain
+	 * row, each printed once, that the browser itself scrolls sideways (Carlos, 27 Dec
+	 * 2026). No script moves it: the belt there was 96 stamps placed on every frame while
+	 * the phone scrolled them too, and they blinked out, came back and raced.
 	 */
 	let touch = $state(false);
 	$effect(() => {
@@ -58,18 +57,15 @@
 		mq.addEventListener('change', read);
 		return () => mq.removeEventListener('change', read);
 	});
-	let rowWidth = $state(0);
-	let first = $state(0);
-	const scale = $derived(phone.on ? 0.72 : 1);
-	const fit = $derived(
-		rowWidth ? Math.max(2, 1 + Math.floor((rowWidth - 136 * scale) / (SLOT * scale))) : 4
-	);
-	const dealt = $derived(
-		Array.from({ length: fit }, (_, i) => ordered[(first + i) % ordered.length])
-	);
+	let hand = $state<HTMLElement>();
 	const turn = (dir: 1 | -1) => {
-		if (touch) first = (first + dir * fit + ordered.length) % ordered.length;
-		else belt.nudge(dir);
+		if (!touch) return belt.nudge(dir);
+		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// most of a screen at a time, so the last stamp seen stays in sight
+		hand?.scrollBy({
+			left: dir * (hand.clientWidth - SLOT),
+			behavior: smooth ? 'smooth' : 'instant'
+		});
 	};
 
 	// the key counts its own shapes from the data
@@ -231,15 +227,8 @@
 							{/each}
 						</div>
 					{:else if touch}
-						<div
-							class="hand"
-							role="group"
-							aria-label="Stamps"
-							bind:clientWidth={rowWidth}
-							style:--stamp-k={scale}
-							style:--fit={fit}
-						>
-							{#each dealt as p, i (p.id)}
+						<div class="hand" role="group" aria-label="Stamps" bind:this={hand}>
+							{#each ordered as p, i (p.id)}
 								<div class={['slot', { on: focus === p.id }]} style:z-index={i + 1}>
 									<Stamp
 										place={p}
@@ -423,17 +412,20 @@
 	.slot + .slot {
 		margin-left: -32px;
 	}
-	/* the row that holds still: the overlap takes up what is left, so it ends on both margins */
+	/* the row a finger scrolls: the browser's own scrolling, with its ends */
 	.hand {
 		display: flex;
-		padding-block: calc(var(--spacing) * 3);
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		padding: calc(var(--spacing) * 3) 8px;
 		isolation: isolate;
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
 	}
-	.hand .slot + .slot {
-		margin-left: calc((100% - 136px * var(--stamp-k) * var(--fit)) / (var(--fit) - 1));
+	.hand::-webkit-scrollbar {
+		display: none;
 	}
 	/* the next stamp covers the last 32 px: the words wrap before it */
 	:is(.track, .hand) :global(:is(.name, .meta)) {
@@ -480,7 +472,7 @@
 	/*
 	 * A phone: the short version. The tally is six small figures in two rows (the notes
 	 * wait for a wider screen), the sentence above it goes, and the stamps are
-	 * smaller, a row that holds still with its two arrows, and the album goes.
+	 * smaller, swiped edge to edge, so the arrows and the album go too.
 	 */
 	@media (max-width: 43.98rem) {
 		.grid {
@@ -511,8 +503,17 @@
 		.stampbar {
 			margin-top: calc(var(--spacing) * 4);
 		}
-		.ctl > :not(.turn) {
+		.ctl {
 			display: none;
+		}
+		/* smaller stamps, so a screen holds more of them: four and a bit (Carlos, 26 Dec 2026) */
+		.hand {
+			--stamp-k: 0.72;
+			margin-inline: calc(var(--spacing) * -3);
+			padding-inline: calc(var(--spacing) * 3);
+		}
+		.slot + .slot {
+			margin-left: calc(-32px * 0.72);
 		}
 	}
 </style>

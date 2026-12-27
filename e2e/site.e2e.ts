@@ -317,6 +317,22 @@ test.describe('portfolio', () => {
 			await expect(line.locator('[data-found="true"]')).toHaveCount(0);
 		});
 
+		test('the hero has one filled button, and all three share their type', async ({ page }) => {
+			await open(page);
+			const look = (l: Locator) =>
+				l.evaluate((el) => {
+					const s = getComputedStyle(el);
+					const type = [s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing, s.lineHeight];
+					return { type: type.join(), fill: s.backgroundColor, ink: s.color };
+				});
+			const studio = await look(page.locator('#top .cta').nth(0));
+			const project = await look(page.locator('#top .cta').nth(1));
+			const copy = await look(page.locator('#top .copy'));
+			expect(project.type).toBe(studio.type);
+			expect(copy).toEqual(project);
+			expect(studio.fill).toBe(project.ink);
+		});
+
 		test('a post-it follows the finger and the page holds still, up to the edge', async ({
 			page
 		}) => {
@@ -337,53 +353,48 @@ test.describe('portfolio', () => {
 			expect(await page.evaluate(() => scrollY)).toBe(y);
 		});
 
-		test('the stamps hold still under a finger, which only taps them', async ({ page }) => {
+		test('a finger scrolls the stamps, and nothing else ever moves them', async ({ page }) => {
 			await open(page);
 			const row = page.locator('#offscreen .hand');
 			await middle(row);
 			await page.waitForLoadState('networkidle');
 			await middle(row);
 			const stamps = row.locator('.stamp');
-			const names = () => stamps.evaluateAll((l) => l.map((s) => s.getAttribute('aria-label')));
-			/** where each stamp's slot is in the row, on every frame for a while: one place each */
-			const places = (ms: number) =>
-				row.evaluate(async (el, ms) => {
-					const seen = new Set<string>();
-					const end = performance.now() + ms;
-					while (performance.now() < end) {
-						const at = el.getBoundingClientRect().left;
-						seen.add(
-							[...el.querySelectorAll('.slot')]
-								.map((s) => Math.round(s.getBoundingClientRect().left - at))
-								.join()
-						);
-						await new Promise(requestAnimationFrame);
-					}
-					return [...seen];
-				}, ms);
-			const dealt = await names();
-			expect(dealt).toHaveLength(4);
+			await expect(stamps).toHaveCount(32); // each one once
+			const at = () => row.evaluate((el) => el.scrollLeft);
 			const [x, y] = await centre(row);
 
-			// tapped over and over, and swiped sideways: the same stamps in the same places
-			const watching = places(2500);
+			// tapped over and over: no frame shows the row anywhere else, or a stamp gone
+			const watching = row.evaluate(async (el) => {
+				const seen = new Set<string>();
+				const end = performance.now() + 2500;
+				while (performance.now() < end) {
+					seen.add(`${el.scrollLeft} ${el.querySelectorAll('.stamp').length}`);
+					await new Promise(requestAnimationFrame);
+				}
+				return [...seen];
+			});
 			for (const i of [0, 1, 2, 3, 2, 2, 2, 0]) {
 				const b = (await stamps.nth(i).boundingBox())!;
 				await page.touchscreen.tap(b.x + 20, b.y + 60);
 			}
-			await expect(stamps.nth(0)).toHaveAttribute('aria-pressed', 'true');
 			await expect(row.locator('.stamp[aria-pressed="true"]')).toHaveCount(1);
-			await swipe(page, [x + 120, y], [x - 120, y]);
-			expect(await watching).toHaveLength(1);
-			expect(await names()).toEqual(dealt);
+			expect(await watching).toEqual(['0 32']);
 
-			// an arrow deals the next ones, and back
-			await page.getByRole('button', { name: 'Next stamps' }).tap();
-			const next = await names();
-			expect(next).toHaveLength(4);
-			expect(next.some((n) => dealt.includes(n))).toBe(false);
-			await page.getByRole('button', { name: 'Previous stamps' }).tap();
-			expect(await names()).toEqual(dealt);
+			// swiped: it goes as far as the finger, stays there, and comes back
+			await swipe(page, [x + 120, y], [x - 120, y]);
+			const there = await at();
+			expect(there).toBeGreaterThan(150);
+			expect(there).toBeLessThan(260);
+			await page.waitForTimeout(2200); // the belt would have drifted off by now
+			expect(await at()).toBe(there);
+			await swipe(page, [x - 120, y], [x + 120, y]);
+			expect(await at()).toBeLessThan(20);
+
+			// all the way to the last one, where it ends
+			for (let i = 0; i < 12; i++) await swipe(page, [340, y], [30, y], 50);
+			const last = (await stamps.last().boundingBox())!;
+			expect(last.x + last.width).toBeLessThanOrEqual(375);
 
 			// a vertical swipe that starts on them scrolls the page
 			const top = await page.evaluate(() => scrollY);
