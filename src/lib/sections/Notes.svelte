@@ -1,7 +1,8 @@
 <!--
 	The hobbies as post-its stuck on the page, each with a drawing. Grab one (mouse, touch
-	or pen) and put it anywhere on the site, not just here: near the top or bottom of the
-	window the page scrolls along. The one in hand comes to the front. With the keyboard:
+	or pen) and put it anywhere on the site, not just here: with a mouse or pen, near the
+	top or bottom of the window the page scrolls along. Under a finger only the note moves,
+	never the page (Carlos, 27 Dec 2026). The one in hand comes to the front. With the keyboard:
 	focus one and use the arrow keys, Shift for bigger steps. They stay where they are put
 	until the page reloads. Moving one is never a palette click, and holding one is never
 	the pencil. They sit over the page's content and under the nav, Clear and the pencil.
@@ -61,6 +62,7 @@
 	}
 
 	// near the top or bottom of the window, the page scrolls along with the note in hand
+	// (not under a finger: there the page holds still)
 	const EDGE_TOP = 96; // the nav is up there
 	const EDGE_BOTTOM = 64;
 	function carry() {
@@ -95,7 +97,7 @@
 				if (Math.hypot(e.clientX + scrollX - from.px, e.clientY + scrollY - from.py) < 4) return;
 				lifted = true;
 				sfx.play('peel');
-				requestAnimationFrame(carry);
+				if (e.pointerType !== 'touch') requestAnimationFrame(carry);
 			}
 			follow();
 		};
@@ -259,16 +261,10 @@
 		box-shadow: 3px 3px 0 color-mix(in srgb, var(--obj-ink) 35%, transparent);
 		rotate: var(--tilt);
 		cursor: grab;
+		/* a finger on a note moves the note, in any direction, and never scrolls the page */
 		touch-action: none;
 		user-select: none;
 		-webkit-user-select: none;
-	}
-	/* on a phone the notes cover most of the board: a vertical swipe scrolls the page,
-	   a sideways one moves the note */
-	@media (pointer: coarse) {
-		.note {
-			touch-action: pan-y;
-		}
 	}
 	.note.held {
 		cursor: grabbing;

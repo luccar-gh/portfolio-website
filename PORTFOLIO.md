@@ -239,7 +239,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
 - Left for a wider screen: the job descriptions in the index (names, roles and
   years stay), the schools' caption lines, the sentence under the Method steps, the
   travel intro and the tally's notes, the Anatomy specimen, the favorites machine,
-  and the belts' arrows and Pause (a phone swipes them).
+  and the belts' arrows and Pause (the stamps keep them with reduced motion, where the
+  belt stands still).
 - The hobbies are three small post-its a row. The travel tally is six figures in
   two rows.
 - The Stalker field hides on touch screens, where there is no cursor to label.
@@ -261,7 +262,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   goes, since it labels a mouse cursor and a phone has none, and all six colors take
   its place on the left of the top bar. There is no bar at the bottom and no section
   menu: the page is read by scrolling. All three eggs work by touch.
-  Swiping is left for the stamps and the twelve theses.
+  Swiping is left for the twelve theses: a finger on the stamps only taps one, the row
+  drifts by itself, and a finger on a post-it moves the note and never the page.
 
 ## 6. The transparency system ("Clear Edition")
 

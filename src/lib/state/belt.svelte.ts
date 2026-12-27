@@ -143,7 +143,7 @@ export class Belt {
 		};
 	}
 
-	/* hands: wheel and touch scroll natively; a mouse drags */
+	/* hands: wheel and touch scroll natively (the stamps turn touch off in CSS); a mouse drags */
 	handlers = {
 		onpointerdown: (e: PointerEvent) => {
 			this.#hand();

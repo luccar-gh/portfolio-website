@@ -365,6 +365,19 @@
 		cursor: grabbing;
 		user-select: none;
 	}
+	/*
+	 * A finger only taps a stamp: it never drags the row, which drifts by itself (Carlos,
+	 * 27 Dec 2026). A vertical swipe that starts on it still scrolls the page.
+	 */
+	@media (pointer: coarse) {
+		.strip {
+			overflow-x: hidden;
+			touch-action: pan-y;
+			user-select: none;
+			-webkit-user-select: none;
+			-webkit-touch-callout: none;
+		}
+	}
 	.slot {
 		position: relative;
 		flex: none;
@@ -411,8 +424,9 @@
 
 	/*
 	 * A phone: the short version. The tally is six small figures in two rows (the notes
-	 * wait for a wider screen), the sentence above it goes, and the stamps are swiped,
-	 * edge to edge and smaller, so the belt's buttons and the album go too.
+	 * wait for a wider screen), the sentence above it goes, and the stamps drift by,
+	 * edge to edge and smaller, each one to tap, so the belt's buttons and the album go
+	 * too. With reduced motion the belt stands still, so its buttons stay.
 	 */
 	@media (max-width: 43.98rem) {
 		.grid {
@@ -443,8 +457,13 @@
 		.stampbar {
 			margin-top: calc(var(--spacing) * 4);
 		}
-		.ctl {
+		.ctl > :not(.turn) {
 			display: none;
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			.ctl {
+				display: none;
+			}
 		}
 		/* smaller stamps, so a screen holds more of them: four and a bit (Carlos, 26 Dec 2026) */
 		.strip {

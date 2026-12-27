@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** The page is prerendered; listeners attach on hydration. The visitor's clock only ticks after mount. */
 async function open(page: Page, url = '/') {
@@ -260,6 +260,78 @@ test.describe('portfolio', () => {
 		await note.focus();
 		await page.keyboard.press('ArrowLeft');
 		expect(Math.abs((await note.boundingBox())!.x - d.x + 8)).toBeLessThanOrEqual(1);
+	});
+
+	test.describe('with a finger, on a phone', () => {
+		test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+		/** a real touch, so the browser scrolls when the page lets it */
+		async function swipe(page: Page, from: [number, number], to: [number, number]) {
+			const cdp = await page.context().newCDPSession(page);
+			const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: [number, number]) =>
+				cdp.send('Input.dispatchTouchEvent', {
+					type,
+					touchPoints: p ? [{ x: p[0], y: p[1] }] : []
+				});
+			await send('touchStart', from);
+			for (let i = 1; i <= 12; i++)
+				await send('touchMove', [
+					from[0] + ((to[0] - from[0]) * i) / 12,
+					from[1] + ((to[1] - from[1]) * i) / 12
+				]);
+			await page.waitForTimeout(300); // time for a scroll, had there been one
+			await send('touchEnd');
+			await cdp.detach();
+		}
+		const centre = async (l: Locator): Promise<[number, number]> => {
+			const b = (await l.boundingBox())!;
+			return [b.x + b.width / 2, b.y + b.height / 2];
+		};
+		const middle = (l: Locator) =>
+			l.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+
+		test('a post-it follows the finger and the page holds still, up to the edge', async ({
+			page
+		}) => {
+			await open(page);
+			const note = page.locator('#offscreen .note').first();
+			await middle(note);
+			await page.waitForLoadState('networkidle');
+			await middle(note);
+			const y = await page.evaluate(() => scrollY);
+			const a = await centre(note);
+			await swipe(page, a, [a[0] + 60, a[1] - 200]);
+			const b = await centre(note);
+			expect(await page.evaluate(() => scrollY)).toBe(y);
+			expect(Math.abs(b[0] - a[0] - 60)).toBeLessThanOrEqual(1);
+			expect(Math.abs(b[1] - a[1] + 200)).toBeLessThanOrEqual(1);
+			// to the bottom of the screen, where a mouse would take the page along
+			await swipe(page, b, [b[0], 800]);
+			expect(await page.evaluate(() => scrollY)).toBe(y);
+		});
+
+		test('a finger taps a stamp and never drags the row, and still scrolls the page', async ({
+			page
+		}) => {
+			await open(page);
+			const strip = page.locator('#offscreen .strip');
+			await middle(strip);
+			await page.waitForLoadState('networkidle');
+			await middle(strip);
+			const at = () => strip.evaluate((el) => el.scrollLeft);
+			const [x, y] = await centre(strip);
+			const before = await at();
+			await swipe(page, [x + 120, y], [x - 120, y]);
+			// a hand on it stops the drift, so what is left is a pixel or two
+			expect(Math.abs((await at()) - before)).toBeLessThan(10);
+
+			await page.touchscreen.tap(x, y);
+			await expect(strip.locator('.stamp[aria-pressed="true"]')).not.toHaveCount(0);
+
+			const top = await page.evaluate(() => scrollY);
+			await swipe(page, [x, y], [x, y - 200]);
+			expect(await page.evaluate(() => scrollY)).toBeGreaterThan(top + 100);
+		});
 	});
 
 	test('the projects belt comes in and goes out at the margins of the page', async ({ page }) => {
