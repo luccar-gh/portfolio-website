@@ -665,6 +665,8 @@ test.describe('portfolio', () => {
 
 			// Pause stops it, and the arrows go one stamp along
 			await page.locator('#offscreen').getByRole('button', { name: 'Pause' }).tap();
+			// it stops on the next frame: measure from where it stands
+			await expect.poll(async () => (await watch(100)).jump).toBe(0);
 			const before = await at();
 			await page.getByRole('button', { name: 'Next stamp' }).tap();
 			await expect.poll(async () => Math.round((await at()) - before)).toBe(75);
@@ -857,6 +859,23 @@ test.describe('portfolio', () => {
 		await page.getByPlaceholder('Type a question').fill('favourite pizza?');
 		await page.getByRole('button', { name: 'Send' }).click();
 		await expect(page.locator('.log')).toContainText("don't guess");
+	});
+
+	test('the hero says one sentence on a phone, and both on wider screens', async ({ page }) => {
+		await open(page);
+		const lead = page.locator('#top .about .lead');
+		for (const [width, both] of [
+			[375, false],
+			[768, true],
+			[1440, true]
+		] as const) {
+			await page.setViewportSize({ width, height: 900 });
+			const said = (await lead.innerText()).trim();
+			expect(said).toBe(
+				'I design things and build them myself, with no handoff in between.' +
+					(both ? ' Product, code and AI, start to finish.' : '')
+			);
+		}
 	});
 
 	test('a phone has no chat, and Talk opens with the address', async ({ page }) => {

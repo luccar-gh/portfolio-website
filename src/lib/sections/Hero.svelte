@@ -10,6 +10,9 @@
 
 	// the two sites, looked at in the agent box while the pointer rests on their button
 	const { studio, focus } = profile;
+	// the first sentence, and the rest, which a phone leaves out (Carlos, 27 Dec 2026)
+	const cutAt = profile.about[0].indexOf('. ') + 1;
+	const [first, more] = [profile.about[0].slice(0, cutAt), profile.about[0].slice(cutAt)];
 	// a click opens the site in a new tab, and the pointer may come back somewhere else
 	$effect(() => {
 		const hide = () => preview.hide();
@@ -102,7 +105,7 @@
 					</div>
 					<div class="about" bind:this={row}>
 						<!-- the page says it once; agents get the whole about (agents.ts) -->
-						<p class="lead">{profile.about[0]}</p>
+						<p class="lead">{first}<span class="more">{more}</span></p>
 					</div>
 					<Redline a={h1} b={row} axis="y" at={0} />
 				</div>
@@ -366,6 +369,13 @@
 	/* a phone: lower buttons, still side by side (Carlos, 27 Dec 2026). The arrows go
 	   where they would break a label in two, and the label takes the middle */
 	@media (max-width: 43.98rem) {
+		.more {
+			display: none;
+		}
+		/* so the last word is not left alone on its line */
+		.about .lead {
+			text-wrap: balance;
+		}
 		.ctas {
 			gap: 12px;
 			grid-template-columns: repeat(2, minmax(0, 1fr));

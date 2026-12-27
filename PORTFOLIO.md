@@ -258,7 +258,7 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   are one small switch, with no timeline and no turn buttons, and a tap on the car
   plays it again. Anatomy waits behind one row that opens it, like the manifesto.
   The agent block is one Copy the prompt button, outlined like My BCI project so only
-  Visit my studio is filled, the hero's paragraph and buttons run
+  Visit my studio is filled, the hero's paragraph is its first sentence, it and the buttons run
   margin to margin and the buttons are lower, side by side, without their arrows where
   those do not fit, the opening statement of Human is a step
   lighter, the footer's eggs sit apart and centred, the
