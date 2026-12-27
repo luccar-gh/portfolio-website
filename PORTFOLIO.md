@@ -226,7 +226,9 @@ palette changes, and every color rule with its test, is in `docs/design-system.m
 - On touch the audio opens inside the first tap, and plays three times louder than on
   a desktop, for a phone's small speaker.
 - The audio is let go when the page is hidden or a phone interrupts it, and the next
-  tap opens it again. An iPhone on silent keeps the page silent too.
+  tap opens it again. An iPhone on silent keeps the page silent too,
+  and no page can tell that it is. Turning the sound on with its button plays it anyway,
+  for that visit.
 
 ### 5.7 Phones: the short version
 

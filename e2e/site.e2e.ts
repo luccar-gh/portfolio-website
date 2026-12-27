@@ -485,6 +485,51 @@ test.describe('portfolio', () => {
 			expect(await heard()).toBeLessThan(0.001);
 		});
 
+		test('sound turned on by hand plays on a silent iPhone too, for that visit', async ({
+			page
+		}) => {
+			// Safari's audio session, which Chrome does not have: "playback" ignores silent mode
+			await page.addInitScript(() => {
+				Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+				const w = window as unknown as { opened: string[] };
+				w.opened = [];
+				window.AudioContext = class extends AudioContext {
+					constructor() {
+						super();
+						w.opened.push(
+							(navigator as unknown as { audioSession: { type: string } }).audioSession.type
+						);
+					}
+				};
+			});
+			await open(page);
+			const type = () =>
+				page.evaluate(
+					() => (navigator as unknown as { audioSession: { type: string } }).audioSession.type
+				);
+			/** the session each audio context was opened under */
+			const opened = () => page.evaluate(() => (window as unknown as { opened: string[] }).opened);
+			const sound = page.locator('.snd');
+
+			// by itself it is on, and leaves the phone's silent mode and music alone
+			await expect(sound).toHaveAttribute('aria-pressed', 'true');
+			await page.getByRole('button', { name: 'Paper palette' }).tap();
+			await expect.poll(opened).toEqual(['auto']);
+
+			await sound.tap();
+			await expect(sound).toHaveAttribute('aria-pressed', 'false');
+			expect(await type()).toBe('auto');
+			await sound.tap();
+			await expect(sound).toHaveAttribute('aria-pressed', 'true');
+			expect(await type()).toBe('playback');
+			expect(await opened()).toEqual(['auto', 'playback']);
+
+			// the next visit starts politely again
+			await page.reload();
+			await expect(sound).toHaveAttribute('aria-pressed', 'true');
+			expect(await type()).toBe('auto');
+		});
+
 		test('the hero has one filled button, and all three share their type', async ({ page }) => {
 			await open(page);
 			const look = (l: Locator) =>

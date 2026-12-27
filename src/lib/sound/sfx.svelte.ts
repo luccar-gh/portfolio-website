@@ -12,6 +12,9 @@ const PALETTE_NOTES = [523.25, 659.25, 783.99, 880, 1046.5, 1318.51];
 export type Sound =
 	'tap' | 'palette' | 'stamp' | 'step' | 'open' | 'close' | 'on' | 'off' | 'slap' | 'peel' | 'acid';
 
+/** a phone or a tablet: a finger and no mouse */
+const byTouch = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
+
 class Sfx {
 	on = $state(true);
 	private ctx?: AudioContext;
@@ -33,7 +36,21 @@ class Sfx {
 		} catch {
 			/* ignore */
 		}
+		this.insist(value);
 		if (value) this.play('on');
+	}
+
+	/*
+	 * An iPhone on silent mutes the page, and Safari does not tell a page that it is on
+	 * silent, so the button cannot show it. Whoever turns the sound on by hand wants to
+	 * hear it: from then on, for this visit, it plays like a video does, silent or not
+	 * (Carlos, 27 Dec 2026). That stops the visitor's own music, so it is never the default.
+	 */
+	private insist(value: boolean) {
+		const session = (navigator as { audioSession?: { type: string } }).audioSession;
+		if (!session || !byTouch()) return;
+		this.drop();
+		session.type = value ? 'playback' : 'auto';
 	}
 
 	toggle() {
@@ -149,7 +166,7 @@ class Sfx {
 		) {
 			// a phone may only allow sound opened inside the tap itself, not a frame later,
 			// and its small speaker needs more than a desktop's quiet (Carlos, 27 Dec 2026)
-			if (matchMedia('(hover: none) and (pointer: coarse)').matches) this.open(0.27);
+			if (byTouch()) this.open(0.27);
 			else {
 				this.wake(() => this.play(name, n));
 				return;
