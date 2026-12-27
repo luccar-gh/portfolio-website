@@ -266,7 +266,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   menu: the page is read by scrolling. The easter eggs
   are off, and the footer keeps the three and says to look for them on a desktop.
   Swiping is left for the twelve theses. The stamps drift by themselves, on tablets
-  too, and a finger only taps one, which holds the row: it cannot be dragged. The
+  too, and a finger only taps one, which holds the row: it cannot be dragged. A swipe
+  hurries it that way for a moment, and it slows down by itself. The
   arrows and Pause stay with them, to get to a stamp without waiting for it.
   A finger on a post-it moves the note and never the page.
 

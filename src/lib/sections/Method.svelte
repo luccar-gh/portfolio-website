@@ -459,6 +459,11 @@
 			background: var(--c-surface);
 		}
 	}
+	@media (hover: none) {
+		.opt:not([aria-checked='true']):active {
+			background: var(--c-surface);
+		}
+	}
 	.opt[aria-checked='true'] {
 		background: var(--c-ink);
 		color: var(--c-bg);

@@ -76,6 +76,8 @@
 		scroll-padding-top: 6rem;
 		/* no double-tap zoom: quick taps change the palette (pinch still zooms) */
 		touch-action: manipulation;
+		/* the press is drawn by the page (:active), not by the phone's gray flash */
+		-webkit-tap-highlight-color: transparent;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		html {
@@ -198,6 +200,11 @@
 			text-decoration-color: currentColor;
 		}
 	}
+	@media (hover: none) {
+		.link:active {
+			text-decoration-color: currentColor;
+		}
+	}
 
 	/* Pixel-stepped button, the inside layer's only button style. */
 	.pxbtn {
@@ -239,9 +246,16 @@
 		color: var(--c-muted);
 	}
 	/* every hover on the site is for a mouse: a finger leaves it behind on what it tapped,
-	   and Clear stayed filled after it was off (Carlos, 27 Dec 2026) */
+	   and Clear stayed filled after it was off (Carlos, 27 Dec 2026). A finger gets the
+	   same look from :active, only while it is down */
 	@media (hover: hover) {
 		.pxbtn:hover {
+			background: var(--c-ink);
+			color: var(--c-bg);
+		}
+	}
+	@media (hover: none) {
+		.pxbtn:active {
 			background: var(--c-ink);
 			color: var(--c-bg);
 		}

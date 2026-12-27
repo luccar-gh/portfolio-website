@@ -205,6 +205,11 @@
 			background: var(--c-surface);
 		}
 	}
+	@media (hover: none) {
+		.row:active {
+			background: var(--c-surface);
+		}
+	}
 	.next {
 		display: grid;
 		gap: 8px;
@@ -226,6 +231,11 @@
 	}
 	@media (hover: hover) {
 		.next:hover .nname {
+			text-decoration-color: currentColor;
+		}
+	}
+	@media (hover: none) {
+		.next:active .nname {
 			text-decoration-color: currentColor;
 		}
 	}

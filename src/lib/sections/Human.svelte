@@ -220,6 +220,12 @@
 			color: var(--c-bg);
 		}
 	}
+	@media (hover: none) {
+		.manifesto > summary:active {
+			background: var(--c-ink);
+			color: var(--c-bg);
+		}
+	}
 	.mq {
 		flex: 1;
 		font-family: var(--font-outside-display);

@@ -283,6 +283,12 @@
 			color: var(--c-bg);
 		}
 	}
+	@media (hover: none) {
+		.chip:active {
+			background: var(--c-ink);
+			color: var(--c-bg);
+		}
+	}
 	.inp {
 		display: flex;
 		align-items: center;
@@ -343,6 +349,11 @@
 			text-decoration-thickness: 4px;
 		}
 	}
+	@media (hover: none) {
+		.mail:active {
+			text-decoration-thickness: 4px;
+		}
+	}
 	.links {
 		list-style: none;
 		margin-top: calc(var(--spacing) * 3);
@@ -360,6 +371,11 @@
 	}
 	@media (hover: hover) {
 		.links a:hover {
+			background: var(--c-surface);
+		}
+	}
+	@media (hover: none) {
+		.links a:active {
 			background: var(--c-surface);
 		}
 	}
@@ -416,6 +432,12 @@
 		a.doc:hover {
 			transform: translate(-2px, -2px);
 			box-shadow: 5px 5px 0 var(--c-ink);
+		}
+	}
+	@media (hover: none) {
+		a.doc:active {
+			transform: translate(2px, 2px);
+			box-shadow: 1px 1px 0 var(--c-ink);
 		}
 	}
 	.doc .nm {

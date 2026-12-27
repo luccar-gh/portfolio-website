@@ -79,6 +79,11 @@
 			text-decoration-color: currentColor;
 		}
 	}
+	@media (hover: none) {
+		summary:active .la {
+			text-decoration-color: currentColor;
+		}
+	}
 	.toggle {
 		display: flex;
 		color: var(--c-muted);

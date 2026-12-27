@@ -213,7 +213,8 @@ Enforced in `palettes.spec.ts`.
 - Corners on the page are square. Objects keep the shape of the real thing: a patch
   is a pill, the lever's knob is round.
 - Every `:hover` sits in `@media (hover: hover)`: a finger leaves the hover behind on
-  what it tapped, so on touch a control shows only rest, pressed and chosen.
+  what it tapped. On touch the same look comes from `:active`, only while the finger is
+  down (what lifts under a mouse sinks into its shadow instead), then back to rest.
 - Motion is stepped (`steps(n)`), never eased, and goes away under
   `prefers-reduced-motion`.
 

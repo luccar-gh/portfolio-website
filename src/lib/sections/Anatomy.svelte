@@ -869,6 +869,11 @@
 			background: var(--c-surface);
 		}
 	}
+	@media (hover: none) {
+		.kbtn:not(.on):active {
+			background: var(--c-surface);
+		}
+	}
 	.specimen {
 		min-height: calc(var(--spacing) * 20);
 	}
@@ -903,6 +908,12 @@
 		}
 		@media (hover: hover) {
 			.fold:hover {
+				background: var(--c-ink);
+				color: var(--c-bg);
+			}
+		}
+		@media (hover: none) {
+			.fold:active {
 				background: var(--c-ink);
 				color: var(--c-bg);
 			}

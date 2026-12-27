@@ -182,7 +182,8 @@
 	{@html styleTag}
 </svelte:head>
 
-<svelte:document {onclick} {onmousedown} onclickcapture={sound} />
+<!-- Safari on a phone shows :active only on a page that listens for a touch -->
+<svelte:document ontouchstart={() => {}} {onclick} {onmousedown} onclickcapture={sound} />
 <svelte:window {onkeydown} />
 
 {@render children()}

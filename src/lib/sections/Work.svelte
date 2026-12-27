@@ -351,6 +351,11 @@
 			background: var(--c-surface);
 		}
 	}
+	@media (hover: none) {
+		.row:active {
+			background: var(--c-surface);
+		}
+	}
 	.years {
 		color: var(--c-muted);
 		padding-top: 6px;
@@ -528,6 +533,12 @@
 			box-shadow: 3px 3px 0 var(--c-ink);
 		}
 	}
+	@media (hover: none) {
+		.more:active {
+			transform: translate(1px, 1px);
+			box-shadow: 1px 1px 0 var(--c-ink);
+		}
+	}
 	.ctl {
 		display: flex;
 		gap: 8px;
@@ -590,8 +601,19 @@
 			box-shadow: 8px 8px 0 var(--c-ink);
 		}
 	}
+	@media (hover: none) {
+		.file:active {
+			translate: 2px 2px;
+			box-shadow: 2px 2px 0 var(--c-ink);
+		}
+	}
 	@media (hover: hover) {
 		.file:hover .status {
+			color: var(--c-ink);
+		}
+	}
+	@media (hover: none) {
+		.file:active .status {
 			color: var(--c-ink);
 		}
 	}

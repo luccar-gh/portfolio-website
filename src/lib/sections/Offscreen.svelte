@@ -45,7 +45,7 @@
 
 	/*
 	 * Under a finger, on a phone or a tablet, the row drifts as the belt does, but it is
-	 * not a scroller: a finger only taps a stamp and can never drag the row (Carlos, 27 Dec
+	 * not a scroller: a finger taps a stamp or hurries the row, and can never drag it (Carlos, 27 Dec
 	 * 2026). One animation of the browser's own carries it, from the first stamp to the
 	 * start of the second copy, which looks the same, and round again. No script runs per
 	 * frame: the belt there was placed by script while the phone scrolled it too, and it
@@ -66,6 +66,8 @@
 	const SPEED = 22;
 	/** the second copy only has to fill the widest tablet: this many stamps do */
 	const TAIL = 16;
+	/** it starts this many rounds in, so it can be pushed backwards and never meet its start */
+	const ROUNDS = 20;
 	/** where the row was, as a share of the round, so a turned phone carries on from there */
 	let share = 0;
 	/** how far round it is, 0 to 1 */
@@ -82,7 +84,7 @@
 			{ duration, iterations: Infinity }
 		);
 		anim.pause();
-		anim.currentTime = share * duration;
+		anim.currentTime = (ROUNDS + share) * duration;
 		drift = anim;
 		return () => {
 			share = lap(anim);
@@ -94,13 +96,69 @@
 	const seek = (a: Animation, n: number) => {
 		const items = ordered.length;
 		const { duration } = a.effect!.getComputedTiming();
-		a.currentTime = ((((n % items) + items) % items) / items) * Number(duration);
+		a.currentTime = (ROUNDS + (((n % items) + items) % items) / items) * Number(duration);
 	};
 	const rolling = $derived(belt.running && !focus && !inside);
 	$effect(() => {
-		if (rolling) drift?.play();
-		else drift?.pause();
+		if (rolling) return drift?.play();
+		calm();
+		drift?.pause();
 	});
+
+	/*
+	 * A swipe hurries the row, as a wheel or a drag does the belt, but never holds it: the
+	 * row does not follow the finger, it only runs faster on its own line for a moment, the
+	 * way the finger went, and slows down in steps (Carlos, 27 Dec 2026). Only the speed of
+	 * the animation changes, so nothing can be left out of place.
+	 */
+	const PUSH = [5, 12, 24]; // times its own speed: a slow, a quick and a hard swipe
+	const COAST = 320; // ms at each speed on the way down
+	let pushed = 0; // 0 none, else the step of PUSH it is on, from 1; below 0, backwards
+	let coasting: ReturnType<typeof setTimeout> | undefined;
+	function calm() {
+		clearTimeout(coasting);
+		pushed = 0;
+		drift?.updatePlaybackRate(1);
+	}
+	function run(step: number) {
+		clearTimeout(coasting);
+		if (!step) return calm();
+		if (step !== pushed) drift?.updatePlaybackRate(Math.sign(step) * PUSH[Math.abs(step) - 1]);
+		pushed = step;
+		coasting = setTimeout(() => run(step - Math.sign(step)), COAST);
+	}
+	let grip: { id: number; x: number; from: number; t: number } | null = null;
+	let swiped = false;
+	const swipes = {
+		onpointerdown: (e: PointerEvent) => {
+			swiped = false;
+			grip = { id: e.pointerId, x: e.clientX, from: e.clientX, t: e.timeStamp };
+		},
+		onpointermove: (e: PointerEvent) => {
+			if (!grip || e.pointerId !== grip.id) return;
+			if (Math.abs(e.clientX - grip.from) > 12) swiped = true;
+			const dt = e.timeStamp - grip.t;
+			// measured over a few moves, so one uneven sample is not a hard swipe
+			if (!swiped || dt < 30) return;
+			const v = ((grip.x - e.clientX) / dt) * 1000;
+			grip.x = e.clientX;
+			grip.t = e.timeStamp;
+			if (!rolling || Math.abs(v) < 60) return;
+			const step = Math.sign(v) * (Math.abs(v) < 400 ? 1 : Math.abs(v) < 1100 ? 2 : 3);
+			// the same way, a slower stretch of the swipe does not brake it
+			run(step * pushed > 0 && Math.abs(pushed) > Math.abs(step) ? pushed : step);
+		},
+		onpointerup: () => (grip = null),
+		onpointercancel: () => (grip = null),
+		// the end of a swipe takes no stamp
+		onclickcapture: (e: MouseEvent) => {
+			if (!swiped) return;
+			swiped = false;
+			e.preventDefault();
+			e.stopPropagation();
+		}
+	};
+	$effect(() => () => clearTimeout(coasting));
 
 	let easing = 0;
 	/** one stamp along: the belt nudges itself, the row is eased there */
@@ -284,7 +342,7 @@
 							{/each}
 						</div>
 					{:else if touch}
-						<div class="hand" data-no-pencil role="group" aria-label="Stamps">
+						<div class="hand" data-no-pencil role="group" aria-label="Stamps" {...swipes}>
 							<div class="track" bind:this={track}>
 								<!-- the row, then its start again; only the first is read out -->
 								{#each [ordered, ordered.slice(0, TAIL)] as copy, c (c)}

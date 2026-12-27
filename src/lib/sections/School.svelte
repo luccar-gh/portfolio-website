@@ -153,6 +153,11 @@
 			text-decoration-color: currentColor;
 		}
 	}
+	@media (hover: none) {
+		.school:active .nm {
+			text-decoration-color: currentColor;
+		}
+	}
 	.meta {
 		line-height: 1.6;
 		color: var(--c-muted);

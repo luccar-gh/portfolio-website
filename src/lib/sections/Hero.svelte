@@ -338,6 +338,12 @@
 			box-shadow: 6px 6px 0 var(--c-redline);
 		}
 	}
+	@media (hover: none) {
+		.cta:active {
+			transform: translate(2px, 2px);
+			box-shadow: 2px 2px 0 var(--c-redline);
+		}
+	}
 	/* the second one: same shape, outlined */
 	.cta.alt {
 		background: var(--c-bg);
@@ -350,6 +356,11 @@
 	@media (hover: hover) {
 		.cta.alt:hover {
 			box-shadow: 6px 6px 0 var(--c-ink);
+		}
+	}
+	@media (hover: none) {
+		.cta.alt:active {
+			box-shadow: 2px 2px 0 var(--c-ink);
 		}
 	}
 	/* a phone: lower buttons, still side by side (Carlos, 27 Dec 2026). The arrows go

@@ -347,6 +347,24 @@ test.describe('portfolio', () => {
 			await sound.tap();
 			await expect.poll(() => look(sound)).toBe(was);
 
+			// filled while the finger is on it, and only then: an arrow of the stamps
+			const arrow = page.getByRole('button', { name: 'Next stamp' });
+			await middle(arrow);
+			const idle = await look(arrow);
+			const seen = arrow.evaluate(async (el) => {
+				const fills = new Set<string>();
+				const start = performance.now();
+				while (performance.now() - start < 1000) {
+					await new Promise(requestAnimationFrame);
+					const s = getComputedStyle(el);
+					fills.add(`${s.backgroundColor} / ${s.color}`);
+				}
+				return [...fills];
+			});
+			await arrow.tap();
+			expect(await seen).toEqual([`${bg} / ${ink}`, `${ink} / ${bg}`]);
+			await expect.poll(() => look(arrow)).toBe(idle);
+
 			// and nothing else on the site can be left with one
 			for (const url of ['/', '/projects/silvia']) {
 				await page.goto(url);
@@ -456,15 +474,29 @@ test.describe('portfolio', () => {
 			expect(alone.speed).toBeGreaterThan(15);
 			expect(alone.speed).toBeLessThan(30);
 
-			// swiped both ways: it goes on as if nobody were there
-			const swiped = watch(1500);
-			await swipe(page, [x + 120, y], [x - 120, y]);
-			await swipe(page, [x - 120, y], [x + 120, y]);
-			const { speed, jump } = await swiped;
-			expect(speed).toBeGreaterThan(15);
-			expect(speed).toBeLessThan(30);
-			expect(jump).toBeLessThan(12);
+			// a swipe hurries it that way, smoothly, and it slows down to its own pace
+			for (const way of [1, -1]) {
+				const hurried = watch(1300);
+				await swipe(page, [x + 120 * way, y], [x - 120 * way, y], 0);
+				const { speed, jump } = await hurried;
+				expect(speed * way).toBeGreaterThan(50);
+				expect(jump).toBeLessThan(60);
+				await page.waitForTimeout(1000);
+				const calm = await watch(800);
+				expect(calm.speed).toBeGreaterThan(15);
+				expect(calm.speed).toBeLessThan(30);
+			}
+			// it never follows the finger: resting on it, or lifted, it only drifts
+			const cdp = await page.context().newCDPSession(page);
+			const touch = (type: 'touchStart' | 'touchEnd', points: { x: number; y: number }[]) =>
+				cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+			await touch('touchStart', [{ x, y }]);
+			expect((await watch(700)).speed).toBeGreaterThan(15);
+			await touch('touchEnd', []);
 			expect(await row.evaluate((el) => el.scrollLeft)).toBe(0);
+			// that long press may have taken a stamp: put it back
+			const any = row.locator('.copy').first().locator('.stamp[aria-pressed="true"]');
+			if (await any.count()) await any.evaluate((el: HTMLElement) => el.click());
 
 			// a tap takes that stamp and the row holds still; again, and it drifts on
 			await page.touchscreen.tap(x, y);
