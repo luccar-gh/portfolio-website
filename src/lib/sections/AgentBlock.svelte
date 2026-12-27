@@ -250,8 +250,10 @@
 		background: var(--c-ink);
 		color: var(--c-bg);
 	}
-	.tab:not([aria-selected='true']):hover {
-		background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+	@media (hover: hover) {
+		.tab:not([aria-selected='true']):hover {
+			background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+		}
 	}
 	/* the open site is the tab on top; the chosen one only looks set aside */
 	.peeking .tab[aria-selected='true'] {
@@ -408,10 +410,12 @@
 		letter-spacing: -0.01em;
 		text-align: left;
 	}
-	.copy:hover span {
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 4px;
+	@media (hover: hover) {
+		.copy:hover span {
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 4px;
+		}
 	}
 	.copy:active {
 		transform: translate(1px, 1px);

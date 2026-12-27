@@ -200,8 +200,10 @@
 		transition: background-color 120ms steps(2);
 	}
 	/* the one hover ground */
-	.row:hover {
-		background: var(--c-surface);
+	@media (hover: hover) {
+		.row:hover {
+			background: var(--c-surface);
+		}
 	}
 	.next {
 		display: grid;
@@ -222,8 +224,10 @@
 		text-decoration-thickness: 2px;
 		text-underline-offset: 6px;
 	}
-	.next:hover .nname {
-		text-decoration-color: currentColor;
+	@media (hover: hover) {
+		.next:hover .nname {
+			text-decoration-color: currentColor;
+		}
 	}
 	/* the file's kind and size stay on one line beside a long name */
 	.kind {

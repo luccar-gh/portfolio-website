@@ -74,8 +74,10 @@
 		text-underline-offset: 4px;
 		text-decoration-color: var(--c-line);
 	}
-	summary:hover .la {
-		text-decoration-color: currentColor;
+	@media (hover: hover) {
+		summary:hover .la {
+			text-decoration-color: currentColor;
+		}
 	}
 	.toggle {
 		display: flex;

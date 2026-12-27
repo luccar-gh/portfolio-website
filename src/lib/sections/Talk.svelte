@@ -277,9 +277,11 @@
 			padding-block: 12px;
 		}
 	}
-	.chip:hover {
-		background: var(--c-ink);
-		color: var(--c-bg);
+	@media (hover: hover) {
+		.chip:hover {
+			background: var(--c-ink);
+			color: var(--c-bg);
+		}
 	}
 	.inp {
 		display: flex;
@@ -336,8 +338,10 @@
 	.mail span {
 		white-space: nowrap;
 	}
-	.mail:hover {
-		text-decoration-thickness: 4px;
+	@media (hover: hover) {
+		.mail:hover {
+			text-decoration-thickness: 4px;
+		}
 	}
 	.links {
 		list-style: none;
@@ -354,8 +358,10 @@
 		height: 40px;
 		color: var(--c-ink);
 	}
-	.links a:hover {
-		background: var(--c-surface);
+	@media (hover: hover) {
+		.links a:hover {
+			background: var(--c-surface);
+		}
 	}
 	.links svg {
 		width: 24px;
@@ -402,10 +408,15 @@
 				box-shadow 120ms steps(2);
 		}
 	}
-	a.doc:hover,
 	a.doc:focus-visible {
 		transform: translate(-2px, -2px);
 		box-shadow: 5px 5px 0 var(--c-ink);
+	}
+	@media (hover: hover) {
+		a.doc:hover {
+			transform: translate(-2px, -2px);
+			box-shadow: 5px 5px 0 var(--c-ink);
+		}
 	}
 	.doc .nm {
 		font-weight: 700;

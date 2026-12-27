@@ -265,8 +265,10 @@
 		background: currentColor;
 		visibility: hidden;
 	}
-	.links a:hover::after {
-		visibility: visible;
+	@media (hover: hover) {
+		.links a:hover::after {
+			visibility: visible;
+		}
 	}
 	.idx {
 		color: var(--c-muted);

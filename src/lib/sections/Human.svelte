@@ -141,8 +141,10 @@
 	}
 	/* the shape turns like a coin, in steps, once per hover */
 	@media (prefers-reduced-motion: no-preference) {
-		.skill:hover .spin {
-			animation: spin 720ms steps(12) both;
+		@media (hover: hover) {
+			.skill:hover .spin {
+				animation: spin 720ms steps(12) both;
+			}
 		}
 	}
 	@keyframes spin {
@@ -212,9 +214,11 @@
 	.manifesto > summary::-webkit-details-marker {
 		display: none;
 	}
-	.manifesto > summary:hover {
-		background: var(--c-ink);
-		color: var(--c-bg);
+	@media (hover: hover) {
+		.manifesto > summary:hover {
+			background: var(--c-ink);
+			color: var(--c-bg);
+		}
 	}
 	.mq {
 		flex: 1;

@@ -864,8 +864,10 @@
 		background: var(--c-ink);
 		color: var(--c-bg);
 	}
-	.kbtn:not(.on):hover {
-		background: var(--c-surface);
+	@media (hover: hover) {
+		.kbtn:not(.on):hover {
+			background: var(--c-surface);
+		}
 	}
 	.specimen {
 		min-height: calc(var(--spacing) * 20);
@@ -899,9 +901,11 @@
 			background: var(--c-bg);
 			box-shadow: 4px 4px 0 var(--c-ink);
 		}
-		.fold:hover {
-			background: var(--c-ink);
-			color: var(--c-bg);
+		@media (hover: hover) {
+			.fold:hover {
+				background: var(--c-ink);
+				color: var(--c-bg);
+			}
 		}
 		.fq {
 			flex: 1;

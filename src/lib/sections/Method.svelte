@@ -454,8 +454,10 @@
 		border-style: dashed;
 		align-self: end;
 	}
-	.opt:not([aria-checked='true']):hover {
-		background: var(--c-surface);
+	@media (hover: hover) {
+		.opt:not([aria-checked='true']):hover {
+			background: var(--c-surface);
+		}
 	}
 	.opt[aria-checked='true'] {
 		background: var(--c-ink);

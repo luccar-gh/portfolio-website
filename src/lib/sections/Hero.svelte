@@ -328,10 +328,15 @@
 				box-shadow 120ms steps(2);
 		}
 	}
-	.cta:hover,
 	.cta:focus-visible {
 		transform: translate(-2px, -2px);
 		box-shadow: 6px 6px 0 var(--c-redline);
+	}
+	@media (hover: hover) {
+		.cta:hover {
+			transform: translate(-2px, -2px);
+			box-shadow: 6px 6px 0 var(--c-redline);
+		}
 	}
 	/* the second one: same shape, outlined */
 	.cta.alt {
@@ -339,9 +344,13 @@
 		color: var(--c-ink);
 		box-shadow: 4px 4px 0 var(--c-ink);
 	}
-	.cta.alt:hover,
 	.cta.alt:focus-visible {
 		box-shadow: 6px 6px 0 var(--c-ink);
+	}
+	@media (hover: hover) {
+		.cta.alt:hover {
+			box-shadow: 6px 6px 0 var(--c-ink);
+		}
 	}
 	/* a phone: lower buttons, still side by side (Carlos, 27 Dec 2026). The arrows go
 	   where they would break a label in two, and the label takes the middle */

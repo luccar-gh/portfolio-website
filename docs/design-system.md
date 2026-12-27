@@ -212,6 +212,8 @@ Enforced in `palettes.spec.ts`.
   `--obj-ink`, at 35 % for paper things that lie flat and 85 % for the sticker.
 - Corners on the page are square. Objects keep the shape of the real thing: a patch
   is a pill, the lever's knob is round.
+- Every `:hover` sits in `@media (hover: hover)`: a finger leaves the hover behind on
+  what it tapped, so on touch a control shows only rest, pressed and chosen.
 - Motion is stepped (`steps(n)`), never eased, and goes away under
   `prefers-reduced-motion`.
 

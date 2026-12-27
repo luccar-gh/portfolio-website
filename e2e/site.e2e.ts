@@ -317,6 +317,56 @@ test.describe('portfolio', () => {
 			await expect(line.locator('[data-found="true"]')).toHaveCount(0);
 		});
 
+		test('a tapped control keeps no hover: Clear off looks as it did before', async ({ page }) => {
+			await open(page);
+			const look = (l: Locator) =>
+				l.evaluate((el) => {
+					const s = getComputedStyle(el);
+					return [s.backgroundColor, s.color, s.boxShadow, s.transform].join(' / ');
+				});
+			const clear = page.locator('.clear-btn');
+			const rest = await look(clear);
+			const [bg, ink] = await clear.evaluate((el) => {
+				const s = getComputedStyle(el);
+				return [s.backgroundColor, s.color];
+			});
+			await clear.tap();
+			await expect(clear).toHaveAttribute('aria-pressed', 'true');
+			// chosen, as on a desktop: still outlined, moved into its shadow, the square filled
+			await expect(clear).toHaveCSS('background-color', bg);
+			await expect(clear).toHaveCSS('color', ink);
+			await expect(clear).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 2)');
+			await expect(clear.locator('.dot.on')).toBeVisible();
+			await clear.tap();
+			await expect.poll(() => look(clear)).toBe(rest);
+
+			const sound = page.locator('.snd');
+			const was = await look(sound);
+			await sound.tap();
+			await expect(sound).toHaveCSS('background-color', bg);
+			await sound.tap();
+			await expect.poll(() => look(sound)).toBe(was);
+
+			// and nothing else on the site can be left with one
+			for (const url of ['/', '/projects/silvia']) {
+				await page.goto(url);
+				const loose = await page.evaluate(() => {
+					const found: string[] = [];
+					const look = (rules: CSSRuleList, mouse: boolean) => {
+						for (const r of rules) {
+							const media = r instanceof CSSMediaRule && r.conditionText.includes('hover: hover');
+							if (r instanceof CSSStyleRule && r.selectorText.includes(':hover') && !mouse)
+								found.push(r.selectorText);
+							if ('cssRules' in r) look(r.cssRules as CSSRuleList, mouse || media);
+						}
+					};
+					for (const s of document.styleSheets) look(s.cssRules, false);
+					return found;
+				});
+				expect(loose).toEqual([]);
+			}
+		});
+
 		test('the hero has one filled button, and all three share their type', async ({ page }) => {
 			await open(page);
 			const look = (l: Locator) =>

@@ -117,9 +117,13 @@
 		.logo {
 			transition: transform 200ms steps(3, end);
 		}
-		.school:hover .logo,
 		.school:focus-visible .logo {
 			transform: translateY(-4px);
+		}
+		@media (hover: hover) {
+			.school:hover .logo {
+				transform: translateY(-4px);
+			}
 		}
 	}
 	.cap {
@@ -144,8 +148,10 @@
 		text-decoration-line: underline;
 		text-decoration-color: var(--c-muted);
 	}
-	.school:hover .nm {
-		text-decoration-color: currentColor;
+	@media (hover: hover) {
+		.school:hover .nm {
+			text-decoration-color: currentColor;
+		}
 	}
 	.meta {
 		line-height: 1.6;

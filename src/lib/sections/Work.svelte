@@ -346,8 +346,10 @@
 		transition: background-color 120ms steps(2);
 	}
 	/* the one hover ground: surface, the only tint muted text is tested on */
-	.row:hover {
-		background: var(--c-surface);
+	@media (hover: hover) {
+		.row:hover {
+			background: var(--c-surface);
+		}
 	}
 	.years {
 		color: var(--c-muted);
@@ -461,8 +463,10 @@
 		.patch {
 			transition: rotate 200ms steps(3, end);
 		}
-		a.item:hover .patch {
-			rotate: 0deg;
+		@media (hover: hover) {
+			a.item:hover .patch {
+				rotate: 0deg;
+			}
 		}
 	}
 	.pcap {
@@ -514,10 +518,15 @@
 				box-shadow 120ms steps(2);
 		}
 	}
-	.more:hover,
 	.more:focus-visible {
 		transform: translate(-1px, -1px);
 		box-shadow: 3px 3px 0 var(--c-ink);
+	}
+	@media (hover: hover) {
+		.more:hover {
+			transform: translate(-1px, -1px);
+			box-shadow: 3px 3px 0 var(--c-ink);
+		}
 	}
 	.ctl {
 		display: flex;
@@ -575,12 +584,16 @@
 				box-shadow 120ms steps(2);
 		}
 	}
-	.file:hover {
-		translate: -4px -4px;
-		box-shadow: 8px 8px 0 var(--c-ink);
+	@media (hover: hover) {
+		.file:hover {
+			translate: -4px -4px;
+			box-shadow: 8px 8px 0 var(--c-ink);
+		}
 	}
-	.file:hover .status {
-		color: var(--c-ink);
+	@media (hover: hover) {
+		.file:hover .status {
+			color: var(--c-ink);
+		}
 	}
 	/* the color part carries the case: its title, large and bold enough for 3:1 on a
 	   primary, kept to two lines so every card is the same height */
