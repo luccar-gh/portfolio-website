@@ -1,0 +1,224 @@
+<!doctype html>
+<!--
+	Cover letter, in the site's Blau palette: the blue page, paper ink, the cutting-mat
+	grid and the colophon at the foot (Carlos, 26 Dec 2026). One A4 page, no date (it can
+	be downloaded any day) and no rules on top of the grid. General on purpose: anyone may
+	read it, a current employer included, so it says what I do, not where I want to go
+	(27 Dec 2026). Not a CV in prose: the site already has the names and dates, so the
+	letter is how I work, from the motto, the sculpting (How I work) and the twelve theses
+	on AI. Confident, never pretentious, and it never says what it is not; the foot is the
+	mark and the motto only, the name is already at the top and in the sign-off (Carlos,
+	27 Dec 2026). Rendered to documents/pdf/
+	by `pnpm gen:documents`; every claim in it is on luccar.me.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Carlos Lucero, cover letter</title>
+		<style>
+			@font-face {
+				font-family: 'Departure Mono';
+				src: url('./departure-mono.woff2') format('woff2');
+			}
+			@page {
+				size: A4;
+				margin: 0;
+			}
+			:root {
+				--bg: #1c3f8f;
+				--ink: #f4f0e6;
+				--muted: #c9d3ea;
+				--line: #4d69aa;
+				--red: #e0483a;
+				--yellow: #f1b81c;
+				/* the cutting mat as Mat.svelte draws it: there, never louder */
+				--hair: color-mix(in srgb, var(--line) 14%, transparent);
+				--hair-strong: color-mix(in srgb, var(--line) 24%, transparent);
+				--outside: 'Helvetica Neue', Helvetica, 'Schibsted Grotesk', Arial, sans-serif;
+				--inside: 'Departure Mono', ui-monospace, Menlo, monospace;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			html,
+			body {
+				background: var(--bg);
+				color: var(--ink);
+				font-family: var(--outside);
+				/* off, so text copied or parsed from the PDF keeps ff and ffi as letters */
+				font-variant-ligatures: none;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			/* A4 at 96 dpi; 64 px margins, six columns, hairlines every 64 px as on the site */
+			.page {
+				position: relative;
+				width: 794px;
+				height: 1123px;
+				overflow: hidden;
+				padding: 64px;
+				display: flex;
+				flex-direction: column;
+				background-image:
+					linear-gradient(to bottom, var(--hair-strong) 1px, transparent 1px),
+					linear-gradient(to bottom, var(--hair) 1px, transparent 1px);
+				background-size:
+					100% 128px,
+					100% 64px;
+			}
+			.mat {
+				position: absolute;
+				inset: 0 64px;
+				display: grid;
+				grid-template-columns: repeat(6, 1fr);
+				column-gap: 24px;
+				pointer-events: none;
+			}
+			.mat i {
+				border-inline: 1px solid var(--hair);
+			}
+			.page > :not(.mat) {
+				position: relative;
+			}
+			.pixel {
+				font-family: var(--inside);
+				font-size: 11px;
+				line-height: 16px;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				color: var(--muted);
+			}
+			h1 {
+				margin-top: 24px;
+				font-weight: 780;
+				font-size: 56px;
+				line-height: 1;
+				letter-spacing: -0.04em;
+				margin-left: -0.04em;
+			}
+			h1 span {
+				display: block;
+				color: var(--muted);
+			}
+			.contact {
+				margin-top: 24px;
+				display: flex;
+				gap: 24px;
+			}
+			.contact a {
+				color: var(--ink);
+			}
+			.letter {
+				margin-top: 48px;
+				font-size: 14px;
+				line-height: 22px;
+			}
+			.letter p + p {
+				margin-top: 14px;
+			}
+			.letter .lede {
+				font-weight: 700;
+				font-size: 19px;
+				line-height: 26px;
+				letter-spacing: -0.01em;
+				margin-bottom: 24px;
+			}
+			.letter em {
+				font-style: normal;
+				font-family: var(--inside);
+				font-size: 12px;
+				letter-spacing: 0.02em;
+				white-space: nowrap;
+			}
+			.sign {
+				margin-top: 32px;
+			}
+			.sign .name {
+				display: block;
+				margin-top: 8px;
+				font-weight: 780;
+				font-size: 24px;
+				letter-spacing: -0.03em;
+			}
+			/* the colophon: the mark, the motto in ink, the rest muted */
+			.foot {
+				margin-top: auto;
+				display: flex;
+				align-items: center;
+				gap: 16px;
+			}
+			.foot svg {
+				display: block;
+				color: var(--ink);
+			}
+			.foot .motto {
+				color: var(--ink);
+				text-transform: none;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="page">
+			<div class="mat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+			<h1>Carlos Lucero,<span>design engineer.</span></h1>
+
+			<p class="pixel contact">
+				<a href="mailto:carlos@scandinavia.studio">carlos@scandinavia.studio</a>
+				<a href="https://www.luccar.me">luccar.me</a>
+			</p>
+
+			<article class="letter">
+				<p class="lede">
+					AI can make a screen, a flow or a working prototype in the time it takes to drink a flat
+					white. Making things stopped being the hard part.
+				</p>
+				<p>
+					What's left is the part I care about most. Knowing which version is right, what to cut,
+					and when a detail is finished instead of only looking finished. AI doesn't care how
+					anything turns out. I do, and I think that's most of the job now.
+				</p>
+				<p>
+					I work a bit like a sculptor. I get the whole shape down early, rough and fast, about 80%
+					of the result in 20% of the time. Then I spend the rest carving. The spacing, the timing,
+					the empty state nobody designed, the word that's almost right. It's slow and mostly
+					invisible, and it's what makes people want to keep using something.
+				</p>
+				<p>
+					I design and I build, with no handoff in between, so nothing gets lost on the way from the
+					idea to the code. I think a lot of the engineering will go to the machines. Design stays
+					with people, and by design I don't mean how it looks. I mean the whole system, from the
+					last pixel to the reason the thing exists.
+				</p>
+				<p>
+					A few things I believe. The best interface is no interface. It's better to put the app in
+					the AI than AI in the app. And AI is a Formula 1 car, great on a track and stuck in a
+					jungle, while most real work is a jungle of people, context and friction. Knowing the
+					terrain still matters most.
+				</p>
+				<p>
+					My motto is <em>Festina lente</em>, make haste slowly. It was once drawn as a dolphin
+					wrapped round an anchor, and it's a good picture of how I like to work with AI. Fast where
+					speed is cheap, slow where it counts.
+				</p>
+				<p>
+					If that sounds like the kind of work you're after, I'd be glad to talk. More of it is at
+					luccar.me.
+				</p>
+				<p class="sign">Thanks,<span class="name">Carlos Lucero</span></p>
+			</article>
+
+			<footer class="foot">
+				<!--PIXEL aldus 1-->
+				<p class="pixel">
+					<span class="motto">Festina lente</span>
+				</p>
+			</footer>
+		</main>
+	</body>
+</html>

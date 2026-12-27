@@ -1,0 +1,1301 @@
+<!doctype html>
+<!--
+	Portfolio, the one Carlos sent (27 Dec 2026) in the site's look: the same text, links,
+	pictures and order, page for page. The cover and the index in Blau, the projects on
+	plain white paper with Paper's inks, so each picture's own white meets the page's
+	(Carlos, 27 Dec 2026).
+
+	Slides at 1280 by 720, on one grid made for the page: squares of 80 px, the largest that
+	divide both sides, so 16 by 9 of them meet every edge whole (Carlos, 27 Dec 2026), one
+	square of margin all round. One line weight, the line color at 24 % on the blue, as the
+	site's stronger lines, and at 12 % on the white, quieter. Type sits on it: the cover's
+	capitals are one square tall (112 px), half a square apart, on 160, 280 and 400; the
+	index is two boxes of four squares by six, a row every 48; a project's title has capitals half a square tall (56 px), on 120,
+	its links on 160 and its body from 192, or from 160 when there are no links, on a
+	16 px rhythm that meets the grid every fifth line; page numbers sit in the bottom margin, on 680. The offsets that put each
+	baseline there (top values below) were measured in Chromium for these sizes; change
+	a size, measure again.
+
+	Each picture is the original page's left half, edge to edge as in the original
+	(documents/images/portfolio/), eight squares wide. The grid starts where the text
+	does, a square further, at 720, with a line there, and never runs into a picture. The original's orange dot became the site's
+	four pixel shapes from Human.svelte, across the cover and down the index. It ends on a
+	last blue page with his motto under Aldus's dolphin and anchor, the sprite the site and
+	the cover letter use (Carlos, 27 Dec 2026). Index rows link to their pages;
+	the incidental links inside the Defiant screenshot were left out, every link that had a
+	label is kept.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Carlos Lucero, design engineer portfolio</title>
+		<style>
+			@font-face {
+				font-family: 'Departure Mono';
+				src: url('./departure-mono.woff2') format('woff2');
+			}
+			@page {
+				size: 1280px 720px;
+				margin: 0;
+			}
+			/* Blau, and Paper's inks on white, from src/lib/design/palettes.ts */
+			.blau {
+				--bg: #1c3f8f;
+				--ink: #f4f0e6;
+				--muted: #c9d3ea;
+				--line: #4d69aa;
+				--red: #e0483a;
+				--yellow: #f1b81c;
+				/* on Blau the palette's blue is the paper */
+				--blue: #f4f0e6;
+				/* red is under 3:1 on the blue, so the numbers take the yellow */
+				--folio: var(--yellow);
+				--mix: 24%;
+			}
+			.white {
+				--bg: #ffffff;
+				--ink: #141414;
+				--muted: #5c574d;
+				--line: #cfc8b8;
+				--red: #d3382b;
+				--folio: var(--red);
+				--mix: 12%;
+			}
+			:root {
+				--outside: 'Helvetica Neue', Helvetica, 'Schibsted Grotesk', Arial, sans-serif;
+				--inside: 'Departure Mono', ui-monospace, Menlo, monospace;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+			html,
+			body {
+				font-family: var(--outside);
+				/* off, so text copied or parsed from the PDF keeps ff and ffi as letters */
+				font-variant-ligatures: none;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			.page {
+				/* here and not on :root, where each page's --line is not set yet */
+				--hair: color-mix(in srgb, var(--line) var(--mix), transparent);
+				position: relative;
+				width: 1280px;
+				height: 720px;
+				overflow: hidden;
+				break-after: page;
+				background: var(--bg);
+				color: var(--ink);
+			}
+			.page > * {
+				position: absolute;
+			}
+			/* squares of 80 from the page's corner: 16 across, 9 down */
+			.lattice {
+				inset: 0;
+				background-image:
+					linear-gradient(to bottom, var(--hair) 1px, transparent 1px),
+					linear-gradient(to right, var(--hair) 1px, transparent 1px);
+				background-size: 80px 80px;
+			}
+			.pixel {
+				font-family: var(--inside);
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+			}
+
+			/* cover: capitals a square tall, half a square apart, on 160, 280 and 400; the name on 640 */
+			.cover h1 {
+				top: 58px;
+				left: 80px;
+				font-weight: 780;
+				font-size: 112px;
+				line-height: 120px;
+				letter-spacing: -0.045em;
+				margin-left: -0.05em;
+			}
+			.cover h1 span {
+				display: block;
+				color: var(--muted);
+			}
+			.cover .by {
+				top: 611px;
+				right: 80px;
+				font-weight: 500;
+				font-size: 24px;
+				line-height: 40px;
+				letter-spacing: -0.02em;
+			}
+			/* Taste, Vision, Agency, Judgment, as Human.svelte colors them: one in the middle of
+			   each of the four last squares of the first row */
+			.shapes {
+				top: 100px;
+				right: 100px;
+				display: flex;
+				gap: 40px;
+			}
+			/* on the index, down the last column */
+			.index .shapes {
+				flex-direction: column;
+			}
+			.shapes svg {
+				display: block;
+			}
+			.s-circle {
+				color: var(--blue);
+			}
+			.s-triangle {
+				color: var(--yellow);
+			}
+			.s-square {
+				color: var(--red);
+			}
+			.s-split {
+				color: var(--ink);
+			}
+			.px-o {
+				fill: var(--ink);
+			}
+
+			/* index: two boxes of four squares by six, two squares apart; ten rows of 48 in each */
+			.index .lists {
+				top: 80px;
+				left: 80px;
+				display: grid;
+				grid-template-columns: repeat(2, 320px);
+				column-gap: 160px;
+			}
+			.index ol {
+				list-style: none;
+			}
+			.index a {
+				display: flex;
+				justify-content: space-between;
+				font-size: 20px;
+				line-height: 48px;
+				letter-spacing: -0.01em;
+			}
+			.index .num {
+				font-family: var(--inside);
+				color: var(--folio);
+			}
+
+			/* a project: the picture on the left eight squares, the text on six from 720 */
+			.project .lattice {
+				left: 720px;
+			}
+			.project figure {
+				left: 0;
+				top: 0;
+				width: 640px;
+				height: 720px;
+			}
+			figure img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+			.text {
+				top: 59px;
+				left: 720px;
+				width: 480px;
+			}
+			/* capitals half a square tall, each line a square, the first on 120 */
+			.text h2 {
+				font-weight: 780;
+				font-size: 56px;
+				line-height: 80px;
+				letter-spacing: -0.04em;
+				margin-left: -0.04em;
+			}
+			/* the links half a square under the title's last line, the body 32 under them, on the 16s */
+			.links {
+				display: flex;
+				gap: 32px;
+				margin-top: 9px;
+				font-size: 11px;
+				line-height: 16px;
+			}
+			.link {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.link svg {
+				display: block;
+			}
+			.body {
+				margin-top: 16px;
+				font-size: 11.5px;
+				line-height: 16px;
+			}
+			/* no links: the body starts on their line */
+			h2 + .body {
+				margin-top: 9px;
+			}
+			.body p + p {
+				margin-top: 16px;
+			}
+			/* the end, a little smaller than a title (Carlos, 27 Dec 2026): the anchor at 4 px a
+			   pixel in the middle, on 400; the motto 64 under it, the two centred on the page */
+			.closing .anchor {
+				top: 256px;
+				left: 576px;
+				color: var(--ink);
+			}
+			.closing .anchor svg {
+				display: block;
+			}
+			.closing .motto {
+				top: 416px;
+				left: 0;
+				right: 0;
+				text-align: center;
+				font-weight: 780;
+				font-size: 44px;
+				line-height: 64px;
+				letter-spacing: -0.04em;
+			}
+
+			/* in the bottom margin, halfway down it (680), at the text's right edge */
+			.folio {
+				top: 652px;
+				right: 80px;
+				font-size: 22px;
+				line-height: 40px;
+				color: var(--folio);
+			}
+		</style>
+	</head>
+	<body>
+		<section class="page cover blau">
+			<div class="lattice" aria-hidden="true"></div>
+			<h1><span>Design</span><span>Engineer</span>Portfolio</h1>
+			<div class="shapes" aria-hidden="true">
+				<span class="s-circle"><!--PIXEL circle 4--></span>
+				<span class="s-triangle"><!--PIXEL triangle 4--></span>
+				<span class="s-square"><!--PIXEL square 4--></span>
+				<span class="s-split"><!--PIXEL split 4--></span>
+			</div>
+			<p class="by">Carlos Lucero</p>
+		</section>
+
+		<section class="page index blau">
+			<div class="lattice" aria-hidden="true"></div>
+			<div class="lists">
+				<ol>
+					<li>
+						<a href="#p-3"><span>3D House</span><span class="num">3</span></a>
+					</li>
+					<li>
+						<a href="#p-4"><span>Arduino + GH</span><span class="num">4</span></a>
+					</li>
+					<li>
+						<a href="#p-5"><span>Bitus</span><span class="num">5</span></a>
+					</li>
+					<li>
+						<a href="#p-6"><span>Conomy</span><span class="num">6</span></a>
+					</li>
+					<li>
+						<a href="#p-7"><span>Cubedu</span><span class="num">7</span></a>
+					</li>
+					<li>
+						<a href="#p-8"><span>Defoss</span><span class="num">8</span></a>
+					</li>
+					<li>
+						<a href="#p-9"><span>Electronics</span><span class="num">9</span></a>
+					</li>
+					<li>
+						<a href="#p-10"><span>Green Hub</span><span class="num">10</span></a>
+					</li>
+					<li>
+						<a href="#p-11"><span>Interfaces</span><span class="num">11</span></a>
+					</li>
+					<li>
+						<a href="#p-12"><span>Loken</span><span class="num">12</span></a>
+					</li>
+				</ol>
+				<ol>
+					<li>
+						<a href="#p-13"><span>Mechanism</span><span class="num">13</span></a>
+					</li>
+					<li>
+						<a href="#p-14"><span>MIA</span><span class="num">14</span></a>
+					</li>
+					<li>
+						<a href="#p-15"><span>MID UAI</span><span class="num">15</span></a>
+					</li>
+					<li>
+						<a href="#p-16"><span>Piano Shelf</span><span class="num">16</span></a>
+					</li>
+					<li>
+						<a href="#p-17"><span>SpaceX Rocket</span><span class="num">17</span></a>
+					</li>
+					<li>
+						<a href="#p-18"><span>Speaker</span><span class="num">18</span></a>
+					</li>
+					<li>
+						<a href="#p-19"><span>Support Arm</span><span class="num">19</span></a>
+					</li>
+					<li>
+						<a href="#p-20"><span>Tempillow</span><span class="num">20</span></a>
+					</li>
+					<li>
+						<a href="#p-21"><span>The Defiant</span><span class="num">21</span></a>
+					</li>
+					<li>
+						<a href="#p-22"><span>Venn Shelter</span><span class="num">22</span></a>
+					</li>
+				</ol>
+			</div>
+			<div class="shapes" aria-hidden="true">
+				<span class="s-circle"><!--PIXEL circle 4--></span>
+				<span class="s-triangle"><!--PIXEL triangle 4--></span>
+				<span class="s-square"><!--PIXEL square 4--></span>
+				<span class="s-split"><!--PIXEL split 4--></span>
+			</div>
+		</section>
+
+		<section class="page project white" id="p-3">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/3d-house.jpg" alt="3D House" /></figure>
+			<div class="text">
+				<h2>3D House</h2>
+				<div class="body">
+					<p>
+						This project develops a parametric house designed for low-cost construction using 3D
+						printing technology with a KUKA robotic arm. The concept focuses on using locally
+						available materials, mainly adobe combined with wood and glass, to reduce transportation
+						costs and environmental impact. The house adopts a hippodrome shape to strategically
+						position the KUKA robot, enabling it to efficiently reach and build all parts. The
+						design is inspired by ancient Nubian vaults, known for their natural strength and
+						versatility, blending traditional materials with advanced fabrication methods.
+					</p>
+					<p>
+						The design process uses digital fabrication via 3D extrusion printing of adobe, adapting
+						the versatile KUKA robot for this task. Parametric modeling allows precise control of
+						the structure’s dimensions and details, integrating elements like windows, doors, and
+						vaulted ceilings. The robot prints walls and structural forms in phases—base, vaults,
+						and arches—followed by assembly of wooden beams, glass panels, and door frames. This
+						approach leverages existing robotic technology to avoid costly specialized machinery,
+						making construction innovative and accessible.
+					</p>
+					<p>
+						The project’s contribution lies in combining a millennia-old, sustainable material with
+						one of today’s most revolutionary construction technologies—3D printing houses. By using
+						a widely available robotic arm, it reduces the need for expensive specialized equipment,
+						promoting scalable, affordable housing solutions. The parametric workflow also allows
+						customization while maintaining fabrication efficiency, supporting a vision of
+						replicable, low-cost housing adaptable to various locations.
+					</p>
+					<p>
+						The result is a digitally fabricated, structurally sound house demonstrating the
+						feasibility of low-cost, robotically 3D-printed construction using traditional
+						materials. The final design shows successful integration of digital modeling, robotic
+						extrusion, and assembly based on the Nubian vault technique. This offers a novel
+						solution for affordable housing that respects local materials and embraces technological
+						innovation, potentially transforming sustainable home building in diverse contexts.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">3</p>
+		</section>
+
+		<section class="page project white" id="p-4">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/arduino-gh.jpg" alt="Arduino + GH" /></figure>
+			<div class="text">
+				<h2>Arduino + GH</h2>
+				<div class="body">
+					<p>
+						The project explores the intersection between physical interaction and digital modeling
+						by linking hardware components to parametric design software. The main objective was to
+						create a tangible interface that allows users to manipulate virtual 3D geometries
+						through real-world inputs. By combining electronic prototyping with computational design
+						tools, the work investigates new forms of interaction between human gestures and digital
+						form generation.
+					</p>
+					<p>
+						The design process began with assembling a system composed of levers and sensors
+						connected to an Arduino board. These components captured motion and position data, which
+						were then transmitted to Grasshopper, Rhino’s visual programming environment. On the
+						software side, parametric definitions were built to translate analog signals into
+						digital transformations, enabling continuous and intuitive control over shape variations
+						in real time.
+					</p>
+					<p>
+						My main contribution focused on integrating the electronic and digital domains into a
+						seamless workflow. I developed both the input circuitry and the communication logic
+						between Arduino and Grasshopper, ensuring responsive and accurate translation of data.
+						Additionally, I designed the user interface and physical setup to enhance ergonomic
+						interaction and provide clear feedback to the user during model manipulation.
+					</p>
+					<p>
+						The final outcome demonstrated how physical gestures can become a direct tool for
+						digital modeling. By moving levers, users were able to sculpt and adjust 3D structures
+						dynamically, fostering a more intuitive connection between hand movement and
+						computational form. The resulting system not only bridged analog and digital processes
+						but also highlighted the creative potential of hybrid design environments.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">4</p>
+		</section>
+
+		<section class="page project white" id="p-5">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/bitus.jpg" alt="Bitus" /></figure>
+			<div class="text">
+				<h2>Bitus</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/3M-2xSX0uPw"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						Bitus is a sports technology project aimed at enhancing athletic performance and injury
+						prevention using wearable devices and infrared camera systems. This innovative approach
+						targets the lack of objective data for coaches and sports medicine professionals by
+						providing precise measurements of athlete movements and exercise execution. The
+						project’s goal is to reduce injury-related costs in sports, which is a significant
+						market concern, by improving the accuracy of training assessments and real-time
+						feedback.
+					</p>
+					<p>
+						The design process involved integrating various technologies such as Arduino
+						electronics, sensors embedded in a boxing glove, and PrimeSense infrared cameras like
+						Kinect to capture detailed movement data. Prototyping included developing sensor fusion
+						systems capable of detecting whether exercises were performed correctly, allowing for
+						immediate corrective feedback. Software was developed to interpret the sensor and camera
+						data, enabling objective performance analysis and injury risk assessment during training
+						sessions.
+					</p>
+					<p>
+						Bitus contributes to the sports and rehabilitation fields by offering a technological
+						toolset that combines wearable hardware and motion capture to monitor and analyze
+						athletic activity precisely. Its use of reusable materials in the glove construction
+						adds an element of sustainability, and its design caters specifically to amateur boxing
+						and MMA practitioners, although it has the potential for broader sports application.
+						This system empowers trainers and athletes with actionable insights to optimize
+						technical skills and prevent injuries before they occur.
+					</p>
+					<p>
+						The project successfully delivered a working prototype that demonstrated the feasibility
+						of real-time exercise monitoring and correction. Early feedback from users and sports
+						professionals indicates improved training precision and heightened injury awareness. The
+						system’s integration of hardware and software serves as a foundation for further
+						development and potential commercialization to serve athletes across various
+						disciplines. Bitus represents a meaningful step toward smarter, safer sports training
+						through design and technology.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">5</p>
+		</section>
+
+		<section class="page project white" id="p-6">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/conomy.jpg" alt="Conomy" /></figure>
+			<div class="text">
+				<h2>Conomy</h2>
+				<p class="links">
+					<a class="pixel link" href="https://www.conomy.app/"
+						>Website
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						Conomy is a mobile application designed to empower individuals in their journey toward
+						financial freedom through strategic saving and investment. It focuses on accessible,
+						alternative assets that provide reliable returns, with an emphasis on dollar-pegged
+						stablecoins. By blending technology with financial expertise, the application presents a
+						user-friendly platform where users can grow their wealth in a secure environment.
+					</p>
+					<p>
+						The design process centered on creating an intuitive interface that simplified complex
+						investment concepts. This involved mapping user journeys, developing wireframes, and
+						iterating on prototypes based on usability testing. Visual elements were crafted to
+						evoke trust and clarity, while interactive components were streamlined to ensure
+						effortless navigation for both experienced and novice investors.
+					</p>
+					<p>
+						My contribution included defining the product’s visual language and interaction flow,
+						ensuring consistency across multiple user touchpoints. I collaborated closely with
+						developers and financial experts to translate intricate mechanisms—such as stablecoin
+						yield generation—into clear, actionable features. Additionally, I implemented design
+						patterns and microinteractions that enhanced engagement and built user confidence.
+					</p>
+					<p>
+						The final product launched with a clean, modern interface and a seamless onboarding
+						experience, enabling users to start investing within minutes. Positive feedback
+						highlighted the app’s accessible design and its role in demystifying alternative assets.
+						Conomy successfully merged functional performance with approachable aesthetics,
+						fostering greater participation in decentralized finance.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">6</p>
+		</section>
+
+		<section class="page project white" id="p-7">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/cubedu.jpg" alt="Cubedu" /></figure>
+			<div class="text">
+				<h2>Cubedu</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/pjzBy02wyW8"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						Cubedu is an educational system designed to make learning more engaging and interactive
+						for children by using a set of tangible cubes integrated with digital technology. Each
+						cube represents a different concept from subjects such as biology, mathematics, or
+						music; when combined on a physical board, they unlock specific objects or solutions via
+						augmented reality through a mobile app, transforming everyday learning into a playful,
+						multisensorial experience.
+					</p>
+					<p>
+						The design process centered on merging physical interaction with digital feedback,
+						ensuring children could manipulate physical cubes while seeing immediate effects on
+						their screens. Features like a magnetic connector, RGB LED screens for visual cues, and
+						integrated speakers for audio feedback were incorporated based on user-testing sessions
+						with school-age children. The workflow also focused on modularity, so cubes could be
+						reconfigured easily, adapting to multiple learning contexts and curricular needs.
+					</p>
+					<p>
+						Cubedu fosters collaboration and problem-solving among peers by allowing players to work
+						together on educational challenges. Its contribution lies in reducing reliance on
+						passive screen-based learning, promoting hands-on involvement and cross-disciplinary
+						thinking through contextualized AR activities. The system supports user profiles and
+						progress tracking, enabling personalized learning journeys while facilitating
+						multiplayer interaction for up to four students at once.
+					</p>
+					<p>
+						The result is an inclusive, accessible, and adaptive educational tool that turns
+						abstract concepts into concrete experiences. Children report higher engagement and
+						knowledge retention, while teachers value the flexibility to address individualized
+						needs and facilitate group dynamics. Cubedu proves that digital augmentation, when
+						embedded in playful tangible media, can significantly enrich learning outcomes in
+						primary education.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">7</p>
+		</section>
+
+		<section class="page project white" id="p-8">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/defoss.jpg" alt="Defoss" /></figure>
+			<div class="text">
+				<h2>Defoss</h2>
+				<div class="body">
+					<p>
+						The turntable project was developed for Defoss, a company focused on designing modern,
+						minimalist furniture and audio-related products. Defoss integrates digital fabrication
+						methods such as 3D printing and CNC routing in their manufacturing process. The project
+						aimed to create a new version of their turntable model called Logigram, reflecting the
+						company’s aesthetic and functional values.
+					</p>
+					<p>
+						The design process involved full participation in the development and prototyping
+						stages, primarily using Rhinoceros software along with Fusion 360 for secondary modeling
+						tasks. Key improvements focused on refining the mechanical components through advanced
+						3D printing techniques like SLAFDM resin printing, requiring over 80 hours to achieve a
+						rigid and precise tonearm construction. The workflow also incorporated process
+						automation and organization using Excel and Google Analytics.
+					</p>
+					<p>
+						Contribution to the project included enhancing several technical aspects of the
+						turntable. This consisted of upgrading the tonearm for increased rigidity, implementing
+						a high-precision machined axle bearing, improving the sub-platter to enhance grip
+						isolation from the main platter, and optimizing the motor and control system to reduce
+						operational noise. Furthermore, a critical calibration for the Vertical Tracking Angle
+						was included for better audio performance.
+					</p>
+					<p>
+						The outcome resulted in a refined version of the Logigram turntable with significant
+						functional and aesthetic upgrades. The improved tonearm and sub-platter combination
+						increased stability and sound fidelity. Noise reduction in the motor system enhanced the
+						overall listening experience. These combined improvements aligned with Defoss’s modern
+						design ethos while leveraging digital fabrication innovations.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">8</p>
+		</section>
+
+		<section class="page project white" id="p-9">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/electronics.jpg" alt="Electronics" /></figure>
+			<div class="text">
+				<h2>Electronics</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/xBDQogmnWVU"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						This work focused on exploring the relationship between everyday human gestures and
+						interactive sound through electronics. It began with a visit to Plaza de Armas in
+						Santiago, Chile, where the theme of “belief” became the inspiration. Specifically, the
+						cultural act of bringing hands together in prayer was chosen as the central idea to
+						express through a tangible, electronic object. The project aimed to combine this concept
+						with basic Arduino and circuitry skills to create an intuitive, sensory experience.
+					</p>
+					<p>
+						The design process started by building a Drawdio, a simple sound-generating circuit that
+						produces audio through touch and conductivity. Using copper wires and conductive bands,
+						the prototype was developed so that when the user pressed their palms together, the
+						circuit would complete and create sound. Several iterations followed, shifting from a
+						breadboard-based prototype to a more stable and compact version soldered onto a
+						perfboard. Components were upgraded to ensure durability and improve the overall user
+						experience.
+					</p>
+					<p>
+						My contribution involved assembling and programming the circuit as well as designing the
+						interaction that allowed the prayer gesture to activate sound. I focused on making the
+						electronic connections responsive and reliable while balancing the artistic concept. I
+						enhanced the project by moving from fragile components to sturdier parts, soldering the
+						circuit to improve stability, and completing foundational Arduino exercises to deepen my
+						understanding of electronics. Additionally, I researched an accelerometer sensor and
+						proposed a creative new use, expanding the project’s technical scope.
+					</p>
+					<p>
+						The final outcome is a tactile and auditory object that merges cultural symbolism with
+						electronic interaction. Users experience the concept of belief physically through sound
+						triggered by a familiar gesture. The compact, soldered circuit version is
+						well-constructed and practical for repeated use. Supporting Arduino learning and sensor
+						analysis helped broaden the project’s foundation, combining creativity with technical
+						skills in a meaningful way.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">9</p>
+		</section>
+
+		<section class="page project white" id="p-10">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/green-hub.jpg" alt="Green Hub" /></figure>
+			<div class="text">
+				<h2>Green Hub</h2>
+				<div class="body">
+					<p>
+						The project focuses on redefining neighborhood green areas by transforming them into
+						self-sustainable community centers. These redesigned spaces aim to produce energy and
+						food, emphasizing independence and the coexistence of urban life with productive
+						resources. The initiative addresses the issues of resource management and community
+						integration in modern cities, inspired by rural communal dynamics often lost in large
+						urban areas.
+					</p>
+					<p>
+						The design followed a structured, iterative process divided into four stages: conceptual
+						iteration, spatial iteration, proposal development, and finalization. Initial creative
+						exploration defined core ideas such as urban-rural integration, resource independence,
+						and community cohesion. These were applied at the neighborhood scale through mapping and
+						spatial analysis to visualize existing conditions. The proposal phase introduced
+						interventions in public plazas, integrating greenhouses, compost plants, and methane
+						energy systems, refined through academic feedback and data analysis.
+					</p>
+					<p>
+						This project contributes by combining social and productive functions within public
+						green spaces. It redefines plazas from recreational areas into active, sustainable hubs
+						where communities engage in food production and energy generation using organic waste.
+						The design fosters social cohesion by encouraging cooperation among diverse age groups
+						through interactive paths, elevated greenhouses, and inclusive play zones, creating a
+						model for neighborhood autonomy and sustainability.
+					</p>
+					<p>
+						The outcome is a holistic transformation of plazas into interconnected productive
+						systems that are socially and environmentally sustainable. The intervention includes
+						vertical greenhouses fed by compost, methane plants powered by organic waste,
+						noise-absorbing walls, and multi-level walkways that promote interaction across all
+						community members. These spaces retain their recreational qualities while functioning as
+						community-driven centers for agriculture and energy, enhancing quality of life and urban
+						resilience.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">10</p>
+		</section>
+
+		<section class="page project white" id="p-11">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/interfaces.jpg" alt="Interfaces" /></figure>
+			<div class="text">
+				<h2>Interfaces</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/Zh10p5AXGiU"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						This series consisted of several mini projects, each exploring different platforms and
+						interaction methods to build foundational skills in digital design and coding. The
+						projects ranged from game creation in Scratch and Unity, to musical interface
+						programming in MAX, to live data visualization in Processing and TouchDesigner. Each
+						served as a self-contained experiment with goals like creating games inspired by current
+						events, connecting interactive devices, or integrating APIs for dynamic visuals. This
+						diversity provided a rich environment for learning varied tools and approaches in
+						interactive media design.
+					</p>
+					<p>
+						The design process focused on applying each platform’s core features to build functional
+						prototypes. Early projects involved coding games in Scratch and Pure Data where user
+						input shaped gameplay, while later tasks connected MAX with OSC controllers and
+						TouchDesigner visuals for synchronized audiovisual results. Data-driven visualizations
+						imported JSON and XML files into Processing and TouchDesigner to turn raw data into
+						meaningful graphics. Unity and Blender assignments advanced into recreating known games
+						and producing 3D animations, expanding both technical and artistic skills.
+					</p>
+					<p>
+						My role was to translate concepts into interactive experiences through technical coding
+						and design sensibility. I integrated platforms to enhance interactivity—linking virtual
+						instruments with visual effects for compelling multimedia presentations. Experimenting
+						with APIs and data sources, I created original visualizations that conveyed complex
+						information clearly. Progressing to 3D game development and animation enabled
+						exploration of narrative and thematic ideas, aligning intentional design with technical
+						execution.
+					</p>
+					<p>
+						The final projects formed a diverse portfolio showcasing work across multiple tools and
+						creative domains. Each mini project exemplified effective user interaction—through
+						playful mechanics, expressive data displays, or multimedia integration. Together, they
+						demonstrate the versatility and adaptability essential for interactive design, evolving
+						from simple prototypes into orchestrated digital experiences engaging users on multiple
+						sensory levels.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">11</p>
+		</section>
+
+		<section class="page project white" id="p-12">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/loken.jpg" alt="Loken" /></figure>
+			<div class="text">
+				<h2>Loken</h2>
+				<p class="links">
+					<a class="pixel link" href="https://www.youtube.com/watch?v=457QzeyYNgc"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						This project involved creating a B2B software platform designed to automate the buying
+						and selling processes between businesses. It functioned as a closed ecommerce system
+						tailored specifically for B2B transactions. The platform aimed to streamline operations
+						by integrating key business functions such as order management, pricing, invoicing, and
+						inventory control, providing a centralized digital space for companies to transact
+						efficiently.
+					</p>
+					<p>
+						The design process focused on developing a seamless user experience that could
+						synchronize with existing ERP systems used by businesses. Core features included
+						multiple price list management, automated invoice generation, and real-time inventory
+						tracking. Particular attention was given to ensuring the platform could handle complex
+						business rules and workflows typical of B2B commerce, allowing smooth and error-free
+						transactions across company boundaries.
+					</p>
+					<p>
+						The contribution of this work lies in delivering a comprehensive SaaS tool that reduced
+						manual efforts and errors in B2B purchasing cycles. By automating repetitive and
+						time-consuming tasks, it enhanced operational efficiency and accuracy for both suppliers
+						and buyers. The solution also supported scalability by accommodating various business
+						models, multiple users, and integration with external accounting and resource planning
+						systems.
+					</p>
+					<p>
+						As a result, the platform successfully enabled businesses to centralize their sales and
+						purchasing activities, saving time and reducing human errors. Its adoption was supported
+						by a robust feature set tailored to regional business needs, which helped facilitate
+						more reliable and faster transactions within a secure digital environment, transforming
+						traditional B2B commerce into a more automated and user-friendly process.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">12</p>
+		</section>
+
+		<section class="page project white" id="p-13">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/mechanism.jpg" alt="Mechanism" /></figure>
+			<div class="text">
+				<h2>Mechanism</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/JhWHUTKnjB8"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						The project involved designing and building a mechanical system that performs a sequence
+						of movements where one part’s motion triggers another’s opening. It was inspired by a
+						practical need—to store remote controls compactly and neatly—drawing on concepts similar
+						to a Swiss Army knife, where multiple compartments unfold from a single compact volume.
+						The project context focused on understanding physical interactions and space
+						constraints, maximizing functionality within a 50 x 50 x 50 cm volume.
+					</p>
+					<p>
+						The design process began with low-resolution prototypes illustrating the core movement
+						concept, built from simple materials for fast iteration. The mechanism was modeled and
+						analyzed in Autodesk Inventor for motion simulation, ensuring the linked sequence was
+						smooth and operable with one hand. Iterative adjustments, guided by both simulations and
+						physical tests, addressed real issues like friction and interference not predicted by
+						software. This blend of technical analysis and intuitive problem-solving refined
+						component geometry to enhance reliability and ease of use.
+					</p>
+					<p>
+						The project’s main contribution is a novel linkage system that expands and compresses
+						compartments smoothly using a single actuator. Unlike conventional storage designs, this
+						mechanism features chained movements unfolding sequentially within a compact form.
+						Design decisions tackled both engineering and ergonomic challenges, enabling one-handed
+						operation while minimizing friction and mechanical bind. It also revealed the limits of
+						digital simulation in capturing real mechanical behavior, emphasizing physical
+						prototyping’s role.
+					</p>
+					<p>
+						The final product is a functional four-compartment mechanism capable of expanding and
+						retracting fluidly. Construction-stage refinements—like adjusting path curvatures and
+						reinforcing parts—ensured structural stability and operational fluency. Despite material
+						and fabrication challenges, the system effectively demonstrated the intended motion,
+						validating the balance between digital modeling and hands-on iteration in mechanical
+						design.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">13</p>
+		</section>
+
+		<section class="page project white" id="p-14">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/mia.jpg" alt="MIA" /></figure>
+			<div class="text">
+				<h2>MIA</h2>
+				<p class="links">
+					<a
+						class="pixel link"
+						href="https://drive.google.com/file/d/1-krqEJMnkeChHVu-rrSbpBgP5tLq3ouT/view?usp=sharing"
+						>Full Document
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						The project emerged as a master’s final thesis that I supervised at the university,
+						focusing on innovation within large-scale retail environments. The client, Parque
+						Arauco—one of the most prominent shopping mall operators in Latin America—faced growing
+						challenges in managing customer service across multiple centers. Support teams struggled
+						with repetitive inquiries and high operational demands, revealing an opportunity to
+						implement intelligent technology that could automate and improve communication with
+						customers.
+					</p>
+					<p>
+						The design process centered on understanding the customer journey within mall
+						interactions and identifying critical pain points in service workflows. Using
+						qualitative research and data clustering, the team mapped recurring customer needs and
+						translated them into functional design requirements. From these insights, we developed
+						an AI-driven platform incorporating a chatbot and a learning algorithm built with
+						Natural Language Processing to refine responses over time and adapt to evolving
+						behaviors.
+					</p>
+					<p>
+						As the supervising professor, I guided the project’s design vision and methodology,
+						ensuring practical feasibility and coherence between user-centered design and AI
+						capability. I oversaw the team’s alignment with the client’s goals, provided mentorship
+						in prototyping and evaluation stages, and facilitated collaboration across technical and
+						design disciplines to achieve a balanced and rigorous result.
+					</p>
+					<p>
+						The final prototype demonstrated promising impact: a projected 36% reduction in customer
+						inquiries and average monthly savings of approximately 1,000 USD per mall. When scaled
+						to Parque Arauco’s 17 locations, the system estimated potential savings of 17,000 USD
+						per month, validating the effectiveness of integrating AI and behavioral learning in
+						real-world service environments.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">14</p>
+		</section>
+
+		<section class="page project white" id="p-15">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/mid-uai.jpg" alt="MID UAI" /></figure>
+			<div class="text">
+				<h2>MID UAI</h2>
+				<div class="body">
+					<p>
+						In the Master’s program in Innovation and Design at Universidad Adolfo Ibáñez, I serve
+						as the lead professor responsible for guiding key courses focused on Digital Product
+						Design and the theoretical foundations of User Experience (UX) and User Interface (UI)
+						design. These courses are part of a broader academic effort to address the explosive
+						growth of technology, startups, and digital transformation across industries by
+						preparing students to design impactful digital products that meet the needs of users and
+						businesses.
+					</p>
+					<p>
+						The design process in these courses emphasizes user-centered design principles and agile
+						methodologies. Under my direction, students conduct thorough user research, develop
+						personas, benchmark competitors, prototype solutions, and carry out usability testing.
+						Practical workshops allow them to create high-fidelity prototypes using
+						industry-standard tools and incorporate responsive, accessible design principles to
+						ensure inclusive user experiences.
+					</p>
+					<p>
+						Through these courses, I help students build competencies in synthesizing user insights
+						and business goals into compelling digital interfaces. They engage in iterative,
+						collaborative processes to balance aesthetics, functionality, and usability while
+						staying abreast of emerging technologies such as AI and no-code platforms. This
+						preparation equips them with the skills needed to contribute effectively in
+						interdisciplinary and fast-evolving digital environments.
+					</p>
+					<p>
+						The results of these student projects are polished digital products and interface
+						designs that demonstrate validated enhancements in user experience, reflecting both
+						practical functionality and innovative design thinking. Graduates from these courses
+						leave well-prepared to drive innovation and digital transformation by delivering
+						user-centric solutions aligned with current industry standards and market demands.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">15</p>
+		</section>
+
+		<section class="page project white" id="p-16">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/piano-shelf.jpg" alt="Piano Shelf" /></figure>
+			<div class="text">
+				<h2>Piano Shelf</h2>
+				<div class="body">
+					<p>
+						The Piano Shelf was conceived as a compact shelving solution that maximizes space
+						efficiency both during packaging and use. Its design intention was to create a product
+						that could be shipped in an ultra-thin flat box and occupy minimal wall space once
+						installed. Inspired by the visual and functional characteristics of a piano’s keys, each
+						shelf element can be retracted and folded flat against the wall, optimizing usability in
+						tight spaces. The project merges functional furniture design with spatial and material
+						economy, tailored for modern living environments.
+					</p>
+					<p>
+						The design process involved detailed 3D modeling to carefully plan how each shelf
+						component retracts and fits neatly against the wall. The main material chosen was metal,
+						selected for its strength and durability, and was processed using digital fabrication
+						techniques. Specifically, a waterjet cutter was used to precision-cut the metal sheets,
+						ensuring accuracy and a clean finish. This digital workflow allowed for the intricate
+						design of moveable keys and efficient material use, aligning with the project’s goal of
+						minimizing volume and complexity for assembly.
+					</p>
+					<p>
+						The contribution of this project lies in its innovative approach to transforming
+						traditional shelving into a retractable system that adapts to various user needs,
+						blending practicality with aesthetic appeal. The Piano Shelf challenges conventional
+						furniture by integrating mechanical movement with static storage, enabling users to
+						customize how much space the shelf occupies. This modular and retractable mechanism
+						offers new possibilities for urban dwellers or small-space environments, where
+						flexibility and smart design solutions are critical.
+					</p>
+					<p>
+						The final outcome is a durable, visually engaging shelving unit that folds compactly
+						into the wall, leaving an almost flush surface when not in use. Its efficient packaging
+						reduces shipping volume and cost, while the waterjet fabrication ensures high precision
+						and quality in production. The result is a seamless combination of thoughtful design,
+						advanced manufacturing, and user-centered functionality, providing a unique solution for
+						space-conscious interiors. This project demonstrates how design and technology can
+						collaborate to create useful, elegant, and sustainable everyday objects.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">16</p>
+		</section>
+
+		<section class="page project white" id="p-17">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/spacex-rocket.jpg" alt="SpaceX Rocket" /></figure>
+			<div class="text">
+				<h2>SpaceX Rocket</h2>
+				<div class="body">
+					<p>
+						The project explored the relationship between digital modeling techniques and industrial
+						design accuracy through the recreation of an existing aerospace structure. The focus was
+						placed on SpaceX’s Falcon Heavy rocket, chosen for its complex geometry and engineering
+						precision. The objective was to understand how detailed 3D representation can convey
+						both technical and aesthetic qualities of advanced technological products.
+					</p>
+					<p>
+						The design process began with extensive visual research, collecting reference images,
+						blueprints, and engineering diagrams to establish precise proportions. Rhinoceros 3D was
+						used as the primary modeling tool due to its capacity for high-accuracy surface
+						manipulation. The workflow involved constructing the main body using NURBS geometry,
+						detailing structural components such as boosters, landing legs, and the payload fairing.
+						Several iterations were made to achieve visual coherence and reflect the rocket’s
+						technological essence.
+					</p>
+					<p>
+						The main contribution lay in translating a complex real-world object into a coherent
+						digital model while maintaining both geometric integrity and design readability.
+						Attention to details like aerodynamic curvature, surface transitions, and material
+						references elevated the model from a simple reproduction to an expressive design piece.
+						The iterative modeling process encouraged critical decisions regarding scale,
+						proportion, and topology optimization.
+					</p>
+					<p>
+						The result was a fully detailed digital model that accurately represented the Falcon
+						Heavy’s structure and design logic. The final visualization emphasized clarity,
+						precision, and surface quality, showcasing how 3D modeling can bridge the gap between
+						technical fidelity and visual storytelling. The project demonstrated how digital tools
+						can effectively capture the complexity of advanced engineering objects through a
+						design-driven approach.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">17</p>
+		</section>
+
+		<section class="page project white" id="p-18">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/speaker.jpg" alt="Speaker" /></figure>
+			<div class="text">
+				<h2>Speaker</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/MtiaMZo4QjM"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						The project explored the design and assembly of a compact speaker system built using
+						analog electronic components. The main objective was to create a functional audio
+						amplifier centered around the LM386 integrated circuit, a key component widely used for
+						small audio applications. This effort was an evolution from previous experiments with
+						simpler sound-based circuits like the Drawdio, aiming to deepen understanding of audio
+						amplification principles and their practical implementation.
+					</p>
+					<p>
+						The design process began with assembling the circuit on a protoboard to prototype and
+						test its functionality. Through iterative testing, the circuit was optimized for stable
+						sound output and minimal interference, ensuring that each component—from resistors to
+						capacitors—performed efficiently within the layout. Once the configuration was
+						validated, the next stage involved soldering the components onto a perfboard, ensuring
+						durability and a more portable structure while maintaining the same design logic
+						developed during the prototyping stage.
+					</p>
+					<p>
+						My main contribution involved managing both the electronic assembly and the transition
+						from prototype to permanent build. This included careful component placement to
+						guarantee a clear signal path, precise soldering to prevent shorts, and organizing the
+						final layout to balance practicality and aesthetics. Additionally, I designed a wooden
+						enclosure to protect the circuit, combining digital fabrication through laser cutting
+						with manual finishing to enhance the overall presentation and usability of the speaker.
+					</p>
+					<p>
+						The final result was a fully functional and neatly enclosed speaker system housed in a
+						custom-made wooden case. The enclosure, crafted from 5.5 mm laser-cut wood panels, was
+						painted white to provide a clean and minimalist appearance consistent with the project’s
+						design intent. Once the electronic circuit was securely integrated inside, the device
+						offered both a tactile and auditory experience that demonstrated a thoughtful connection
+						between hardware design, craft precision, and audio performance.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">18</p>
+		</section>
+
+		<section class="page project white" id="p-19">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/support-arm.jpg" alt="Support Arm" /></figure>
+			<div class="text">
+				<h2>Support Arm</h2>
+				<p class="links">
+					<a class="pixel link" href="https://youtu.be/Y39_XWOiIdQ"
+						>YouTube Video
+						<!--PIXEL outArrow 1--></a
+					>
+				</p>
+				<div class="body">
+					<p>
+						The project involved designing and building an MDF support arm capable of withstanding a
+						significant load at one end. Conducted in an academic design and mechanisms course, the
+						main challenge was achieving maximum load resistance within a limited 25x25 cm base and
+						50 cm length. The goal was to create a robust arm that outperformed peers, validated
+						through real load testing as part of a competitive exercise.
+					</p>
+					<p>
+						The process began with an intuitive concept, refined through several Autodesk Inventor
+						iterations. Early designs used a single MDF face with multiple parts but showed weakness
+						in stability and joints. Later versions introduced dual MDF faces for greater rigidity,
+						better joineries, and optimized connections to reduce instability while maximizing
+						material use. The iterative approach combined finite element analysis and practical
+						intuition to enhance strength and stability toward a final optimized design.
+					</p>
+					<p>
+						The project’s main contribution was integrating digital modeling, structural analysis,
+						and hands-on experimentation. The stepwise refinement revealed deep understanding of
+						load distribution, material behavior, and structural balance beyond software
+						predictions. Practical improvements— like larger and more numerous joints and evenly
+						spaced MDF faces—proved essential for outperforming other designs. The experience
+						emphasized complementing software-driven analysis with intuitive insights for real-world
+						performance.
+					</p>
+					<p>
+						The final arm endured the highest load among all course projects, excelling in both
+						virtual and physical tests. It ultimately failed at one joint, revealing potential
+						refinement areas in connection design. Overall, the project demonstrated the
+						effectiveness of iterative design and the synergy between digital analysis and practical
+						implementation for strong, high-performing structures.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">19</p>
+		</section>
+
+		<section class="page project white" id="p-20">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/tempillow.jpg" alt="Tempillow" /></figure>
+			<div class="text">
+				<h2>Tempillow</h2>
+				<div class="body">
+					<p>
+						This project addresses the widespread problem of poor sleep quality and insomnia,
+						particularly in elderly populations who often experience temperature-related discomfort
+						during rest. The goal was to create a pillow capable of both cooling and heating, with a
+						focus on cooling, to improve sleep comfort and potentially reduce health issues linked
+						to poor sleep such as cardiovascular problems and anxiety.
+					</p>
+					<p>
+						The design process integrated an Arduino microcontroller, temperature sensors, and a
+						Peltier plate to actively regulate the pillow’s temperature. Since the Peltier plate
+						cools on one side and heats on the other, careful thermal management was crucial; this
+						was achieved by using heat sinks and gel-injected packaging bubbles to dissipate heat
+						efficiently and maintain a stable, comfortable surface temperature. The system includes
+						a user-friendly interface with buttons to switch modes and temperature feedback for
+						precise control.
+					</p>
+					<p>
+						This prototype’s main contribution lies in combining accessible thermoelectric
+						technology with a user-centered and socially-conscious design approach, aimed at helping
+						vulnerable groups such as low-income elderly individuals maintain body temperature
+						comfortably year-round. The project balances innovative hardware, practical material
+						choices, and affordability to maximize its social impact and usability.
+					</p>
+					<p>
+						The final prototype successfully demonstrates the capacity to regulate temperature
+						within the pillow, allowing users to select and maintain their preferred cooling or
+						heating setting during sleep. This successful outcome opens pathways for further
+						refinement and development into a market-ready product that could benefit many suffering
+						from insomnia and temperature discomfort.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">20</p>
+		</section>
+
+		<section class="page project white" id="p-21">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/the-defiant.jpg" alt="The Defiant" /></figure>
+			<div class="text">
+				<h2>The Defiant</h2>
+				<div class="body">
+					<p>
+						The project aimed to redefine the digital presence of The Defiant, a leading publication
+						in the DeFi and crypto space. It emerged from the need to build a more engaging,
+						intelligent platform reflecting the speed and complexity of decentralized finance. The
+						vision was to transform a traditional editorial site into a dynamic information
+						environment, integrating AI tools to help users navigate and interpret the constant flow
+						of blockchain and crypto news.
+					</p>
+					<p>
+						The design process began with an in-depth study of user behaviors across news and
+						trading contexts. By mapping typical information journeys, the team identified friction
+						points in how users consumed, compared, and validated crypto data. Iterative sketches
+						and mid-fidelity prototypes tested an adaptive feed interface merging content from
+						multiple sources beyond The Defiant. In parallel, concepts explored an AI-driven query
+						system that let users access contextual answers and insights without leaving the page.
+					</p>
+					<p>
+						My main contribution involved shaping the interaction patterns and visual system. I
+						designed the logic behind the aggregated feed, built the modular grid, and defined the
+						conversational interface supporting AI-driven queries. I worked closely with developers
+						to enable real-time content retrieval and with editors to refine how external media
+						integrated with The Defiant’s voice.
+					</p>
+					<p>
+						The final proposal presented a cohesive ecosystem combining real-time intelligence with
+						editorial depth. The redesigned interface streamlined reading and positioned The Defiant
+						as a multi-source knowledge hub. A conceptual extension introduced a professional-grade
+						terminal inspired by Bloomberg, offering customizable dashboards and analytic tools for
+						advanced users. Together, these solutions shifted news consumption toward data-driven
+						insight and decision-making within the DeFi community.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">21</p>
+		</section>
+
+		<section class="page project white" id="p-22">
+			<div class="lattice" aria-hidden="true"></div>
+			<figure><img src="./images/portfolio/venn-shelter.jpg" alt="Venn Shelter" /></figure>
+			<div class="text">
+				<h2>Venn Shelter</h2>
+				<div class="body">
+					<p>
+						The Venn shelter is conceived as a retreat in the natural landscape of southern Chile,
+						specifically the scenic area of Pucón. Inspired by the Venn diagram, it merges essential
+						aspects of daily life— rest, nourishment, and work—within a harmonious architectural
+						form. Elevated above the ground, the shelter offers panoramic views of forests and
+						volcanic landscapes, fostering an immersive experience that balances solitude with
+						appreciation for nature.
+					</p>
+					<p>
+						The design centers on a geometric base symbolizing union and intersection, resulting in
+						an elevated triangular structure. A central terrace acts as a communal node, surrounded
+						by distinct yet interconnected spaces: kitchen, bedroom, and study. Each area was
+						carefully arranged to maximize functionality and comfort while strengthening the
+						connection between inhabitants and their environment. Light, orientation, and the
+						seamless flow between indoor and outdoor areas were key considerations.
+					</p>
+					<p>
+						A defining aspect of the project is its modularity and adaptability. Designed for an
+						individual or couple, the flexible interiors support diverse routines while preserving
+						core functions. The layout fosters productivity and relaxation, encouraging users to
+						disconnect from urban life and reconnect with nature. By reinterpreting recognizable
+						architectural references in a local context, the project explores how small-scale
+						dwellings can nurture well-being, intimacy, and environmental sensitivity.
+					</p>
+					<p>
+						The result is a distinctive living space that invites users to “float” within nature
+						while feeling sheltered and elevated. With its clear geometric identity and integrated
+						program, the Venn shelter enables a lifestyle that values both reflection and shared
+						moments. Its openness offers sweeping views, while its design instills safety, comfort,
+						and connection, serving as both a functional refuge and a symbol of unity in design.
+					</p>
+				</div>
+			</div>
+			<p class="pixel folio">22</p>
+		</section>
+
+		<section class="page closing blau">
+			<div class="lattice" aria-hidden="true"></div>
+			<div class="anchor"><!--PIXEL aldus 4--></div>
+			<p class="motto">Festina lente</p>
+		</section>
+	</body>
+</html>

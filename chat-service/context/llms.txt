@@ -1,0 +1,99 @@
+# Carlos Lucero
+
+> Design engineer in Copenhagen, Denmark.
+
+This file is generated from the same content as https://www.luccar.me. If it is not here, it is not known.
+
+## About
+I design things and build them myself, with no handoff in between. Product, code and AI, start to finish.
+
+I work in the Agentic AI Lab at WPP Enterprise Solutions MAP, run Scandinavia Studio out of Copenhagen and teach at Design Lab UAI. I'm also doing an MSc in Human-Centered AI at the Technical University of Denmark. Before that I worked in startups and media.
+
+Right now I'm building Silvia, my BCI project, at https://silvia-snowy.vercel.app/.
+
+## How I work
+With AI, obviously. That's where the real work starts.
+
+Now, sculpting. You see the shape from the first minute, and with AI it comes fast. The details that finish the work take the rest of the time. Context, too much of it, on purpose. Block, 80% of the result in 20% of the time. Carve, the last 20% in the other 80%.
+
+Then, brick by brick. Software went up one brick at a time, in order. You saw the shape at the end.
+
+My motto is Festina lente, Latin for make haste slowly. Two words that pull against each other and only work together. The emperor Augustus said it often, about how a commander should move. Hurry, but never rush. Centuries later it was drawn as a dolphin wrapped round an anchor. Speed, held by weight. AI made the first part almost free. A shape is on the screen in minutes, and another after that, as fast as I can ask. Speed stopped being the hard part. What's left is the anchor. Knowing which version is right, what to cut, and when a detail is finished instead of only looking finished. That part doesn't get faster, and it shouldn't. So I move fast where speed is cheap and slow where it counts. The dolphin gets the work there. The anchor is why it's worth keeping.
+
+## The part AI can't do
+I use AI every day. It writes a lot of my first drafts, bits of this site included. It doesn't care how anything turns out. I do. That's the job.
+- Taste: Picking. A model gives me a hundred options in a minute and most of them are fine. Knowing which one is right, and saying why out loud, is on me.
+- Vision: Knowing where a thing should be in a year, before anyone asks. A prompt answers a question. Vision is choosing which question is worth asking.
+- Agency: Starting without permission. Finishing what I start. Tools made starting cheap. Shipping is still a decision, and someone has to make it.
+- Judgment: Spotting when the output is wrong, unsafe or just meh, and owning the call. You can delegate the work. Not the blame.
+
+## What I think about AI
+1. We are in the singularity. Not next decade. Now. Might as well act like it.
+2. AI is a Formula 1 car. Put it on a track, vertical domains of knowledge with no restrictions, and it's a revolution. Most work is a jungle of people, context and friction, and an F1 car goes nowhere in there. So before you pick the tool, know where you're driving.
+3. Context is everything. AI is great at one task at a time, if it has the context. Most of that context isn't in the model, and the model won't always guess right. Knowing the terrain is domain knowledge, and with AI it matters more, not less.
+4. Don't put AI in the app. Put the app in the AI. Apps are turning into hubs where work piles up. You don't need that many. You need one AI that connects well to the right tools.
+5. The best interface is no interface. Every screen is a cost. Something to learn, something to find, steps between you and what you came for. Say what you need and it happens. That's the whole interface.
+6. The future of AI is physical. AI is leaving the screen, as robots in the world and as tools that make people better. That is why I work on brain-computer interfaces.
+7. Engineering is for the machines. Design is human. AI takes the engineering. Design stays with people, and by design I don't mean how it looks. I mean the whole system.
+8. Teach the four things. Education should be about taste, vision, agency and judgment.
+9. Learn to think from the ground up. Future degrees should teach first principles across the big areas, philosophy for the world of ideas and physics for the world of matter.
+10. AI does fry your brain. Cars and desks leave your body worse off unless you move. AI does the same to your head unless you train what keeps you sharp. And you can't skip AI, because today it's how you keep up.
+11. Be a hobby maximalist. Do things for the love of it, with no goal attached. Sport for the body, hobbies for the head, travel to keep it open. That is the training.
+12. Be a generalist who can build. Broad enough to connect the ideas, technical enough to build them with AI.
+
+## Experience
+- 2026 – Now | WPP Enterprise Solutions MAP | AI Consultant | Agentic AI Lab, part-time. I prototype and build AI and software products. | https://map.enterprisesolutions.wpp.com
+- 2024 – Now | Scandinavia Studio | Founder | My design engineering studio. I work with startups and bigger companies, from strategy to shipped code. | https://www.scandinavia.studio/
+- 2023 – Now | Design Lab UAI | Adjunct Professor | I teach UX, CX, XR, AI and no-code in the MA in Innovation & Design, and I'm setting up the school's Intelligent Experience Center. | https://www.uai.cl/designlab
+- 2023 – 24 | The Defiant | Design Engineer | I designed the DeFi Terminal end to end (dynamic feed, AI and crypto asset dashboards) for an independent DeFi newsroom reaching 300K+ investors. | https://thedefiant.io/
+- 2022 – 23 | Conomy | Product Designer | Sole product designer for a personal finance app. I did the research, UX and UI across the product and redesigned onboarding for activation and conversion.
+- 2021 – 22 | Loken | Co-Founder | I co-founded a procurement SaaS for small and mid-size companies and led product, design and go-to-market from the first sketch to paying customers. Backed by Start-Up Chile. | https://loken.cl/
+- 2021 | Digevo | Product Associate | An AI consultancy. I did product and UX work there, starting from user research and behavior analysis. | https://digevo.com/en/
+
+## Education
+- 2026 – Now | Technical University of Denmark | Master | Lyngby, DK | MSc in Human-Centered Artificial Intelligence. Human-Computer Interaction specialization. | https://www.dtu.dk/english/education/graduate/msc-programmes/human-centered-artificial-intelligence
+- 2016 – 22 | Universidad Adolfo Ibáñez | Bachelor | Santiago, CL | Double major in Design and Business Engineering. Top thesis grade in my cohort. | https://www.uai.cl/
+- 2027 | École polytechnique fédérale de Lausanne | Exchange | Lausanne, CH | Exchange in fall 2027, specializing in neurotechnology. | https://www.epfl.ch/en/
+- 2025 | DeepLearning.AI | Certificate | Online | Machine Learning Specialization. Three courses, one professional certificate. | https://www.coursera.org/account/accomplishments/specialization/P58PMI5WRV52
+
+## Projects
+- 2026 | Silvia, software for brain headsets | Software that connects brain headsets to any interface. Case page: https://www.luccar.me/projects/silvia
+- 2026 | Human vs. AI labels in storytelling | Does a story move you more if you think a human wrote it? 22 listeners, four stories and a chest sensor. Case page: https://www.luccar.me/projects/human-vs-ai-labels
+- 2026 | Patient experience mining | What 215,063 online drug reviews say about side effects, similar drugs and ratings. Case page: https://www.luccar.me/projects/patient-experience-mining
+- 2026 | Small data and stress signals | Two case studies, one on sparse high-dimensional regression and one on biosignal representation learning. Case page: https://www.luccar.me/projects/small-data-stress-signals
+- 2026 | Insight, co-designing public services | A co-design game for mapping and improving public-service workflows. Case page: https://www.luccar.me/projects/insight
+- 2026 | Sustainability of language models | Life-cycle assessment across environmental, economic and social impact. Case page: https://www.luccar.me/projects/language-models-sustainability
+
+## Capabilities
+- Design: Product design, UX research, UI design, interaction design, prototyping.
+- Product: Product strategy, product management, prioritization.
+- AI & engineering: Machine learning, generative AI, LLMs, Python, data analytics.
+- Tools: Claude Code, Figma, Adobe Creative Cloud.
+
+## Volunteering
+- 2026 – Now | DTU Sailing | Member | https://dtusailing.dk/
+- 2026 – Now | Danish Red Cross | Technical Volunteer | https://lyngby-taarbaek.drk.dk/
+- 2022 – Now | Escuela de Negocios UAI | Mentor | https://www.uai.cl/negocios
+- 2022 – Now | Start-Up Chile | Mentor | https://startupchile.org/en/
+
+## Languages
+- Spanish: Native
+- English: C1 / Fluent
+- Danish: Learning
+
+## Off-screen
+- Chess. Josef Hartwig designed his Bauhaus chess set in 1924. Every piece is shaped by how it moves, so the rook is a cube, the bishop an X and the knight an L. Form follows function, even when you are losing.
+- Sailing. Member of DTU Sailing since 2026.
+- Also painting, writing and outdoors.
+- Countries (32): Argentina (visited); Australia (lived); Austria (visited ×2); Brazil (visited); Canada (lived, visited ×3); Chile (from Santiago); China (visited); Croatia (visited); Czech Republic (visited); Denmark (based in Copenhagen); France (visited); Germany (visited ×2); Gibraltar (visited); Hong Kong (visited); Hungary (visited ×2); Indonesia (visited); Italy (lived, visited ×2); Latvia (visited); Macao (visited); Monaco (visited); Norway (visited); Peru (visited); Poland (visited); Portugal (visited); Slovakia (visited); Spain (roots in Galicia, visited ×3); Sweden (visited ×4); Switzerland (visited ×2); Taiwan (visited); England (visited); United States (visited ×3); Vatican City (visited ×3)
+
+## Contact
+- Email: carlos@scandinavia.studio
+- LinkedIn: https://www.linkedin.com/in/carlosluceror/
+- GitHub: https://github.com/luccar-gh
+- X / Twitter: https://x.com/luccar_x
+- Medium: https://medium.com/@carlosluceror
+
+## Machine-readable
+- JSON: https://www.luccar.me/portfolio.json
+- Agent skill: https://www.luccar.me/skill/SKILL.md

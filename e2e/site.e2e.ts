@@ -1,0 +1,382 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** The page is prerendered; listeners attach on hydration. The visitor's clock only ticks after mount. */
+async function open(page: Page, url = '/') {
+	await page.goto(url);
+	await expect(page.locator('.clock .tabular')).toHaveText(/^\d\d:\d\d:\d\d$/);
+}
+
+/** the three eggs as a visitor finds them: the pencil, the eraser, then acid mode */
+async function findEggs(page: Page) {
+	const html = page.locator('html');
+	// the pencil: hold the click
+	const box = (await page.locator('h1').boundingBox())!;
+	await page.mouse.move(box.x + 8, box.y + 8);
+	await page.mouse.down();
+	await expect(html).toHaveClass(/\bdrawing\b/);
+	await page.mouse.up();
+	// the eraser: shake the mouse, short and fast
+	await page.mouse.move(400, 420);
+	for (let i = 0; i < 8; i++) await page.mouse.move(i % 2 ? 400 : 460, 420);
+	await expect(html).toHaveClass(/\berasing\b/);
+	await expect(html).not.toHaveClass(/\berasing\b/, { timeout: 5000 });
+	// acid mode, the third
+	await page.evaluate(() => {
+		const h = document.querySelector('h1 .l1')!;
+		for (let i = 0; i < 5; i++)
+			h.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 40, clientY: 200 }));
+	});
+}
+
+test.describe('portfolio', () => {
+	test('home renders the name and every section, with no console errors', async ({ page }) => {
+		const errors: string[] = [];
+		page.on('pageerror', (e) => errors.push(e.message));
+		page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+		await open(page);
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('Carlos Lucero');
+		for (const id of ['method', 'human', 'work', 'offscreen', 'anatomy', 'talk']) {
+			await expect(page.locator(`#${id}`)).toBeAttached();
+		}
+		expect(errors).toEqual([]);
+	});
+
+	test('clicking empty space cycles the palette and swatches set it directly', async ({ page }) => {
+		await open(page);
+		const html = page.locator('html');
+		await expect(html).not.toHaveAttribute('data-palette', /paper|rot|gelb|nacht/);
+		await page.getByRole('heading', { level: 1 }).click({ position: { x: 5, y: 5 } });
+		await expect(html).toHaveAttribute('data-palette', 'gelb');
+		await page.getByRole('button', { name: 'Nacht palette' }).click();
+		await expect(html).toHaveAttribute('data-palette', 'nacht');
+	});
+
+	test('holding the click brings out a pencil that draws, fades, and leaves the palette', async ({
+		page
+	}) => {
+		await open(page);
+		const html = page.locator('html');
+		const box = (await page.locator('h1').boundingBox())!;
+		const x = box.x + 8;
+		const y = box.y + 8;
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await expect(html).toHaveClass(/\bdrawing\b/);
+		await expect(page.locator('[data-x="Eggs"]')).toContainText('1 of 3');
+		for (let i = 1; i <= 10; i++) await page.mouse.move(x + i * 12, y + i * 6);
+		const inked = await page.evaluate(() => {
+			const c = document.querySelector('canvas.pencil-layer') as HTMLCanvasElement;
+			const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+			let n = 0;
+			for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+			return n;
+		});
+		expect(inked).toBeGreaterThan(100);
+		await page.mouse.up();
+		await expect(html).not.toHaveClass(/\bdrawing\b/);
+		await expect(html).not.toHaveAttribute('data-palette', /gelb/);
+		await expect(page.locator('canvas.pencil-layer')).toHaveCount(0, { timeout: 4000 });
+		// a quick click is still a palette click
+		await page.mouse.click(x, y);
+		await expect(html).toHaveAttribute('data-palette', 'gelb');
+	});
+
+	test('clicking fast trips acid mode and slaps the sticker', async ({ page }) => {
+		await open(page);
+		// five clicks inside the two-second window. Fired from the page: headless Chrome
+		// repaints in software, so five real clicks with a recolor each can take longer
+		// than the window itself, which a hand on a real screen never does.
+		await page.evaluate(() => {
+			const h = document.querySelector('h1 .l1')!;
+			for (let i = 0; i < 5; i++)
+				h.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 40, clientY: 200 }));
+		});
+		await expect(page.locator('.acid')).toBeAttached();
+		await expect(page.getByRole('button', { name: /Sticker of a pixel hand/ })).toBeVisible();
+		// the third egg, and only that one
+		await expect(page.locator('[data-x="Eggs"] [data-found="true"]')).toHaveCount(1);
+		await expect(page.locator('.acid')).not.toBeAttached({ timeout: 6000 });
+	});
+
+	test('the sixth swatch waits locked until the three eggs, and a reload locks it again', async ({
+		page
+	}) => {
+		await open(page);
+		const html = page.locator('html');
+		const swatches = page.locator('.swatches .sw');
+		await expect(swatches).toHaveCount(6);
+		await expect(swatches.nth(5)).toHaveAttribute('aria-disabled', 'true');
+		await findEggs(page);
+		await expect(html).toHaveAttribute('data-palette', 'negativ', { timeout: 8000 });
+		await expect(page.locator('.negative')).toBeVisible();
+		await expect(swatches.nth(5)).not.toHaveAttribute('aria-disabled');
+		await expect(page.locator('[data-x="Eggs"]')).toContainText('All easter eggs found');
+		// found for this visit only
+		await page.reload();
+		await expect(page.locator('.swatches .sw').nth(5)).toHaveAttribute('aria-disabled', 'true');
+		await expect(page.locator('[data-x="Eggs"] [data-found="true"]')).toHaveCount(0);
+		await expect(page.locator('.negative')).toBeHidden();
+	});
+
+	test('Negativ kicks off the fold, and the name stays folded in every palette until a reload', async ({
+		page
+	}) => {
+		await open(page);
+		const h1 = page.getByRole('heading', { level: 1 });
+		const size = await h1.boundingBox();
+		await findEggs(page);
+		await expect(page.locator('html')).toHaveAttribute('data-palette', 'negativ', {
+			timeout: 8000
+		});
+		// another palette while the edit runs: it does not stop, and the new palette has it
+		await expect(page.locator('h1 .fold[data-fold="play"]')).toHaveCount(2, { timeout: 4000 });
+		await page.getByRole('button', { name: 'Blau palette' }).click();
+		await page.getByRole('button', { name: 'Paper palette' }).click();
+		const fold = page.locator('h1 .fold[data-fold="folded"]');
+		await expect(fold).toHaveText(['Luccar,', 'designeer.'], { timeout: 10000 });
+		await expect(page.locator('html')).toHaveAttribute('data-palette', 'paper');
+		await page.getByRole('button', { name: 'Nacht palette' }).click();
+		await expect(fold).toHaveText(['Luccar,', 'designeer.']);
+		// screen readers keep the name, and the block keeps its size for the paragraph
+		await expect(h1).toHaveAccessibleName(/^Carlos Lucero,\s*design engineer\.$/);
+		expect(await h1.boundingBox()).toEqual(size);
+		// found for this visit only: a reload brings the name back
+		await page.reload();
+		await expect(page.locator('h1 .fold')).toHaveCount(0);
+		await expect(h1).toHaveText(/^\s*Carlos Lucero,\s*design engineer\.\s*$/);
+	});
+
+	test('with reduced motion the name is folded at once, with no edit to watch', async ({
+		page
+	}) => {
+		await open(page);
+		await findEggs(page);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await expect(page.locator('html')).toHaveAttribute('data-palette', 'negativ', {
+			timeout: 8000
+		});
+		await expect(page.locator('h1 .fold[data-fold="folded"]')).toHaveCount(2, { timeout: 200 });
+		await expect(page.locator('h1 .caret')).toHaveCount(0);
+	});
+
+	test('fast double clicks on text count as palette clicks, not a selection', async ({ page }) => {
+		await open(page);
+		const h1 = page.getByRole('heading', { level: 1 });
+		// the way a hand clicks fast: the browser numbers them 1, 2, 1, 2, 3
+		await h1.dblclick();
+		await h1.click({ clickCount: 3 });
+		await expect(page.locator('.acid')).toBeAttached();
+		expect(await page.evaluate(() => getSelection()?.toString())).toBe('');
+	});
+
+	test('the stamp belt drifts, follows a hand, has no ends and starts again', async ({ page }) => {
+		await open(page);
+		const places = page.locator('#offscreen');
+		const strip = places.locator('.strip');
+		await strip.scrollIntoViewIfNeeded();
+		const at = () => strip.evaluate((el) => el.scrollLeft);
+		const start = await at();
+		// headless Chrome paints few frames, so this checks that it moves, not how fast
+		await expect.poll(at, { timeout: 6000 }).toBeGreaterThan(start + 1);
+
+		// a hand pushes it left, far past where the row begins: it never reaches an end
+		const box = (await strip.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		for (let i = 0; i < 12; i++) await page.mouse.wheel(-800, 0);
+		await page.waitForTimeout(400); // the browser's own smooth scroll settles
+		const ends = await strip.evaluate((el) => ({ max: el.scrollWidth - el.clientWidth }));
+		const pushed = await at();
+		expect(pushed).toBeGreaterThan(0);
+		expect(pushed).toBeLessThan(ends.max);
+
+		// a moment after the hand lets go it drifts again by itself, pointer still over it
+		await expect.poll(at, { timeout: 8000 }).toBeGreaterThan(pushed + 1);
+
+		// a mouse drag moves it and is not a palette click
+		const before = await at();
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2 + 300, box.y + box.height / 2, { steps: 8 });
+		await page.mouse.up();
+		expect(await at()).toBeLessThan(before - 200);
+		await expect(page.locator('html')).not.toHaveAttribute('data-palette', /paper|rot|gelb|nacht/);
+		// the drag grabbed a stamp, which a mouse focuses: that is no reason to hold still,
+		// so a moment after the hand lets go it drifts again
+		expect(await strip.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+		const dropped = await at();
+		await expect.poll(at, { timeout: 8000 }).toBeGreaterThan(dropped + 1);
+
+		// the button says what it will do, so it carries no pressed state as well
+		await places.getByRole('button', { name: 'Pause' }).click();
+		await expect(places.getByRole('button', { name: 'Play' })).not.toHaveAttribute('aria-pressed');
+	});
+
+	test('a post-it goes anywhere on the page it is dragged, and is not a palette click', async ({
+		page
+	}) => {
+		await open(page);
+		// what loads late above it (the 3D, the logos) would move it while it is measured
+		await page.waitForLoadState('networkidle');
+		const board = page.locator('#offscreen .board');
+		const note = board.locator('.note').first();
+		await note.scrollIntoViewIfNeeded();
+		await page.waitForLoadState('networkidle');
+		const a = (await note.boundingBox())!;
+		await page.mouse.move(a.x + 40, a.y + 30);
+		await page.mouse.down();
+		await page.mouse.move(a.x + 240, a.y + 90, { steps: 10 });
+		await page.waitForTimeout(400); // past the pencil's hold
+		await expect(page.locator('html')).not.toHaveClass(/drawing/);
+		await page.mouse.up();
+		const b = (await note.boundingBox())!;
+		// a tilted note's box lands within a pixel
+		expect(Math.abs(b.x - a.x - 200)).toBeLessThanOrEqual(1);
+		expect(Math.abs(b.y - a.y - 60)).toBeLessThanOrEqual(1);
+		await expect(page.locator('html')).not.toHaveAttribute('data-palette', /paper|rot|gelb|nacht/);
+
+		// out of its section: up over the stamps, above whatever is there
+		const top = (await board.boundingBox())!.y;
+		await page.mouse.move(b.x + 40, b.y + 30);
+		await page.mouse.down();
+		await page.mouse.move(b.x + 40, Math.max(120, top - 160), { steps: 8 });
+		await page.mouse.up();
+		const c = (await note.boundingBox())!;
+		expect(c.y).toBeLessThan(top - 100);
+		const onTop = await page.evaluate(
+			([x, y]) => !!document.elementFromPoint(x, y)?.closest('.note'),
+			[c.x + c.width / 2, c.y + c.height / 2]
+		);
+		expect(onTop).toBe(true);
+
+		// thrown far away, it stops at the edge of the page
+		await page.mouse.move(c.x + 40, c.y + 30);
+		await page.mouse.down();
+		await page.mouse.move(c.x + 3000, c.y + 30, { steps: 6 });
+		await page.mouse.up();
+		const d = (await note.boundingBox())!;
+		const width = await page.evaluate(() => document.documentElement.clientWidth);
+		expect(d.x + d.width).toBeLessThanOrEqual(width + 0.5);
+
+		// arrow keys move a focused one
+		await note.focus();
+		await page.keyboard.press('ArrowLeft');
+		expect(Math.abs((await note.boundingBox())!.x - d.x + 8)).toBeLessThanOrEqual(1);
+	});
+
+	test('the projects belt comes in and goes out at the margins of the page', async ({ page }) => {
+		await open(page);
+		const bar = (await page.locator('#work .reelbar').boundingBox())!;
+		const reel = (await page.locator('#work .reel').boundingBox())!;
+		expect(Math.abs(reel.x - bar.x)).toBeLessThanOrEqual(0.5);
+		expect(Math.abs(reel.width - bar.width)).toBeLessThanOrEqual(0.5);
+	});
+
+	test('the car orbits on drag without changing the palette and Reset brings it back', async ({
+		page
+	}) => {
+		await open(page);
+		const method = page.locator('#method');
+		const view = method.getByRole('img', { name: /911 in bricks/ });
+		await method.locator('.stage').scrollIntoViewIfNeeded();
+		await expect(view).toBeVisible({ timeout: 10000 });
+		const spec = method.locator('.stage-spec .s');
+		await expect(spec).toContainText('yaw 45°');
+		const before = await page.locator('html').getAttribute('data-palette');
+		const box = (await view.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2 + 150, box.y + box.height / 2 - 40, { steps: 8 });
+		await page.mouse.up();
+		await expect(spec).not.toContainText('yaw 45°');
+		expect(await page.locator('html').getAttribute('data-palette')).toBe(before);
+		await method.getByRole('button', { name: 'Reset' }).click();
+		await expect(spec).toContainText('yaw 45° · pitch 35°');
+		await expect(method.getByRole('button', { name: 'Reset' })).toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
+	});
+
+	test('a typed name labels the cursor and typing x in it does not toggle Clear mode', async ({
+		page
+	}) => {
+		await open(page);
+		const field = page.getByRole('textbox', { name: /stalker/i });
+		await field.fill('Ada x');
+		await expect(page.locator('html')).not.toHaveClass(/clear/);
+		await page.mouse.move(400, 400);
+		await page.mouse.move(420, 420);
+		await expect(page.locator('[data-x="CursorTag"]')).toHaveText('Ada x');
+		await field.fill('');
+		await expect(page.locator('[data-x="CursorTag"]')).toHaveCount(0);
+	});
+
+	test('Carlos, the first link, takes you back to the top, every time', async ({ page }) => {
+		await open(page);
+		const carlos = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', {
+			name: /Carlos/
+		});
+		for (const section of ['Work', 'Anatomy']) {
+			await page
+				.getByRole('navigation', { name: 'Sections' })
+				.getByRole('link', { name: new RegExp(section) })
+				.click();
+			await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(400);
+			await carlos.click();
+			await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBe(0);
+		}
+	});
+
+	test('X toggles Clear mode', async ({ page }) => {
+		await open(page);
+		await page.keyboard.press('x');
+		await expect(page.locator('html')).toHaveClass(/clear/);
+		await page.keyboard.press('Escape');
+		await expect(page.locator('html')).not.toHaveClass(/clear/);
+	});
+
+	test('agent files are served and generated from content', async ({ request }) => {
+		const llms = await request.get('/llms.txt');
+		expect(llms.ok()).toBe(true);
+		expect(await llms.text()).toContain('# Carlos Lucero');
+
+		const skill = await (await request.get('/skill/SKILL.md')).text();
+		expect(skill).toMatch(/^---\nname: carlos-lucero\ndescription: /);
+
+		const json = await (await request.get('/portfolio.json')).json();
+		expect(json.name).toBe('Carlos Lucero');
+		expect(json.experience.length).toBeGreaterThan(0);
+	});
+
+	test('offline chat answers from the page and admits what it does not know', async ({ page }) => {
+		await open(page, '/#talk');
+		await page.getByRole('button', { name: 'Are you available?' }).click();
+		await expect(page.locator('.log')).toContainText('To ask about availability');
+		await page.getByPlaceholder('Type a question').fill('favourite pizza?');
+		await page.getByRole('button', { name: 'Send' }).click();
+		await expect(page.locator('.log')).toContainText("don't guess");
+	});
+
+	test('the pile turns round and the design system has as many layers as the code stack', async ({
+		page
+	}) => {
+		await open(page, '/#anatomy');
+		// slabs are painted bottom-up; data-i counts from the top of the pile
+		const slabs = page.locator('#anatomy .slab');
+		const count = await slabs.count();
+		const top = page.locator('#anatomy .slab[data-i="0"]');
+		const bottom = page.locator(`#anatomy .slab[data-i="${count - 1}"]`);
+		await expect(top).toHaveAttribute('aria-label', /Vitest/);
+		await page.getByRole('button', { name: 'Design system' }).click();
+		await expect(slabs).toHaveCount(count);
+		await expect(top).toHaveAttribute('aria-label', /Motion/);
+		await expect(bottom).toHaveAttribute('aria-label', /Grid/);
+	});
+
+	test('a missing page gets the letter that never arrived, with a 404', async ({ page }) => {
+		const res = await page.goto('/no/such/page');
+		expect(res?.status()).toBe(404);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing on the table here.');
+		await expect(page.getByRole('img', { name: /Return to sender/i })).toBeVisible();
+		await expect(page.locator('.addr')).toContainText('/no/such/page');
+	});
+});

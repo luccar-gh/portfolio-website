@@ -1,0 +1,7 @@
+target/
+tests/
+examples/
+.env
+.env.*
+*.md
+openapi.json

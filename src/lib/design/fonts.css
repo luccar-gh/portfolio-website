@@ -1,0 +1,83 @@
+/*
+ * Type. Two faces, two layers.
+ *
+ *   outside  -> the shell: name, nav, headlines, body.
+ *   inside   -> the circuitry: specs, redlines, code, pixel world.
+ *
+ * THE OUTSIDE: Helvetica, as far as we may.
+ *   1. Helvetica Now, if it is installed on the visitor's machine (no download).
+ *   2. Helvetica Neue, installed on every Mac and iPhone.
+ *   3. Schibsted Grotesk, shipped, for everyone else (Windows, Android, Linux).
+ * Plain "Helvetica" comes after Schibsted on purpose: Windows maps it to Arial.
+ *
+ * HELVETICA NOW SLOT
+ * Helvetica Now is a commercial Monotype typeface and needs a web license.
+ * Once licensed:
+ *   1. Put the .woff2 files in static/fonts/helvetica-now/
+ *   2. Uncomment the @font-face rules below (adjust file names).
+ * Everything else (specs, inspector, Anatomy) picks it up automatically,
+ * because they measure the font that renders, not a label.
+ */
+
+/*
+@font-face {
+	font-family: 'Helvetica Now Display';
+	src: url('/fonts/helvetica-now/HelveticaNowDisplay-Bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Helvetica Now Display';
+	src: url('/fonts/helvetica-now/HelveticaNowDisplay-ExtraBold.woff2') format('woff2');
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Helvetica Now Text';
+	src: url('/fonts/helvetica-now/HelveticaNowText-Regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Helvetica Now Text';
+	src: url('/fonts/helvetica-now/HelveticaNowText-Medium.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+*/
+
+/*
+ * THE NAME'S SCHIBSTED
+ * The name at the top fills the width on a phone, to the margin. Schibsted Grotesk sets
+ * "design engineer." 5 % longer than Helvetica Neue (7.335 em to 6.982, measured), so
+ * for the name alone it is drawn at 95.68 % of its size, and the line is as long in both:
+ * the same file, so nothing more downloads (Carlos, 27 Dec 2026). Named plain
+ * "Schibsted Grotesk", which is what Clear mode reads out when it renders.
+ */
+@font-face {
+	font-family: 'Schibsted Grotesk';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400 900;
+	src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2')
+		format('woff2-variations');
+	unicode-range: U+0000-00FF;
+	size-adjust: 95.68%;
+}
+
+:root {
+	--font-name:
+		'Helvetica Now Display', 'Helvetica Neue', 'Schibsted Grotesk', Helvetica, Arial, sans-serif;
+	--font-outside:
+		'Helvetica Now Text', 'Helvetica Neue', 'Schibsted Grotesk Variable', Helvetica, Arial,
+		sans-serif;
+	--font-outside-display:
+		'Helvetica Now Display', 'Helvetica Neue', 'Schibsted Grotesk Variable', Helvetica, Arial,
+		sans-serif;
+
+	--font-inside: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}

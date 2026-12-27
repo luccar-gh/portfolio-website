@@ -1,0 +1,397 @@
+<!doctype html>
+<!--
+	CV, in the same format as the one Carlos sent (27 Dec 2026): two A4 pages, the photo top
+	right, the same sections in the same order, every line his. What changed is the newest
+	job (WPP, in the words of his LinkedIn entry) and two lines that said he was looking for
+	work, which no longer hold and should not sit on a page his employer may read.
+
+	It has to pass applicant tracking systems, so it stays plain: one column, real text in
+	reading order, standard headings, no tables, no text in images. The nod to the site is
+	Paper's inks on plain white paper, whiter than the site's (Carlos, 27 Dec 2026), the
+	name set like the site's display type and a small red square before each heading, drawn by CSS so a parser never reads it as text. Not the
+	pixel font: with it, text extraction broke the headings apart ("SK LLS"), and the meta
+	lines are upright for the same reason, the italic middle dots came out on lines of
+	their own.
+
+	Rendered to documents/pdf/ by `pnpm gen:documents`.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Carlos Lucero, CV</title>
+		<style>
+			@page {
+				size: A4;
+				margin: 0;
+			}
+			/* Paper's inks, from src/lib/design/palettes.ts, on plain white paper */
+			:root {
+				--bg: #ffffff;
+				--ink: #141414;
+				--muted: #5c574d;
+				--line: #cfc8b8;
+				--red: #d3382b;
+				--outside: 'Helvetica Neue', Helvetica, 'Schibsted Grotesk', Arial, sans-serif;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+			html,
+			body {
+				background: var(--bg);
+				color: var(--ink);
+				font-family: var(--outside);
+				font-size: 11.5px;
+				line-height: 17px;
+				/* off, so text copied or parsed from the PDF keeps ff and ffi as letters */
+				font-variant-ligatures: none;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			/* A4 at 96 dpi */
+			.page {
+				position: relative;
+				width: 794px;
+				height: 1123px;
+				overflow: hidden;
+				padding: 72px 72px 56px;
+				break-after: page;
+			}
+			header {
+				position: relative;
+				padding-right: 128px;
+			}
+			h1 {
+				font-weight: 780;
+				font-size: 36px;
+				line-height: 40px;
+				letter-spacing: -0.04em;
+				margin-left: -0.04em;
+			}
+			.title {
+				margin-top: 4px;
+				font-size: 15px;
+				line-height: 22px;
+				color: var(--muted);
+			}
+			.contact {
+				margin-top: 8px;
+				font-size: 11px;
+				line-height: 16px;
+			}
+			.photo {
+				position: absolute;
+				top: 0;
+				right: 0;
+				width: 96px;
+				height: 96px;
+				border-radius: 50%;
+			}
+			section {
+				margin-top: 24px;
+			}
+			h2 {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				font-weight: 700;
+				font-size: 10.5px;
+				line-height: 16px;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--muted);
+				padding-bottom: 6px;
+				margin-bottom: 12px;
+				border-bottom: 1px solid var(--line);
+			}
+			h2::before {
+				content: '';
+				width: 6px;
+				height: 6px;
+				background: var(--red);
+			}
+			.entry + .entry {
+				margin-top: 12px;
+			}
+			.row {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 16px;
+			}
+			h3 {
+				font-weight: 400;
+				font-size: 12.5px;
+				line-height: 18px;
+			}
+			h3 strong {
+				font-weight: 700;
+			}
+			.when {
+				flex: none;
+				color: var(--muted);
+				font-variant-numeric: tabular-nums;
+			}
+			.meta {
+				font-size: 10.5px;
+				line-height: 15px;
+				color: var(--muted);
+			}
+			.entry .meta + p {
+				margin-top: 2px;
+			}
+			.plain p + p {
+				margin-top: 8px;
+			}
+			.langs .lvl {
+				color: var(--muted);
+			}
+			.compact .entry + .entry {
+				margin-top: 6px;
+			}
+			.compact h3 {
+				font-size: 11.5px;
+				line-height: 17px;
+			}
+			.compact .when {
+				font-size: 11px;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="page">
+			<header>
+				<h1>Carlos Lucero</h1>
+				<p class="title">Design Engineer | MSc in AI at DTU</p>
+				<p class="contact">
+					Copenhagen, Denmark · EU Citizen (Spain)<br />
+					<a href="mailto:carlosluceror@gmail.com">carlosluceror@gmail.com</a> · +45 31 85 02 02<br />
+					<a href="https://www.linkedin.com/in/carlosluceror">linkedin.com/in/carlosluceror</a>
+					· <a href="https://www.luccar.me">www.luccar.me</a>
+				</p>
+				<img class="photo" src="./images/carlos-lucero-photo.jpg" alt="Carlos Lucero" />
+			</header>
+
+			<section class="plain">
+				<h2>Profile</h2>
+				<p>
+					MSc student in Artificial Intelligence at DTU (Human-Computer Interaction track), with a
+					background as a Design Engineer and Product Builder. I have led product, design, and AI
+					initiatives across startups, media, and education — from co-founding a B2B SaaS with
+					paying customers to designing core products for a media company reaching 300K+ users.
+					Currently an AI Consultant in the Agentic AI Lab at WPP Enterprise Solutions MAP, working
+					at the intersection of AI, HCI, and product.
+				</p>
+			</section>
+
+			<section>
+				<h2>Experience</h2>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>AI Consultant</strong> — WPP Enterprise Solutions MAP</h3>
+						<span class="when">Jul 2026 – Present</span>
+					</div>
+					<p class="meta">Copenhagen, Denmark · On-site · Part-time · Agentic AI Lab</p>
+					<p>
+						Operating as a Design Engineer within the Agentic AI Lab, focused on prototyping and
+						building innovative AI and software products for WPP Enterprise Solutions.
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Founder</strong> — Scandinavia Studio</h3>
+						<span class="when">Jun 2024 – Present</span>
+					</div>
+					<p class="meta">
+						Copenhagen, Denmark · Hybrid · Design Engineering Studio · Small team (2–5)
+					</p>
+					<p>
+						Independent studio delivering end-to-end design, development, AI, and product strategy.
+						Partner with early-stage startups and established companies on confidential engagements,
+						translating ambiguous problems into shipped digital products.
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Adjunct Professor</strong> — Design Lab UAI</h3>
+						<span class="when">Mar 2023 – Present</span>
+					</div>
+					<p class="meta">
+						Remote from Copenhagen (Santiago, Chile) · Higher Education · Private University ·
+						1,000+ employees
+					</p>
+					<p>
+						Faculty member at the MA in Innovation &amp; Design, teaching UX, CX, XR, AI, and
+						No-Code while supervising HCI and thesis projects. Currently establishing the school's
+						Intelligent Experience Center, a research lab focused on applied AI and intelligent user
+						experiences.
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Design Engineer</strong> — The Defiant</h3>
+						<span class="when">Aug 2023 – Jul 2024</span>
+					</div>
+					<p class="meta">
+						Remote (New York, US) · Full-time · Web3 Media · Independent newsroom · &lt;20 employees
+					</p>
+					<p>
+						Independent DeFi newsroom trusted by 300K+ investors worldwide. Led the end-to-end
+						design of a new core product (DeFi Terminal) integrating dynamic feed, AI, and crypto
+						asset dashboards. Conducted competitive benchmarking and user research to define product
+						direction, delivering a complete design ready for engineering handoff.
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Product Designer</strong> — Conomy</h3>
+						<span class="when">Sep 2022 – Aug 2023</span>
+					</div>
+					<p class="meta">
+						Santiago, Chile · Full-time · Fintech · Early-stage startup · &lt;10 employees
+					</p>
+					<p>
+						Personal finance app aiming to democratise and simplify finance through a single
+						platform. Sole product designer leading research, UX, and UI across the product, with a
+						focus on redesigning the onboarding flow to significantly improve user activation and
+						conversion.
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Co-Founder</strong> — Loken</h3>
+						<span class="when">Aug 2021 – Sep 2022</span>
+					</div>
+					<p class="meta">
+						Santiago, Chile · Full-time · B2B SaaS · Pre-seed startup · 3 co-founders
+					</p>
+					<p>
+						Web app automating B2B procurement between SMEs. Co-founded the company leading product,
+						design, and go to market, taking the platform from concept to paying customers. Backed
+						by Start-Up Chile and recognized as G100 Disruptive Innovation Finalist, UDD/Banco de
+						Chile Entrepreneurial Impact Finalist, and Best Thesis Project at UAI.
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Product Associate (Internship)</strong> — Digevo</h3>
+						<span class="when">Mar 2021 – May 2021</span>
+					</div>
+					<p class="meta">Santiago, Chile · Technology Consulting · AI-focused firm</p>
+					<p>
+						AI-driven business transformation consultancy. Supported product and UX initiatives
+						through user research, behavior analysis, and proposing experience improvements in close
+						coordination with the development team.
+					</p>
+				</div>
+			</section>
+		</main>
+
+		<main class="page">
+			<section style="margin-top: 0">
+				<h2>Education</h2>
+				<div class="entry">
+					<div class="row">
+						<h3>
+							<strong>MSc in Artificial Intelligence</strong> — Technical University of Denmark
+							(DTU)
+						</h3>
+						<span class="when">Feb 2026 – Present</span>
+					</div>
+					<p class="meta">Lyngby, Denmark · Human-Computer Interaction track</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Machine Learning Specialization</strong> — DeepLearning.AI</h3>
+						<span class="when">Aug 2025</span>
+					</div>
+					<p class="meta">Online · Professional certificate</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3>
+							<strong>Double Major in Design &amp; Business Engineering</strong> — Universidad
+							Adolfo Ibáñez (UAI)
+						</h3>
+						<span class="when">Mar 2016 – Aug 2022</span>
+					</div>
+					<p class="meta">
+						Santiago, Chile · Specialization in Innovation &amp; Entrepreneurship · Highest grade in
+						the cohort for the degree project
+					</p>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Business &amp; General English (C1)</strong> — ILAC, Vancouver</h3>
+						<span class="when">Dec 2019 – Feb 2020</span>
+					</div>
+					<p class="meta">International Language Academy of Canada</p>
+				</div>
+			</section>
+
+			<section class="plain">
+				<h2>Skills</h2>
+				<p>
+					Product Design, UX Research, UI Design, Interaction Design, Information Architecture,
+					Wireframing, Prototyping, Design Thinking, Figma, Adobe Creative Suite, Artificial
+					Intelligence (AI), Machine Learning, Generative AI, Large Language Models (LLMs), Python,
+					Data Analytics, Product Strategy, Product Management, Feature Prioritization, Forecasting,
+					Strategic Thinking, Leadership, Communication, Teamwork, Digital Marketing.
+				</p>
+			</section>
+
+			<section class="plain langs">
+				<h2>Languages</h2>
+				<p>
+					<strong>Spanish</strong> <span class="lvl">(Native)</span> · <strong>English</strong>
+					<span class="lvl">(C1 / Fluent)</span> · <strong>Danish</strong>
+					<span class="lvl">(Learning)</span>
+				</p>
+			</section>
+
+			<section class="compact">
+				<h2>Volunteering</h2>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Member</strong> — DTU Sailing</h3>
+						<span class="when">May 2026 – Present</span>
+					</div>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Technical Volunteer</strong> — Danish Red Cross</h3>
+						<span class="when">Apr 2026 – Present</span>
+					</div>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Mentor</strong> — Escuela de Negocios UAI</h3>
+						<span class="when">Oct 2022 – Present</span>
+					</div>
+				</div>
+				<div class="entry">
+					<div class="row">
+						<h3><strong>Mentor</strong> — Start-Up Chile</h3>
+						<span class="when">Jul 2022 – Present</span>
+					</div>
+				</div>
+			</section>
+
+			<section class="plain">
+				<h2>About me</h2>
+				<p>Moved to Denmark to pursue my MSc in AI at DTU and build my career here long-term.</p>
+				<p>
+					Outside of work and studies, I enjoy traveling and exploring new cultures (30+ countries
+					visited), spending time outdoors and in nature, and reading widely across both fiction and
+					non-fiction.
+				</p>
+			</section>
+		</main>
+	</body>
+</html>
