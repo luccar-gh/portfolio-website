@@ -58,12 +58,8 @@
 	.motto {
 		color: var(--c-ink);
 	}
-	/* a phone: the motto on a line of its own, above the name, rather than broken in two,
-	   and room under the last line for the bottom bar (Island) to sit clear of it */
+	/* a phone: the motto on a line of its own, above the name, rather than broken in two */
 	@media (max-width: 43.98rem) {
-		.colophon {
-			padding-bottom: calc(var(--spacing) * 13);
-		}
 		.motto {
 			display: block;
 		}

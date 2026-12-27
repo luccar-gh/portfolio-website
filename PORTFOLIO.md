@@ -259,10 +259,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
   stamps are smaller so a screen holds more and have no album, and the chat keeps
   room to read with its four questions on the same screen. The visitor's name field
   goes, since it labels a mouse cursor and a phone has none, and all six colors take
-  its place on the left of the top bar. Five of the seven sections move to a small box
-  at the bottom, where a thumb reaches, as pixel pictures (a person, the car, a
-  briefcase, the globe, a speech bubble), the one on screen filled in ink. Human and
-  Anatomy stay off it, the two shortest on a phone. All three eggs work by touch.
+  its place on the left of the top bar. There is no bar at the bottom and no section
+  menu: the page is read by scrolling. All three eggs work by touch.
   Swiping is left for the stamps and the twelve theses.
 
 ## 6. The transparency system ("Clear Edition")

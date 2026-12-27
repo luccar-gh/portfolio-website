@@ -10,7 +10,6 @@
 	import Anatomy from '#lib/sections/Anatomy.svelte';
 	import Talk from '#lib/sections/Talk.svelte';
 	import Colophon from '#lib/sections/Colophon.svelte';
-	import Island from '#lib/sections/Island.svelte';
 	import { SITE_URL, profile } from '#lib/content/profile.ts';
 
 	let { data }: PageProps = $props();
@@ -41,7 +40,6 @@
 	<Talk documents={data.documents} />
 </main>
 <Colophon />
-<Island />
 
 <style>
 	.skip {
