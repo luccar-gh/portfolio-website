@@ -30,6 +30,11 @@ async function findEggs(page: Page) {
 }
 
 test.describe('portfolio', () => {
+	// the card over the home page has its own tests (card.e2e.ts): here it was opened before
+	test.beforeEach(async ({ page }) => {
+		await page.addInitScript(() => sessionStorage.setItem('facade', 'open'));
+	});
+
 	test('home renders the name and every section, with no console errors', async ({ page }) => {
 		const errors: string[] = [];
 		page.on('pageerror', (e) => errors.push(e.message));
@@ -73,6 +78,16 @@ test.describe('portfolio', () => {
 			return n;
 		});
 		expect(inked).toBeGreaterThan(100);
+		// the drawing belongs to the page: a scroll carries it away with what it was drawn on
+		const onPage = () =>
+			page
+				.locator('canvas.pencil-layer')
+				.first()
+				.evaluate((c) => Math.round(c.getBoundingClientRect().top + scrollY));
+		const laid = await onPage();
+		await page.evaluate(() => scrollBy(0, 120));
+		expect(await onPage()).toBe(laid);
+		await page.evaluate(() => scrollBy(0, -120));
 		await page.mouse.up();
 		await expect(html).not.toHaveClass(/\bdrawing\b/);
 		await expect(html).not.toHaveAttribute('data-palette', /gelb/);
@@ -209,6 +224,31 @@ test.describe('portfolio', () => {
 		// the button says what it will do, so it carries no pressed state as well
 		await places.getByRole('button', { name: 'Pause' }).click();
 		await expect(places.getByRole('button', { name: 'Play' })).not.toHaveAttribute('aria-pressed');
+	});
+
+	test('the post-its fill the board at every width and never grow giant', async ({ page }) => {
+		await open(page, '/#offscreen');
+		for (const width of [375, 600, 720, 768, 900, 959, 1024, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			const m = await page.locator('#offscreen .notes').evaluate((board) => {
+				const b = board.getBoundingClientRect();
+				const notes = [...board.querySelectorAll('.note')].map(
+					(n) => (n as HTMLElement).offsetWidth
+				);
+				const slots = [...board.querySelectorAll('.slot')].map((n) => n.getBoundingClientRect());
+				return {
+					biggest: Math.max(...notes),
+					edges: Math.round(
+						Math.max(
+							Math.abs(slots[0].left - b.left),
+							Math.max(...slots.map((r) => r.right)) - b.right
+						)
+					)
+				};
+			});
+			// no bigger than the biggest a desktop shows, six across 90rem
+			expect([width, m.biggest <= 208, m.edges]).toEqual([width, true, 0]);
+		}
 	});
 
 	test('a post-it goes anywhere on the page it is dragged, and is not a palette click', async ({
@@ -744,12 +784,24 @@ test.describe('portfolio', () => {
 			await expect.poll(async () => Math.abs((await y()) - left)).toBeLessThan(200);
 		});
 
-	test('the projects belt comes in and goes out at the margins of the page', async ({ page }) => {
-		await open(page);
-		const bar = (await page.locator('#work .reelbar').boundingBox())!;
-		const reel = (await page.locator('#work .reel').boundingBox())!;
-		expect(Math.abs(reel.x - bar.x)).toBeLessThanOrEqual(0.5);
-		expect(Math.abs(reel.width - bar.width)).toBeLessThanOrEqual(0.5);
+	test('both belts run from the ruler to the right edge of the screen', async ({ page }) => {
+		for (const width of [768, 1280]) {
+			await page.setViewportSize({ width, height: 900 });
+			await open(page);
+			const ruler = await page
+				.locator('.ruler')
+				.evaluate((el) =>
+					getComputedStyle(el).display === 'none' ? 0 : el.getBoundingClientRect().right
+				);
+			// the ruler shows only on a wide screen; without it a belt starts at the screen's edge
+			expect(ruler).toBe(width >= 960 ? 20 : 0);
+			for (const belt of ['#work .reel', '#offscreen .strip']) {
+				const b = (await page.locator(belt).boundingBox())!;
+				expect(Math.abs(b.x - ruler)).toBeLessThanOrEqual(0.5);
+				expect(Math.abs(b.x + b.width - width)).toBeLessThanOrEqual(0.5);
+			}
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		}
 	});
 
 	test('the car orbits on drag without changing the palette and Reset brings it back', async ({
@@ -776,6 +828,23 @@ test.describe('portfolio', () => {
 			'aria-disabled',
 			'true'
 		);
+	});
+
+	test('turning the globe and letting go off it is not a palette click', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/#offscreen');
+		const globe = page.locator('#offscreen .globe');
+		await globe.scrollIntoViewIfNeeded();
+		await expect(globe.locator('canvas')).toBeVisible({ timeout: 10000 });
+		const before = await page.locator('html').getAttribute('data-palette');
+		const box = (await globe.boundingBox())!;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		// out past its edge, onto the page
+		await page.mouse.move(box.x - 60, box.y + box.height / 2 + 30, { steps: 10 });
+		await page.mouse.up();
+		await page.waitForTimeout(300);
+		expect(await page.locator('html').getAttribute('data-palette')).toBe(before);
 	});
 
 	test('a typed name labels the cursor and typing x in it does not toggle Clear mode', async ({
@@ -840,6 +909,71 @@ test.describe('portfolio', () => {
 		await expect(page.locator('html')).not.toHaveClass(/clear/);
 	});
 
+	test('a mark alone answers the pointer by itself: no square comes up under it', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/#talk');
+		const mark = page.locator('#talk .links a').last();
+		await mark.scrollIntoViewIfNeeded();
+		await mark.hover();
+		await expect
+			.poll(() =>
+				mark.evaluate((a) => [
+					getComputedStyle(a).backgroundColor,
+					getComputedStyle(a.querySelector('svg')!).translate
+				])
+			)
+			.toEqual(['rgba(0, 0, 0, 0)', '0px -2px']);
+	});
+
+	test('the hand shows over what can be clicked, and only there', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/#work');
+		const cursor = (selector: string) =>
+			page
+				.locator(selector)
+				.first()
+				.evaluate((e) => getComputedStyle(e).cursor);
+		const arrow = await cursor('html');
+		expect(arrow).toContain('url(');
+		for (const clickable of ['#work .row .link', '#work .past > summary', 'header.nav button']) {
+			const c = await cursor(clickable);
+			expect([clickable, c.includes('url(') && c !== arrow]).toEqual([clickable, true]);
+		}
+		// the words round them keep the arrow
+		expect(await cursor('#work .row .years')).toBe(arrow);
+	});
+
+	test('the inspector tells each thing by what it is: a drawing has no font, words do', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/#human');
+		// Kai could stand on what is pointed at, and a scroll puts the tip away
+		await page.addStyleTag({ content: '.companion { display: none !important }' });
+		await page.keyboard.press('x');
+		await expect(page.locator('html')).toHaveClass(/clear/);
+		const tip = page.locator('.tip[data-inspector]');
+		const at = async (selector: string) => {
+			const target = page.locator(selector).first();
+			await target.scrollIntoViewIfNeeded();
+			await page.waitForTimeout(300);
+			const box = (await target.boundingBox())!;
+			await page.mouse.move(box.x + box.width / 2 - 2, box.y + box.height / 2 - 2);
+			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		};
+		// a skill's shape, drawn in pixels: its grid and its inks
+		await at('#human .spin svg');
+		await expect(tip).toContainText('pixels');
+		await expect(tip).toContainText('inks');
+		await expect(tip).not.toContainText('font');
+		// its name: words, so a font
+		await at('#human .skill .name');
+		await expect(tip).toContainText('font');
+		await expect(tip).not.toContainText('pixels');
+	});
+
 	test('a shared link says both sentences, and its image has the address of its version', async ({
 		page,
 		request
@@ -869,13 +1003,224 @@ test.describe('portfolio', () => {
 		expect(json.experience.length).toBeGreaterThan(0);
 	});
 
-	test('offline chat answers from the page and admits what it does not know', async ({ page }) => {
-		await open(page, '/#talk');
-		await page.getByRole('button', { name: 'Are you available?' }).click();
-		await expect(page.locator('.log')).toContainText('To ask about availability');
-		await page.getByPlaceholder('Type a question').fill('favourite pizza?');
-		await page.getByRole('button', { name: 'Send' }).click();
-		await expect(page.locator('.log')).toContainText("don't guess");
+	test('Kai opens the chat behind the ruler and lives on it while it is open', async ({ page }) => {
+		await page.setViewportSize({ width: 1600, height: 900 });
+		await open(page);
+		const kai = page.locator('.companion');
+		await expect(kai).toHaveClass(/\bshown\b/, { timeout: 8000 });
+		await page.getByRole('button', { name: 'Ask Kai' }).click();
+		const chat = page.getByRole('complementary', { name: 'Kai' });
+		await expect(chat).toBeVisible();
+		await expect(page.locator('#side-q')).toBeFocused();
+		// Carlos says who it is
+		await expect(chat).toContainText('This is Kai, my agent. He can answer questions about me.');
+		// the page moves over beside it, under the nav: the ruler starts where the chat ends,
+		// the nav stays across the window
+		const x = (sel: string) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().x);
+		await expect.poll(() => x('.ruler')).toBe(360);
+		await expect.poll(() => x('main')).toBe(360);
+		expect(await x('header.nav')).toBe(0);
+		const under = await page.evaluate(
+			() =>
+				document.querySelector('#side-chat')!.getBoundingClientRect().top >=
+				document.querySelector('header.nav')!.getBoundingClientRect().bottom - 1
+		);
+		expect(under).toBe(true);
+		// Kai jumps over and stands on the question field
+		await expect(kai).toHaveClass(/\bdocked\b/);
+		const onField = () =>
+			page.evaluate(() => {
+				const k = document.querySelector('.companion')!.getBoundingClientRect();
+				const f = document.querySelector('#side-chat [data-perch]')!.getBoundingClientRect();
+				return Math.abs(k.bottom - f.top) <= 3 && k.left >= 0 && k.right <= 360;
+			});
+		await expect.poll(onField).toBe(true);
+		// no suggested questions, only the field; dictation and voice are there, and off
+		await expect(chat.locator('.chip')).toHaveCount(0);
+		for (const name of [/^Dictate/, /^Talk with Kai by voice/])
+			await expect(chat.getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true');
+		// it answers from the page, and says so when the page does not know
+		await page.locator('#side-q').fill('Are you available?');
+		await page.keyboard.press('Enter');
+		await expect(chat.getByRole('log')).toContainText('To ask about availability');
+		await page.locator('#side-q').fill('favourite pizza?');
+		await chat.getByRole('button', { name: 'Send' }).click();
+		await expect(chat.getByRole('log')).toContainText("don't guess");
+		// Escape shuts it: Kai goes back to the page, and the focus to Kai
+		await page.locator('#side-q').focus();
+		await page.keyboard.press('Escape');
+		await expect(chat).toBeHidden();
+		await expect.poll(() => x('.ruler')).toBe(0);
+		await expect(kai).not.toHaveClass(/\bdocked\b/);
+		await expect(page.getByRole('button', { name: 'Ask Kai' })).toBeFocused();
+		// a click on Kai opens it, and on the chat a click on Kai shuts it again
+		await expect(kai).toHaveClass(/\bshown\b/, { timeout: 8000 });
+		await page.getByRole('button', { name: 'Ask Kai' }).click();
+		await expect(chat).toBeVisible();
+		await expect(kai).toHaveClass(/\bdocked\b/);
+		await expect.poll(onField).toBe(true);
+		await page.getByRole('button', { name: 'Ask Kai' }).click();
+		await expect(chat).toBeHidden();
+		// once the page is still it lands on something, never on air
+		await expect(kai).not.toHaveClass(/\bdocked\b/, { timeout: 3000 });
+		await expect
+			.poll(
+				() =>
+					page.evaluate(() => {
+						const k = document.querySelector('.companion .me')!.getBoundingClientRect();
+						const under = document.elementFromPoint(k.left + k.width / 2, k.bottom + 2);
+						return !!under && under !== document.body && under.tagName !== 'HTML';
+					}),
+				{ timeout: 5000 }
+			)
+			.toBe(true);
+	});
+
+	test('the ruler drags the chat out and back, and takes keys', async ({ page }) => {
+		await page.setViewportSize({ width: 1600, height: 900 });
+		await open(page);
+		const chat = page.getByRole('complementary', { name: 'Kai' });
+		const ruler = page.getByRole('separator', { name: 'Chat' });
+		await expect(chat).toBeHidden();
+		const drag = async (from: number, to: number) => {
+			await page.mouse.move(from, 450);
+			await page.mouse.down();
+			await page.mouse.move((from + to) / 2, 450, { steps: 8 });
+			await page.mouse.move(to, 450, { steps: 8 });
+			await page.mouse.up();
+		};
+		// out from the window's edge, to the 8 px unit
+		await drag(10, 400);
+		await expect(chat).toBeVisible();
+		await expect(ruler).toHaveAttribute('aria-valuenow', '392');
+		// back near the edge: it shuts
+		await drag(402, 40);
+		await expect(ruler).toHaveAttribute('aria-valuenow', '0');
+		await expect(chat).toBeHidden();
+		// Enter opens it as wide as it was and keeps the focus, an arrow widens it a unit
+		await ruler.focus();
+		await page.keyboard.press('Enter');
+		await expect(ruler).toHaveAttribute('aria-valuenow', '392');
+		await expect(ruler).toBeFocused();
+		await page.keyboard.press('ArrowRight');
+		await expect(ruler).toHaveAttribute('aria-valuenow', '400');
+		// never so wide that the page has less than a desktop's 960 px, zoomed to 115 %
+		await page.keyboard.press('End');
+		await expect(ruler).toHaveAttribute('aria-valuenow', '496');
+		await expect(ruler).toHaveAttribute('aria-valuemax', '496');
+		// with it open, the eraser rubs out where the pointer is: its layer covers the window
+		// (once the chat has finished gliding out, so the page is still under the pointer)
+		await page.waitForTimeout(700);
+		await page.mouse.move(800, 420);
+		for (let i = 0; i < 8; i++) await page.mouse.move(i % 2 ? 800 : 860, 420);
+		await expect(page.locator('html')).toHaveClass(/\berasing\b/);
+		const layer = (await page.locator('.eraser-layer').boundingBox())!;
+		expect([layer.x, layer.y, layer.width]).toEqual([0, 0, 1600]);
+	});
+
+	test('in a window too narrow for both, the chat lies over the page instead', async ({ page }) => {
+		await page.setViewportSize({ width: 1024, height: 800 });
+		await open(page);
+		const left = () => page.locator('main').evaluate((el) => el.getBoundingClientRect().left);
+		const before = await left();
+		await page.getByRole('separator', { name: 'Chat' }).focus();
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('complementary', { name: 'Kai' })).toBeVisible();
+		await expect(page.getByRole('separator', { name: 'Chat' })).toHaveAttribute(
+			'aria-valuenow',
+			'280'
+		);
+		// the page keeps its width and its place: nothing reflows under it
+		await page.waitForTimeout(300);
+		expect(await left()).toBe(before);
+	});
+
+	test('Kai says it can be asked, for a moment, once it stands in sight', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page);
+		const hint = page.locator('.companion .hint');
+		await expect(hint).toHaveText('Ask me something', { timeout: 10000 });
+		// over its head, and no second name for a screen reader
+		await expect(hint).toHaveAttribute('aria-hidden', 'true');
+		const [h, k] = await Promise.all([
+			hint.boundingBox(),
+			page.locator('.companion .me').boundingBox()
+		]);
+		expect(h!.y + h!.height).toBeLessThanOrEqual(k!.y + 4);
+		await expect(hint).toHaveCount(0, { timeout: 6000 });
+	});
+
+	test('every title and subtitle starts on one left edge, the number over the title and the opening line beside it', async ({
+		page
+	}) => {
+		await open(page, '/');
+		for (const width of [375, 768, 1024, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			const off = await page.evaluate(() => {
+				const out: string[] = [];
+				for (const s of document.querySelectorAll('section[id]')) {
+					const h2 = s.querySelector('.head h2');
+					if (!h2) continue;
+					// the page's left edge: the wrap's content box
+					const wrap = s.querySelector('.wrap')!;
+					const edge =
+						wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+					const title = h2.getBoundingClientRect();
+					if (Math.abs(title.left - edge) > 0.5)
+						out.push(`${s.id}: the title at ${Math.round(title.left - edge)}`);
+					// Where I've volunteered stands beside Where I've studied on a desktop
+					const reading = s.querySelectorAll(
+						innerWidth >= 960
+							? 'h3.subhead:not([data-x="Volunteering"] *), .human .mail'
+							: 'h3.subhead, .human .mail'
+					);
+					for (const el of reading) {
+						const r = el.getBoundingClientRect();
+						if (r.width && Math.abs(r.left - edge) > 0.5)
+							out.push(
+								`${s.id}: ${el.textContent!.trim().slice(0, 24)} at ${Math.round(r.left - edge)}`
+							);
+					}
+					const num = s.querySelector('.head .num .pixel')!.getBoundingClientRect();
+					if (Math.abs(num.left - edge) > 0.5 || num.bottom > title.top + 1)
+						out.push(`${s.id}: the number not over the title`);
+					// the opening line: under the title, margin to margin; beside it on a desktop,
+					// its capitals level with the title's (both boxes start at their capitals)
+					const lede = s.querySelector('.head .lede')?.getBoundingClientRect();
+					if (lede?.width) {
+						const desk = innerWidth >= 960;
+						// a desktop: from the first column a gutter clear of the title (the eighth at
+						// the latest) to the right margin, a hairline down its left side
+						const wrap = s.querySelector('.wrap')!;
+						const st = getComputedStyle(wrap);
+						const box = wrap.getBoundingClientRect();
+						const right = box.right - parseFloat(st.paddingRight);
+						const hs = getComputedStyle(s.querySelector('.head')!);
+						const gap = parseFloat(hs.columnGap);
+						const cols = hs.gridTemplateColumns.split(' ').map(parseFloat);
+						const starts = cols.map(
+							(_, i) => edge + cols.slice(0, i).reduce((a, c) => a + c + gap, 0)
+						);
+						const clear = starts.slice(0, 8).find((x) => x >= title.right + gap) ?? starts[7];
+						const ps = getComputedStyle(s.querySelector('.head .lede')!);
+						const ok = desk
+							? Math.abs(lede.left - clear) <= 1 &&
+								Math.abs(lede.right - right) <= 1 &&
+								Math.abs(lede.top - title.top) <= 1 &&
+								ps.borderLeftStyle === 'solid'
+							: Math.abs(lede.left - edge) <= 0.5 &&
+								Math.abs(lede.right - right) <= 1 &&
+								lede.top > title.bottom;
+						if (!ok)
+							out.push(
+								`${s.id}: the opening line at ${Math.round(lede.left - edge)}, ${Math.round(lede.top - title.top)}`
+							);
+					}
+				}
+				return out;
+			});
+			expect([width, off]).toEqual([width, []]);
+		}
 	});
 
 	test('the hero says one sentence on a phone, and both on wider screens', async ({ page }) => {
@@ -895,17 +1240,240 @@ test.describe('portfolio', () => {
 		}
 	});
 
-	test('a phone has no chat, and Talk opens with the address', async ({ page }) => {
-		await page.setViewportSize({ width: 375, height: 812 });
+	test('Talk has no chat box: the human on one side, the extras on the other', async ({ page }) => {
 		await open(page, '/#talk');
 		const talk = page.locator('#talk');
-		await expect(talk.locator('.mail')).toBeVisible();
-		await expect(talk.locator('.chat')).toBeHidden();
-		await expect(talk.getByText('Or ask the human.')).toBeHidden();
-		// a tablet keeps both
-		await page.setViewportSize({ width: 768, height: 1024 });
-		await expect(talk.locator('.chat')).toBeVisible();
-		await expect(talk.getByText('Or ask the human.')).toBeVisible();
+		const line = async (width: number) => {
+			const mail = talk.locator('.mail');
+			const lh = await mail.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+			expect([width, (await mail.boundingBox())!.height < lh * 1.5]).toEqual([width, true]);
+			// every file's name on one line
+			const names = await talk
+				.locator('.doc .nm')
+				.evaluateAll((els) =>
+					els.map(
+						(el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+					)
+				);
+			expect([width, names.every((n) => n < 1.5)]).toEqual([width, true]);
+			// all measured in one go, so a scroll in between cannot move one of them
+			const at = () =>
+				talk.evaluate((t) => {
+					const r = (q: string) => t.querySelector(q)!.getBoundingClientRect();
+					return {
+						linksFirst: r('.links').top < r('.docs').top,
+						// how far the address, the files and the languages start from the title's
+						// edge, the page's left edge; and the machine, under them on a phone
+						axis: Math.max(
+							...['.mail', '.docs', '.langs'].map((q) => Math.abs(r(q).left - r('.head h2').left))
+						),
+						machine: Math.abs(r('.faves-slot').left - r('.head h2').left),
+						sides: r('.extras').left > r('.human').right - 1,
+						// the container query's own width: the wrap's content box
+						room: (() => {
+							const w = t.querySelector('.wrap')!;
+							const st = getComputedStyle(w);
+							const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+							const inner =
+								w.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+							return inner >= 62 * rem;
+						})(),
+						top: Math.round(r('.extras').top - r('.human').top)
+					};
+				});
+			// every width: the files right under the address, the links under them, spread across
+			// the first two files, CV and Portfolio (the marks, not their targets, at the edges)
+			expect([width, (await at()).linksFirst]).toEqual([width, false]);
+			const span = await talk.evaluate((t) => {
+				const marks = [...t.querySelectorAll('.links svg')].map((m) => m.getBoundingClientRect());
+				const tiles = [...t.querySelectorAll('.doc')].map((d) => d.getBoundingClientRect());
+				return Math.round(
+					Math.max(
+						Math.abs(marks[0].left - tiles[0].left),
+						Math.abs(marks.at(-1)!.right - tiles[1].right)
+					)
+				);
+			});
+			expect([width, span]).toEqual([width, 0]);
+			// what he speaks, under the links: a flag and a level each, the flags one size; one
+			// line wherever the four fit (a phone's too), its first flag and last level at the
+			// column's edges, two by two only where they do not
+			const langs = await talk.evaluate((t) => {
+				const box = t.querySelector('.langs')!.getBoundingClientRect();
+				const items = [...t.querySelectorAll('.langs li')].map((n) => n.getBoundingClientRect());
+				const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+				return {
+					under: box.top > t.querySelector('.links')!.getBoundingClientRect().bottom,
+					lines: new Set(items.map((l) => Math.round(l.top))).size,
+					room: box.width >= 128 + 10.5 * rem,
+					spread: Math.round(
+						Math.max(Math.abs(items[0].left - box.left), Math.abs(items.at(-1)!.right - box.right))
+					),
+					inside: items.every((i) => i.right <= box.right + 0.5),
+					flags: new Set(
+						[...t.querySelectorAll('.langs .flag')].map((f) => {
+							const r = f.getBoundingClientRect();
+							return `${r.width}x${r.height}`;
+						})
+					).size
+				};
+			});
+			expect([width, langs.under, langs.flags, langs.inside]).toEqual([width, true, 1, true]);
+			expect([width, langs.lines]).toEqual([width, langs.room ? 1 : 2]);
+			if (langs.room) expect([width, langs.spread]).toEqual([width, 0]);
+			if (width < 704) {
+				// a phone: one column on the left edge, the machine under the languages
+				const a = await at();
+				expect([width, Math.round(a.axis), Math.round(a.machine)]).toEqual([width, 0, 0]);
+			} else {
+				if (width < 960) {
+					// a tablet: the languages as wide as the files over them, not the whole column
+					const [lw, dw] = await talk.evaluate((t) =>
+						['.langs', '.docs'].map((q) =>
+							Math.round(t.querySelector(q)!.getBoundingClientRect().width)
+						)
+					);
+					expect([width, lw]).toEqual([width, dw]);
+				}
+				// from a tablet up, two sides, from the same line: the human on the left edge, the
+				// extras beside it, even on a narrow page (the chat open). Polled whole, so a chat
+				// still gliding open settles first
+				await expect
+					.poll(
+						async () => {
+							const a = await at();
+							return a.sides && a.top === 0 && Math.round(a.axis) === 0;
+						},
+						{ message: `${width}` }
+					)
+					.toBe(true);
+				// the machine and the cassette one size, always: beside each other and level with
+				// room, the machine over the cassette without. Read in one go and polled, so a
+				// chat still gliding cannot change the room between two reads
+				await expect
+					.poll(
+						() =>
+							talk.evaluate((t) => {
+								const w = t.querySelector('.wrap')!;
+								const st = getComputedStyle(w);
+								const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+								const room =
+									w.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) >=
+									62 * rem;
+								const machine = t.querySelector('.machine .case')!.getBoundingClientRect();
+								const tape = t.querySelector('.tape .shell')!.getBoundingClientRect();
+								const beside =
+									tape.left > machine.right && Math.round(tape.top - machine.top) === 0;
+								const over =
+									tape.top > machine.bottom && Math.round(tape.left - machine.left) === 0;
+								return [
+									Math.round(tape.width - machine.width),
+									Math.round(tape.height - machine.height),
+									room ? beside : over
+								];
+							}),
+						{ message: `${width}` }
+					)
+					.toEqual([0, 0, true]);
+			}
+			if (width >= 960) {
+				// one block as wide as the address: the files share it
+				const edges = await talk.evaluate((t) => {
+					const r = (q: string) => t.querySelector(q)!.getBoundingClientRect();
+					const mail = r('.mail');
+					return Math.round(
+						Math.max(Math.abs(r('.docs').left - mail.left), Math.abs(r('.docs').right - mail.right))
+					);
+				});
+				expect([width, edges]).toEqual([width, 0]);
+				// the two end on a line of the mat, a line every 64 px from the page's top, at
+				// least 160 px tall
+				await expect
+					.poll(() =>
+						talk.evaluate((t) => {
+							const box = t.querySelector('.machine .case')!.getBoundingClientRect();
+							const mat = document.querySelector('[data-x="Mat"]')!.getBoundingClientRect();
+							const off = Math.round(box.bottom - mat.top) % 64;
+							return [Math.min(off, 64 - off), box.height >= 160];
+						})
+					)
+					.toEqual([0, true]);
+			}
+		};
+		for (const width of [375, 704, 768, 900, 1024, 1280, 1440, 1920]) {
+			await page.setViewportSize({ width, height: 900 });
+			await expect(talk.getByRole('textbox')).toHaveCount(0);
+			// "Or" answers Kai, so it is there only where Kai is
+			await expect(talk.getByText('Or ask the human.')).toBeVisible({ visible: width >= 960 });
+			await line(width);
+		}
+		// the chat behind the ruler narrows the page: Talk still fits
+		for (const width of [1280, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.getByRole('separator', { name: 'Chat' }).focus();
+			await page.keyboard.press('End');
+			await line(width);
+			await page.keyboard.press('Home');
+		}
+	});
+
+	test('the languages keep their names for a screen reader, and the cassette waits for its playlist', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/#talk');
+		const langs = page.locator('#talk .langs');
+		// a desktop draws a flag where the name was; the name is still read
+		for (const [name, level] of [
+			['Spanish', 'Native'],
+			['English', 'Fluent'],
+			['Danish', 'Learning'],
+			['French', 'Learning']
+		])
+			await expect(langs.getByRole('listitem').filter({ hasText: name })).toContainText(level);
+		await expect(langs.locator('.flag')).toHaveCount(4);
+		// no playlist yet: a cassette that says so, and nothing to press
+		const deck = page.locator('#talk .tape');
+		await expect(deck).toHaveAttribute('role', 'img');
+		await expect(deck).toHaveAccessibleName('A playlist, soon');
+		await expect(page.locator('#talk .music a')).toHaveCount(0);
+		// a phone keeps the flags, on one line, the names still read, and no cassette; the
+		// smallest phone has them two by two
+		await page.setViewportSize({ width: 375, height: 900 });
+		await expect(langs.locator('.flag')).toHaveCount(4);
+		await expect(langs.locator('.flag').first()).toBeVisible();
+		await expect(langs.getByRole('listitem').filter({ hasText: 'Spanish' })).toContainText(
+			'Native'
+		);
+		const rows = await langs
+			.getByRole('listitem')
+			.evaluateAll((ls) => new Set(ls.map((l) => Math.round(l.getBoundingClientRect().top))).size);
+		expect(rows).toBe(1);
+		await expect(deck).toBeHidden();
+		await page.setViewportSize({ width: 320, height: 900 });
+		await expect
+			.poll(() =>
+				langs
+					.getByRole('listitem')
+					.evaluateAll(
+						(ls) => new Set(ls.map((l) => Math.round(l.getBoundingClientRect().top))).size
+					)
+			)
+			.toBe(2);
+	});
+
+	test('a phone and a tablet have no Kai, and Talk opens with the address', async ({ page }) => {
+		for (const width of [375, 768]) {
+			await page.setViewportSize({ width, height: 900 });
+			await open(page, '/#talk');
+			const talk = page.locator('#talk');
+			await expect(talk.locator('.mail')).toBeVisible();
+			await expect(talk.locator('.mail')).toBeInViewport();
+			// Kai stays on a desktop: they keep the page as it was
+			await page.waitForTimeout(3000);
+			await expect(page.locator('.companion')).toHaveCount(0);
+			await expect(page.getByRole('separator', { name: 'Chat' })).toBeHidden();
+		}
 	});
 
 	test('a phone shows the three flags where wider screens show the letters', async ({ page }) => {
@@ -930,13 +1498,18 @@ test.describe('portfolio', () => {
 		}
 	});
 
-	test('the favorites machine is as long as the three files, on every screen', async ({ page }) => {
+	test('the favorites machine is as long as the three files on a phone, beside them wider, and stays on the screen', async ({
+		page
+	}) => {
 		await open(page, '/#talk');
-		for (const width of [320, 375, 430, 700, 768, 1024, 1440, 1920]) {
+		for (const width of [320, 375, 430, 700, 768, 1024, 1280, 1440, 1920]) {
 			await page.setViewportSize({ width, height: 900 });
 			const files = (await page.locator('#documents').boundingBox())!;
-			const machine = (await page.locator('#talk .window').boundingBox())!;
-			expect([width, machine.x, machine.width]).toEqual([width, files.x, files.width]);
+			const machine = (await page.locator('#talk .case').boundingBox())!;
+			// under them on a phone, as long; from a tablet up on the other side
+			if (width < 704)
+				expect([width, machine.x, machine.width]).toEqual([width, files.x, files.width]);
+			else expect([width, machine.x > files.x + files.width]).toEqual([width, true]);
 			// the lever stands in the margin, on the screen
 			const ball = (await page.locator('#talk .ball').boundingBox())!;
 			expect(ball.x + ball.width).toBeLessThan(width);
@@ -967,5 +1540,44 @@ test.describe('portfolio', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing on the table here.');
 		await expect(page.getByRole('img', { name: /Return to sender/i })).toBeVisible();
 		await expect(page.locator('.addr')).toContainText('/no/such/page');
+	});
+
+	test('the companion comes down the page with you, standing on something', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await open(page);
+		const pal = page.locator('.companion');
+		await expect(pal).toHaveClass(/\bshown\b/, { timeout: 8000 });
+		const onScreen = async () => {
+			const r = (await pal.boundingBox())!;
+			return r.y > 0 && r.y + r.height < 800;
+		};
+		await expect.poll(onScreen).toBe(true);
+		// down a few screens, a wheel at a time, as a reader goes
+		for (let i = 0; i < 30; i++) {
+			await page.mouse.wheel(0, 120);
+			await page.waitForTimeout(40);
+		}
+		await expect.poll(onScreen, { timeout: 4000 }).toBe(true);
+		await page.waitForTimeout(1200);
+		// under its feet there is something, not the page's empty ground
+		const under = await pal.evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			return document.elementFromPoint(r.left + r.width / 2, r.bottom + 3)?.tagName ?? 'none';
+		});
+		expect(['BODY', 'HTML', 'MAIN', 'SECTION', 'none']).not.toContain(under);
+		// only the creature takes a click, not the box it is drawn in
+		await expect(pal).toHaveCSS('pointer-events', 'none');
+		await expect(pal.getByRole('button', { name: 'Ask Kai' })).toHaveCSS('pointer-events', 'auto');
+	});
+
+	test('the companion takes the form of the palette', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await open(page);
+		const pal = page.locator('.companion');
+		await expect(pal).toHaveAttribute('data-form', 'water', { timeout: 8000 });
+		await page.getByRole('button', { name: 'Nacht palette' }).click();
+		await expect(pal).toHaveAttribute('data-form', 'moon');
+		await page.getByRole('button', { name: 'Rot palette' }).click();
+		await expect(pal).toHaveAttribute('data-form', 'ember');
 	});
 });

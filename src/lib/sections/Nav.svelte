@@ -53,11 +53,6 @@
 	];
 	const iconInk = { x: 'currentColor' };
 
-	function swatch(e: MouseEvent, i: number) {
-		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		palette.goto(i, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-	}
-
 	/* the sixth swatch is there from the start, empty and dashed, until the three eggs fill it */
 	const locked = (p: Palette) => !!p.negative && !eggs.all;
 	/** what a swatch shows: Negativ as the negative shows it */
@@ -118,7 +113,7 @@
 				aria-label="Palette: {palette.current.name}. Next: {upNext.name}"
 				title="Next palette"
 				data-sfx="none"
-				onclick={(e) => swatch(e, palette.index + 1)}
+				onclick={() => palette.goto(palette.index + 1)}
 			></button>
 
 			<div class="swatches" role="group" aria-label="Palette">
@@ -142,7 +137,7 @@
 							aria-pressed={palette.index === i}
 							title={p.name}
 							data-sfx="none"
-							onclick={(e) => swatch(e, i)}
+							onclick={() => palette.goto(i)}
 						></button>
 					{/if}
 				{/each}
@@ -186,6 +181,8 @@
 	.nav {
 		position: fixed;
 		top: 0;
+		/* the whole window, over the chat behind the ruler too: only the ruler moves
+		   (Carlos, 29 Dec 2026) */
 		left: 0;
 		right: 0;
 		z-index: 50;
@@ -358,6 +355,19 @@
 		}
 		.sw[aria-pressed='true']::after {
 			inset: 8px 7px;
+		}
+	}
+	/* a finger: the same chip, its hit area 44 px tall (the bar is 64) */
+	@media (pointer: coarse) {
+		.sw {
+			height: 44px;
+		}
+		.sw::before {
+			inset-block: 14px;
+		}
+		.sw[aria-pressed='true']::after,
+		.one::after {
+			inset-block: 18px;
 		}
 	}
 	/*

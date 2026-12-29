@@ -5,6 +5,7 @@
 	kind = 'padding' -> padding shorthand
 -->
 <script lang="ts">
+	import { clear } from '#lib/state/clear.svelte.ts';
 	import { palette } from '#lib/state/palette.svelte.ts';
 	import { boxOf, fontSpec, observe, shorthand } from './measure';
 
@@ -39,10 +40,11 @@
 		return observe([target], measure);
 	});
 
-	// palette swaps can change weight-dependent metrics slightly; re-read
+	// palette swaps can change weight-dependent metrics slightly; re-read, but only while
+	// the label shows: a palette change is a frame that has no time to spare
 	$effect(() => {
 		void palette.version;
-		measure();
+		if (clear.on) measure();
 	});
 </script>
 

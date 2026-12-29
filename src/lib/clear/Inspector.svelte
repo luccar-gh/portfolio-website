@@ -1,22 +1,23 @@
 <!--
-	Clear-mode inspector. Hover (or tap) anything: margin, padding and content
-	boxes, measured size, font, color tokens and the owning component.
+	Clear-mode inspector. Hover (or tap) anything: margin, padding and content boxes, its
+	measured size, the owning component, and what fits what it is: the font of text, the
+	grid and inks of a pixel drawing (Kai, the shapes), the size of a picture or a canvas,
+	the fill and border of a box. A drawing that has no letters says nothing of fonts
+	(Carlos, 29 Dec 2026).
 -->
 <script lang="ts">
 	import { boxOf, colorToken, fontSpec, shorthand, type Box } from './measure';
 
 	type Rect = { x: number; y: number; w: number; h: number };
+	/** a line of the tip: label, value, and maybe a second pair */
+	type Row = string[];
 	type Info = {
 		margin: Rect;
 		border: Rect;
 		content: Rect;
 		name: string;
 		size: string;
-		font: string;
-		color: string;
-		bg: string;
-		pad: string;
-		mar: string;
+		rows: Row[];
 	};
 
 	let info = $state<Info | null>(null);
@@ -42,11 +43,26 @@
 		};
 	}
 
+	const clear = (c: string) => !c || c === 'transparent' || /,\s*0\)$|\/\s*0\)$/.test(c);
+
+	/** a palette slot when the color is one, else its hex */
+	function token(c: string): string {
+		const t = colorToken(c);
+		if (t) return t;
+		const m = c.match(/rgba?\(([^)]+)\)/);
+		if (!m) return c;
+		const [r, g, b] = m[1]
+			.split(/[ ,/]+/)
+			.filter(Boolean)
+			.map(Number);
+		return `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+	}
+
 	function bgToken(el: Element): string {
 		let node: Element | null = el;
 		while (node) {
 			const bg = getComputedStyle(node).backgroundColor;
-			if (bg && !bg.endsWith(', 0)') && bg !== 'transparent') return colorToken(bg) ?? bg;
+			if (!clear(bg)) return token(bg);
 			node = node.parentElement;
 		}
 		return '--c-bg';
@@ -59,11 +75,132 @@
 		return owner ? `<${owner}> ${tag}` : tag;
 	}
 
-	function inspect(el: Element | null) {
-		if (!el || SKIP.has(el.tagName) || el.closest('[data-inspector]')) {
+	/** its own letters: text right in it, or in the inline bits it is made of (a link, a b) */
+	function lettered(el: Element): boolean {
+		for (const n of el.childNodes) {
+			if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) return true;
+			if (
+				n instanceof HTMLElement &&
+				getComputedStyle(n).display.startsWith('inline') &&
+				!n.querySelector('svg, img, canvas') &&
+				n.textContent?.trim()
+			)
+				return true;
+		}
+		return false;
+	}
+
+	/** the whole drawing a shape belongs to: its outermost svg */
+	function drawing(el: Element): SVGSVGElement | null {
+		let s: SVGSVGElement | null =
+			el instanceof SVGSVGElement ? el : el instanceof SVGElement ? el.ownerSVGElement : null;
+		while (s?.ownerSVGElement) s = s.ownerSVGElement;
+		return s;
+	}
+
+	/**
+	 * the inks a drawing is made of, most used first: the variable a shape names when it
+	 * names one (Kai's are objects, --obj-*, whose ink a page slot may share), else the slot
+	 * its color matches, else the color
+	 */
+	function inks(svg: SVGSVGElement): string {
+		const count = new Map<string, number>();
+		const add = (t: string) => count.set(t, (count.get(t) ?? 0) + 1);
+		for (const shape of [...svg.querySelectorAll('rect, path, circle, polygon')].slice(0, 600)) {
+			const cs = getComputedStyle(shape);
+			const own = shape instanceof SVGElement ? shape.style : null;
+			for (const [said, c] of [
+				[own?.fill || shape.getAttribute('fill'), cs.fill],
+				[own?.stroke || shape.getAttribute('stroke'), cs.stroke]
+			] as const) {
+				if (!c || c === 'none' || clear(c) || c.startsWith('url')) continue;
+				const named = said?.match(/var\((--[\w-]+)/)?.[1];
+				add(named ?? token(c));
+			}
+		}
+		const list = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+		if (!list.length) return 'none';
+		return list.slice(0, 3).join(' ') + (list.length > 3 ? ` +${list.length - 3}` : '');
+	}
+
+	/** what to say about it, by what it is */
+	function rows(el: Element, hovered: Element, cs: CSSStyleDeclaration, r: DOMRect): Row[] {
+		const box = (): Row => [
+			'pad',
+			shorthand(boxOf(cs, 'padding')),
+			'margin',
+			shorthand(boxOf(cs, 'margin'))
+		];
+		if (el instanceof SVGSVGElement) {
+			const vb = el.viewBox.baseVal;
+			const out: Row[] = [];
+			if (hovered instanceof SVGTextContentElement)
+				out.push(['font', fontSpec(hovered)], ['ink', token(getComputedStyle(hovered).fill)]);
+			else if (el.getAttribute('shape-rendering') === 'crispEdges' && vb?.width) {
+				const cell = r.width / vb.width;
+				out.push(
+					['pixels', `${vb.width} × ${vb.height} · ${Math.round(cell * 10) / 10} px a pixel`],
+					['inks', inks(el)]
+				);
+			} else
+				out.push(
+					['vector', vb?.width ? `viewBox ${vb.x} ${vb.y} ${vb.width} ${vb.height}` : 'no viewBox'],
+					['inks', inks(el)]
+				);
+			out.push(box());
+			return out;
+		}
+		if (el instanceof HTMLImageElement)
+			return [
+				[
+					'image',
+					`${el.naturalWidth} × ${el.naturalHeight} · ${(el.currentSrc.split('?')[0].split('.').pop() ?? '').slice(0, 5)}`
+				],
+				box()
+			];
+		if (el instanceof HTMLCanvasElement)
+			return [
+				[
+					'canvas',
+					`${el.width} × ${el.height} drawn · ${Math.round((el.width / (r.width || 1)) * 10) / 10}× its size`
+				],
+				box()
+			];
+		if (el instanceof HTMLVideoElement || el instanceof HTMLIFrameElement) {
+			const src = el instanceof HTMLVideoElement ? el.currentSrc : el.src;
+			return [['embed', src ? new URL(src, location.href).host || 'local' : 'none'], box()];
+		}
+		if (lettered(el) || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
+			return [['font', fontSpec(el)], ['color', token(cs.color), 'bg', bgToken(el)], box()];
+		// a box: what is drawn on it
+		const border = parseFloat(cs.borderTopWidth) || 0;
+		const fill = clear(cs.backgroundColor)
+			? cs.backgroundImage !== 'none'
+				? 'image'
+				: 'none'
+			: token(cs.backgroundColor);
+		const radius = parseFloat(cs.borderTopLeftRadius) || 0;
+		return [
+			[
+				'fill',
+				fill,
+				'border',
+				border && cs.borderTopStyle !== 'none'
+					? `${Math.round(border)} ${cs.borderTopStyle === 'solid' ? '' : cs.borderTopStyle + ' '}${token(cs.borderTopColor)}`
+					: 'none'
+			],
+			...(radius ? [['radius', `${Math.round(radius)}`]] : []),
+			box()
+		];
+	}
+
+	function inspect(hovered: Element | null) {
+		if (!hovered || SKIP.has(hovered.tagName) || hovered.closest('[data-inspector]')) {
 			info = null;
 			return;
 		}
+		// a shape is told about as the drawing it is part of
+		const el = drawing(hovered) ?? hovered;
 		const cs = getComputedStyle(el);
 		const r = el.getBoundingClientRect();
 		const m = boxOf(cs, 'margin');
@@ -80,11 +217,7 @@
 			content: shrink(r, p, border),
 			name: label(el),
 			size: `${Math.round(r.width)} × ${Math.round(r.height)}`,
-			font: fontSpec(el),
-			color: colorToken(cs.color) ?? cs.color,
-			bg: bgToken(el),
-			pad: shorthand(p),
-			mar: shorthand(m)
+			rows: rows(el, hovered, cs, r)
 		};
 	}
 
@@ -109,8 +242,9 @@
 	const tip = $derived.by(() => {
 		if (!info) return null;
 		const w = 300;
+		const tall = 32 + info.rows.length * 22;
 		const below = info.margin.y + info.margin.h + 8;
-		const y = below + 96 < vh ? below : Math.max(8, info.margin.y - 104);
+		const y = below + tall < vh ? below : Math.max(8, info.margin.y - tall - 8);
 		const x = Math.min(Math.max(8, info.border.x), vw - w - 8);
 		return { x, y, w };
 	});
@@ -140,17 +274,11 @@
 			aria-hidden="true"
 		>
 			<div class="row head"><span>{info.name}</span><span>{info.size}</span></div>
-			<div class="row"><span class="k">font</span><span>{info.font}</span></div>
-			<div class="row">
-				<span class="k">color</span><span>{info.color}</span><span class="k">bg</span><span>
-					{info.bg}
-				</span>
-			</div>
-			<div class="row">
-				<span class="k">pad</span><span>{info.pad}</span><span class="k">margin</span><span>
-					{info.mar}
-				</span>
-			</div>
+			{#each info.rows as row, i (i)}
+				<div class="row">
+					{#each row as cell, j (j)}<span class={{ k: j % 2 === 0 }}>{cell}</span>{/each}
+				</div>
+			{/each}
 		</div>
 	{/if}
 {/if}

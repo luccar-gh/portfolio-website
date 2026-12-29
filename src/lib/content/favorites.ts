@@ -12,17 +12,16 @@ import { palettes } from '#lib/design/palettes.ts';
  *   (the palette's background), which he picked.
  * - Object: the Playdate (Panic, 2022), whose industrial design is Teenage Engineering's.
  * - Car: the original 911, shown in 1963 as the 901 and sold from 1964.
- * - Podcast: YC publishes two shows, the Y Combinator Startup Podcast (its general feed,
- *   talks and interviews, since 2017) and the Lightcone Podcast (its partners' show).
- *   His is Lightcone (he confirmed it on 26 Dec 2026; both checked on Apple Podcasts).
+ * - Podcast: the Lex Fridman Podcast (Carlos, 29 Dec 2026; it was YC's Lightcone before).
  * - Painting: The Garden of Earthly Delights, by Hieronymus Bosch (El Bosco), added on
  *   26 Dec 2026. In the Prado.
  * - Clothing brand: Uniqlo. Watch brand: Junghans, the German watchmaker. Both added on
  *   26 Dec 2026, brands by name like the companies elsewhere on the page.
  * - Pen: "the typical metal Parker", which is the Jotter in stainless steel, sold since
  *   1954. Place in nature: Torres del Paine, the national park in Chilean Patagonia.
- *   Musician: George Harrison; Kings of Convenience stay as the music. Coffee: a flat
- *   white; mate stays as the drink. All four added on 26 Dec 2026.
+ *   Musician: George Harrison; Kings of Convenience stay as the band (Band, not Music,
+ *   29 Dec 2026). Coffee: a flat white; mate stays as the drink. All four added on 26 Dec
+ *   2026.
  * - Book: Range (David Epstein, 2019), the case for generalists, in place of a Murakami
  *   novel (26 Dec 2026). Murakami stays as the author.
  * - Programming language: Mojo, made by Modular and first shown in 2023.
@@ -60,12 +59,12 @@ export const favorites = {
 		{ what: 'Programming language', pick: 'Mojo', by: 'Modular, 2023' },
 		{ what: 'Designer', pick: 'Jony Ive' },
 		{ what: 'Sport', pick: 'Football' },
-		{ what: 'Music', pick: 'Kings of Convenience' },
+		{ what: 'Band', pick: 'Kings of Convenience' },
 		{ what: 'Musician', pick: 'George Harrison', by: 'The Beatles' },
 		{ what: 'Country', pick: 'Switzerland' },
 		{ what: 'Video game', pick: 'Red Dead Redemption', by: 'Rockstar Games' },
 		{ what: 'Genre', pick: 'Cyberpunk' },
-		{ what: 'Podcast', pick: 'Lightcone', by: 'Y Combinator' },
+		{ what: 'Podcast', pick: 'Lex Fridman Podcast', by: 'Lex Fridman' },
 		{ what: 'Artist', pick: 'Claude Monet' },
 		{ what: 'Painting', pick: 'The Garden of Earthly Delights', by: 'Hieronymus Bosch' }
 	] as Favorite[]

@@ -280,6 +280,13 @@
 	);
 	const current = $derived(pile[selected]);
 
+	/* the detail is as tall as the pile and scrolls inside: a new layer starts at its top */
+	let specimen = $state<HTMLElement>();
+	$effect(() => {
+		void current;
+		if (specimen) specimen.scrollTop = 0;
+	});
+
 	/* the weight the build measured (scripts/check-weight.ts), fetched only when asked */
 	type Weighed = { kb: number; limitKb: number; seconds: number; parts: Record<string, number> };
 	let weighed = $state<Weighed | null>(null);
@@ -323,7 +330,14 @@
 
 <section id="anatomy" class="anatomy" data-section data-x="Anatomy" bind:this={section}>
 	<div class="wrap">
-		<SectionHead n="06" title="Anatomy of this page" {section} />
+		<!-- the opening line waits for a tablet: on a phone the fold under the title says it -->
+		<SectionHead
+			n="06"
+			title="Anatomy of this page"
+			lede="What this site is made of, read from the build and your browser, never typed by hand. Flip the pile for the design system."
+			ledeClass="hidden md:block"
+			{section}
+		/>
 
 		<button
 			class="fold"
@@ -339,13 +353,6 @@
 		</button>
 
 		<div id="anatomy-body" class={['body', { shut }]}>
-			<div class="cols intro">
-				<p class="lead col-span-4 md:col-span-6 lg:col-span-7 lg:col-start-3">
-					What this site is made of, read from the build and your browser, never typed by hand. Flip
-					the pile for the design system.
-				</p>
-			</div>
-
 			<div class="cols pile">
 				<div class="col-span-4 md:col-span-4 lg:col-span-6" data-x="StackLayers">
 					<div class="kit" role="group" aria-label="Which side of the pile">
@@ -388,7 +395,7 @@
 
 					{#if side === 'front'}
 						<!-- what the pulled layer does on this very site, read from the source or measured here -->
-						<div class="specimen" data-x="Specimen">
+						<div class="specimen" data-x="Specimen" bind:this={specimen}>
 							{#if current.layer === 'Framework'}
 								<p class="pixel sub2">{code.pages.length} pages, all written at build time</p>
 								<ul class="paths pixel">
@@ -550,7 +557,7 @@
 						</div>
 					{:else}
 						<!-- the specimen for the pulled layer, live -->
-						<div class="specimen" data-x="Specimen">
+						<div class="specimen" data-x="Specimen" bind:this={specimen}>
 							{#if current.id === 'motion'}
 								<div class={['track', { still: sys?.reduced }]} aria-hidden="true">
 									<span class="mover"></span>
@@ -614,7 +621,7 @@
 									{#each palette.list as p, i (p.id)}
 										<button
 											class={['pal', { on: palette.index === i }]}
-											onclick={(e) => palette.goto(i, { x: e.clientX, y: e.clientY })}
+											onclick={() => palette.goto(i)}
 											style:--bg={look(p, p.colors.bg)}
 											style:--ink={look(p, p.colors.ink)}
 										>
@@ -752,10 +759,6 @@
 		position: relative;
 		padding-block: var(--section-pad);
 	}
-	.lead {
-		font-size: var(--text-lead);
-		line-height: var(--text-lead--line-height);
-	}
 	.rowblk {
 		margin-top: calc(var(--spacing) * 6);
 		row-gap: calc(var(--spacing) * 6);
@@ -768,6 +771,12 @@
 		margin-top: calc(var(--spacing) * 5);
 		row-gap: calc(var(--spacing) * 5);
 		align-items: start;
+	}
+	/* from a tablet up the pile follows the head straight away: its opening line is there */
+	@media (min-width: 44rem) {
+		.pile {
+			margin-top: 0;
+		}
 	}
 	/* the pulled slab, read out: one card, no table */
 	.card {
@@ -785,7 +794,7 @@
 		margin-top: calc(var(--spacing) * 2);
 		font-family: var(--font-outside-display);
 		font-weight: 820;
-		font-size: clamp(2.25rem, 4vw, 3.5rem);
+		font-size: clamp(2.25rem, calc(var(--cw) * 4), 3.5rem);
 		line-height: 1;
 		letter-spacing: -0.045em;
 	}
@@ -877,6 +886,30 @@
 	.specimen {
 		min-height: calc(var(--spacing) * 20);
 	}
+	/*
+	 * Beside the pile, the detail never goes below it (Carlos, 29 Dec 2026): the column is as
+	 * tall as the pile's (size contained, so it adds nothing to the row, and stretched to
+	 * it), the card keeps its height and the measured detail under it scrolls. Picking a
+	 * layer never changes the section's height.
+	 */
+	@media (min-width: 44rem) {
+		.detail {
+			contain: size;
+			align-self: stretch;
+			display: flex;
+			flex-direction: column;
+		}
+		.card {
+			flex: none;
+		}
+		.specimen {
+			flex: 1 1 0;
+			min-height: 0;
+			overflow-y: auto;
+			scrollbar-width: thin;
+			scrollbar-color: var(--c-ink) transparent;
+		}
+	}
 	/* a phone: the switch runs margin to margin, each side half of it */
 	@media (max-width: 43.98rem) {
 		.kit {
@@ -921,8 +954,8 @@
 		.fq {
 			flex: 1;
 			font-family: var(--font-outside-display);
-			font-weight: 760;
-			font-size: 1.25rem;
+			font-weight: 780;
+			font-size: var(--text-sub);
 			line-height: 1.15;
 			letter-spacing: -0.03em;
 		}
@@ -1140,5 +1173,11 @@
 		line-height: 1.5rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
+	}
+	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .tname {
+			transition: font-size var(--side-ms) var(--side-ease);
+		}
 	}
 </style>

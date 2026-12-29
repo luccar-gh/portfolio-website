@@ -137,7 +137,7 @@
 		max-width: 18ch;
 		font-family: var(--font-outside-display);
 		font-weight: 820;
-		font-size: clamp(2.5rem, 6.4vw, 5.5rem);
+		font-size: clamp(2.5rem, calc(var(--cw) * 6.4), 5.5rem);
 		line-height: 0.95;
 		letter-spacing: -0.045em;
 		text-wrap: balance;
@@ -221,7 +221,7 @@
 	.nname {
 		font-family: var(--font-outside-display);
 		font-weight: 820;
-		font-size: clamp(1.5rem, 3vw, 2.5rem);
+		font-size: clamp(1.5rem, calc(var(--cw) * 3), 2.5rem);
 		line-height: 1.1;
 		letter-spacing: -0.03em;
 		text-decoration: underline;
@@ -243,5 +243,12 @@
 	.kind {
 		flex: none;
 		white-space: nowrap;
+	}
+	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .title,
+		:global(html.side-moving) .nname {
+			transition: font-size var(--side-ms) var(--side-ease);
+		}
 	}
 </style>

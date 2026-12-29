@@ -33,16 +33,16 @@ No raw hex in components. Tailwind's own palette is removed in `layout.css`
 
 ## 2. The slots
 
-| Slot                                    | Role                                                        | Never                                      | Enforced                    |
-| --------------------------------------- | ----------------------------------------------------------- | ------------------------------------------ | --------------------------- |
-| `bg`                                    | the page                                                    |                                            |                             |
-| `surface`                               | the one raised or hovered ground (a row on hover, a panel)  | a second background for decoration         | ink and muted ≥ 4.5:1 on it |
-| `ink`                                   | text, outlines, the shadow of anything you can press        |                                            | ≥ 4.5:1 on bg and surface   |
-| `muted`                                 | secondary text: meta, captions, labels                      | anything that must be read to use the page | ≥ 4.5:1 on bg and surface   |
-| `line`                                  | hairlines, the grid, dashed outlines                        | text                                       |                             |
-| `red` `yellow` `blue`                   | the three primaries, as **fills**: covers, shapes, swatches | body text, or a fill under body text       | visible on bg (≥ 1.3:1)     |
-| `redline`                               | the signal: measurements, Clear mode, the focus ring (§5)   | decoration, headings                       | ≥ 4.5:1 on bg and surface   |
-| `stone` `sea` `land` `visited` `picked` | the globe and the sculpture only                            | anything outside the 3D scenes             | §7                          |
+| Slot                                    | Role                                                               | Never                                      | Enforced                    |
+| --------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------ | --------------------------- |
+| `bg`                                    | the page                                                           |                                            |                             |
+| `surface`                               | the one raised or hovered ground (a row that is all link, a panel) | a second background for decoration         | ink and muted ≥ 4.5:1 on it |
+| `ink`                                   | text, outlines, the shadow of anything you can press               |                                            | ≥ 4.5:1 on bg and surface   |
+| `muted`                                 | secondary text: meta, captions, labels                             | anything that must be read to use the page | ≥ 4.5:1 on bg and surface   |
+| `line`                                  | hairlines, the grid, dashed outlines                               | text                                       |                             |
+| `red` `yellow` `blue`                   | the three primaries, as **fills**: covers, shapes, swatches        | body text, or a fill under body text       | visible on bg (≥ 1.3:1)     |
+| `redline`                               | the signal: measurements, Clear mode, the focus ring (§5)          | decoration, headings                       | ≥ 4.5:1 on bg and surface   |
+| `stone` `sea` `land` `visited` `picked` | the globe and the sculpture only                                   | anything outside the 3D scenes             | §7                          |
 
 ### The values
 
@@ -168,12 +168,13 @@ Stamps, the volunteering patches, the post-its, the sticker, the hobby icons, th
 pencil and the eraser are **printed objects**. A sticker does not change color when you
 repaint the wall behind it, so they use `--obj-*` and never `--c-*`.
 
-| Object                  | Stock                                                      | Printed in           |
-| ----------------------- | ---------------------------------------------------------- | -------------------- |
-| Post-it, patch          | `--obj-yellow` `--obj-cream` `--obj-blue` `--obj-red`      | `printedOn[stock]`   |
-| Passport stamp          | `--obj-cream` / `gold` / `silver` / `bronze`, `-dark` edge | `--obj-ink`          |
-| Hobby icons             | the `printed` map in `sprites.ts`                          | `--obj-ink` outlines |
-| Sticker, pencil, eraser | fixed drawings                                             | `--obj-ink` outlines |
+| Object                  | Stock                                                      | Printed in                                                                                                       |
+| ----------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Post-it, patch          | `--obj-yellow` `--obj-cream` `--obj-blue` `--obj-red`      | `printedOn[stock]`                                                                                               |
+| Passport stamp          | `--obj-cream` / `gold` / `silver` / `bronze`, `-dark` edge | `--obj-ink`                                                                                                      |
+| Hobby icons             | the `printed` map in `sprites.ts`                          | `--obj-ink` outlines                                                                                             |
+| Sticker, pencil, eraser | fixed drawings                                             | `--obj-ink` outlines                                                                                             |
+| Kai, the companion      | a stock per form (`companion/forms.ts`)                    | `--obj-ink` outlines, `--obj-paper` on the night form; the chat it lives on and its bubble are page UI (`--c-*`) |
 
 The rule that keeps them legible: **text on an object is printed in `--obj-ink` or
 `--obj-paper`, never in a slot.** A slot is tuned for the page, and the page is not under
@@ -202,7 +203,7 @@ Enforced in `palettes.spec.ts`.
 ## 8. Shape and depth
 
 - **Hard offset shadows, no blur.** They mean _you can press or pick this up_: buttons,
-  cards, post-its, the favorites machine. Nothing else gets one.
+  cards, post-its, the favorites machine and the cassette beside it. Nothing else gets one.
 - Sizes: 2 px on utility buttons (`.pxbtn`), 4 px on cards and calls to action, 6 to
   8 px while lifted on hover. Lifting moves the thing up-left by the difference, so the
   shadow's corner stays put.
@@ -216,22 +217,28 @@ Enforced in `palettes.spec.ts`.
   what it tapped. On touch the same look comes from `:active`, only while the finger is
   down (what lifts under a mouse sinks into its shadow instead), then back to rest.
 - Motion is stepped (`steps(n)`), never eased, and goes away under
-  `prefers-reduced-motion`.
+  `prefers-reduced-motion`. One exception: the chat behind the ruler glides open and
+  shut, eased, since the page itself moves aside and a stepped page reads as a stutter.
+  Its curve and length live once in `layout.css` (`--side-ms`, `--side-ease`).
 
 ---
 
 ## 9. Hover, pressed, chosen
 
-| State | Outlined control (`.pxbtn`, `.cta.alt`) | Ink-filled control (`.cta`) | Row or card |
-| Hover on something that already sits on `surface` (the agent block's tabs) is ink at
+| State            | Outlined control (`.pxbtn`, `.cta.alt`) | Ink-filled control (`.cta`) | Row or card                         |
+| ---------------- | --------------------------------------- | --------------------------- | ----------------------------------- |
+| rest             | bg fill, ink text, ink outline          | ink fill, bg text           | bg                                  |
+| hover            | inverts: ink fill, bg text              | lifts                       | `surface`, or lifts if it is a card |
+| pressed / chosen | shadow 0, moved into place              | shadow 0                    |                                     |
+| focus            | redline ring, 2 px, 3 px off            | same                        | same                                |
+| disabled         | 40 % opacity, not clickable             |                             |                                     |
+
+Hover on something that already sits on `surface` (the agent block's tabs) is ink at
 8 % over the surface, the one place a tint is used.
 
----------------- | --------------------------------------- | --------------------------- | ----------------------------------- |
-| rest | bg fill, ink text, ink outline | ink fill, bg text | bg |
-| hover | inverts: ink fill, bg text | lifts | `surface`, or lifts if it is a card |
-| pressed / chosen | shadow 0, moved into place | shadow 0 | |
-| focus | redline ring, 2 px, 3 px off | same | same |
-| disabled | 40 % opacity, not clickable | | |
+A mark alone (his links in Talk, the chat's cross) has no ground on hover: the mark
+itself lifts 2 px, stepped, as a file tile lifts; a finger presses it 1 px in. Only
+what can be clicked answers the pointer, and the pointer turns to the pixel hand over it.
 
 ---
 
@@ -239,9 +246,23 @@ Enforced in `palettes.spec.ts`.
 
 - **Type:** two voices. Sans (Helvetica Neue, then Schibsted Grotesk) is what Carlos
   says; Departure Mono is what the machine says. The table of which is which, and the
-  size scale, are in `PORTFOLIO.md` §5.2. Pixel text is 11 px or a whole multiple.
+  size scale, are in `PORTFOLIO.md` §5.2. Pixel labels are 11 px or a whole multiple; a
+  sentence in the pixel face (the prompt, the chat's answers, the small print) is
+  13 px, the size a line reads at.
 - **Space:** `1u = 8 px`. Tailwind's `p-1` is 8 px. Page margin 3u / 5u / 8u, grid 4 /
-  8 / 12 columns, gutter 3u, 10u above and below each section.
+  8 / 12 columns, gutter 3u, 10u above and below each section. On a wide screen the whole
+  page zooms in to 115 %, as one step of Safari's zoom (`PORTFOLIO.md` §5.3).
+- **One left edge:** every section starts on the first column at every width, the
+  number over the title. The opening line goes under the title; on a desktop beside it
+  from the first column clear of the title, capitals level (`text-box`), a hairline on
+  its left. Only a table keeps columns of its own.
+- **One size per role:** section titles; `--text-sub` for everything a step under them
+  (group titles, folds' rows, Human's cards); the lead for every opening line and, bold,
+  for the names in a list; the body for paragraphs. Objects keep their own type.
+- **The card over the home page:** its own colors, `--card-*` in `palettes.ts`, the same
+  in every palette (near black, paper white where the corner turns over, tested for
+  contrast), Helvetica only and no pixel face, hard shadow or pixel cursor: it is a
+  different room from the page under it.
 - **Cursor:** an arrow in the first of red, blue or ink that reaches 3:1 on the page,
   outlined in whichever of white or black reads on it (`cursor.ts`, tested in
   `cursor.spec.ts`). The pencil's lead uses the same color.
@@ -274,4 +295,6 @@ Enforced in `palettes.spec.ts`.
 | this file's palette table matches the code          | `src/lib/design/palettes.spec.ts`          |
 | cursor colors                                       | `src/lib/design/cursor.spec.ts`            |
 | stamp colors by kind                                | `src/lib/design/stamps.spec.ts`            |
+| each companion form reads on its page (3:1)         | `src/lib/companion/forms.spec.ts`          |
+| one left edge, the number over the title            | `e2e/site.e2e.ts`                          |
 | first load under budget                             | `pnpm build` (`src/lib/content/budget.ts`) |

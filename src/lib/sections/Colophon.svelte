@@ -54,9 +54,16 @@
 		justify-content: space-between;
 		gap: 8px 24px;
 	}
+	/* small print, still a line to read */
 	p {
 		color: var(--c-muted);
 		text-transform: none;
+		font-size: var(--text-pixel-read);
+		line-height: var(--text-pixel-read--line-height);
+	}
+	/* on two lines, an even pair, never a city left alone */
+	.sign {
+		text-wrap: balance;
 	}
 	/* the motto signs in full ink, the rest stays muted */
 	.motto {

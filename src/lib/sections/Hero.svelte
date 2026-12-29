@@ -161,20 +161,29 @@
 	.inner {
 		position: relative;
 	}
+	/* where he is and the visitor's time: the pixel face at its reading size, a step over
+	   the labels' 11 px (Carlos, 29 Dec 2026: it read too small for the first line seen) */
 	.status {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: calc(var(--spacing) * 2);
+		gap: 4px calc(var(--spacing) * 2);
 		color: var(--c-muted);
+		font-size: var(--text-pixel-read);
+		line-height: var(--text-pixel-read--line-height);
 		margin-bottom: calc(var(--spacing) * 6);
 	}
+	/* the place is never broken: where the two do not fit on one line (a small phone, a
+	   long time zone), the clock goes under it, on the right */
 	.based {
 		display: flex;
 		align-items: center;
 		gap: 8px;
+		white-space: nowrap;
 	}
 	.clock {
+		margin-left: auto;
 		white-space: nowrap;
 	}
 	.tabular {
@@ -269,8 +278,11 @@
 	}
 	/* under the name, flush right; on the narrowest phones it would run off the left
 	   edge, so there it starts at the margin and wraps */
+	/* a line of the pixel face is 16 px at any zoom; held to 2u, the gap from the name to
+	   the paragraph stays 9u when the page zooms in */
 	.specline {
 		margin-top: calc(var(--spacing) * 2);
+		min-height: calc(var(--spacing) * 2);
 		display: flex;
 		justify-content: flex-end;
 		flex-wrap: wrap;
@@ -322,48 +334,53 @@
 		font-weight: 700;
 		font-size: 1.125rem;
 		letter-spacing: -0.01em;
-		box-shadow: 4px 4px 0 var(--c-redline);
+		--drop: 4px;
+		box-shadow: var(--drop) var(--drop) 0 var(--c-redline);
 	}
+	/* the lift steps --drop, not the shadow: a palette change recolors it at once */
 	@media (prefers-reduced-motion: no-preference) {
 		.cta {
 			transition:
 				transform 120ms steps(2),
-				box-shadow 120ms steps(2);
+				--drop 120ms steps(2);
 		}
 	}
 	.cta:focus-visible {
 		transform: translate(-2px, -2px);
-		box-shadow: 6px 6px 0 var(--c-redline);
+		--drop: 6px;
 	}
 	@media (hover: hover) {
 		.cta:hover {
 			transform: translate(-2px, -2px);
-			box-shadow: 6px 6px 0 var(--c-redline);
+			--drop: 6px;
 		}
 	}
 	@media (hover: none) {
 		.cta:active {
 			transform: translate(2px, 2px);
-			box-shadow: 2px 2px 0 var(--c-redline);
+			--drop: 2px;
 		}
 	}
 	/* the second one: same shape, outlined */
 	.cta.alt {
 		background: var(--c-bg);
 		color: var(--c-ink);
-		box-shadow: 4px 4px 0 var(--c-ink);
+		box-shadow: var(--drop) var(--drop) 0 var(--c-ink);
 	}
-	.cta.alt:focus-visible {
-		box-shadow: 6px 6px 0 var(--c-ink);
-	}
-	@media (hover: hover) {
-		.cta.alt:hover {
-			box-shadow: 6px 6px 0 var(--c-ink);
+	/* beside the prompt box, a column too narrow for both labels and their arrows (about
+	   1000 px wide): the arrows go, never a label onto two lines, as on a phone */
+	@media (min-width: 44rem) {
+		.cta {
+			white-space: nowrap;
 		}
-	}
-	@media (hover: none) {
-		.cta.alt:active {
-			box-shadow: 2px 2px 0 var(--c-ink);
+		@container (min-width: 22rem) and (max-width: 26.99rem) {
+			.cta {
+				justify-content: center;
+				padding-inline: 16px;
+			}
+			.cta :global(svg) {
+				display: none;
+			}
 		}
 	}
 	/* a phone: lower buttons, still side by side (Carlos, 27 Dec 2026). The arrows go

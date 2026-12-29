@@ -249,31 +249,32 @@ export function paletteById(id: string): Palette {
 	return allPalettes.find((p) => p.id === id) ?? defaultPalette;
 }
 
-/** CSS for every palette, injected once in the layout (prerendered, no flash). */
-/** The palette change: a pixel circle that grows in this many steps, over this long. */
-export const REVEAL = { ms: 680, steps: 11 } as const;
+/** A palette's color variables, name and value: what its CSS sets on the page. */
+function paletteVars(p: Palette): [string, string][] {
+	return [
+		...Object.entries(p.colors),
+		...PRIMARY_TONES.map((t) => [`on-${t}`, onPrimary(p.colors, t)])
+	].map(([slot, value]) => [`--c-${slot}`, value]);
+}
 
 /**
- * The palette as CSS. Every color slot is a registered <color>, so the browser can
- * step it from one palette to the next on its own (no snapshot, nothing freezes):
- * text and objects change in the same steps as the background circle grows.
+ * The palette as CSS, injected once in the layout (prerendered, no flash). Every color
+ * slot is a registered <color>, for the browser to keep as a color rather than text.
  */
 export function paletteCss(): string {
-	const slots = [...Object.keys(palettes[0].colors), ...PRIMARY_TONES.map((t) => `on-${t}`)].map(
-		(s) => `--c-${s}`
-	);
+	const slots = paletteVars(palettes[0]).map(([v]) => v);
 	const registered = slots
 		.map((v) => `@property ${v}{syntax:'<color>';inherits:true;initial-value:#000}`)
 		.join('\n');
-	const stepping = `:root{transition-property:${slots.join(',')};transition-duration:${REVEAL.ms}ms;transition-timing-function:steps(${REVEAL.steps},end)}\n:root.palette-now{transition:none}\n@media (prefers-reduced-motion:reduce){:root{transition:none}}`;
-	return [registered, stepping]
+	// a printed thing that reads none of the palette and is costly to draw (a stamp, its
+	// filters) takes none of it either: a palette change leaves it as it is, and Safari
+	// does not draw it again (the cursor's variables too, in cursorCss)
+	const fixed = `.palette-fixed{${slots.map((v) => `${v}:initial;`).join('')}color-scheme:light}`;
+	return [registered, fixed]
 		.concat(
 			allPalettes.map((p) => {
-				const vars = [
-					...Object.entries(p.colors),
-					...PRIMARY_TONES.map((t) => [`on-${t}`, onPrimary(p.colors, t)])
-				]
-					.map(([slot, value]) => `--c-${slot}:${value};`)
+				const vars = paletteVars(p)
+					.map(([v, value]) => `${v}:${value};`)
 					.join('');
 				const selector =
 					p.id === defaultPalette.id
@@ -285,10 +286,28 @@ export function paletteCss(): string {
 		.concat(
 			`:root{${Object.entries(objects)
 				.map(([k, v]) => `--obj-${k}:${v};`)
+				.join('')}}`,
+			`:root{${Object.entries(card)
+				.map(([k, v]) => `--card-${k}:${v};`)
 				.join('')}}`
 		)
 		.join('\n');
 }
+
+/**
+ * The card over the home page (Card.svelte) is not the page and not one of its printed
+ * objects: a business card in its own style, near black in every palette, its back paper
+ * white where the corner turns over (Carlos, 29 Dec 2026). Emitted as --card-* variables.
+ */
+export const card = {
+	bg: '#111111',
+	ink: '#F2F0EB',
+	muted: '#8F8C86',
+	line: '#2E2D2B',
+	back: '#F4F2ED',
+	'back-shade': '#B9B5AC',
+	shadow: '#000000'
+} as const;
 
 /* ---------- Bauhaus primaries ---------- */
 

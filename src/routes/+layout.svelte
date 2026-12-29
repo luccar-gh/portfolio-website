@@ -4,7 +4,7 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
-	import { onMount } from 'svelte';
+	import { onMount, type Component } from 'svelte';
 	import { defaultPalette, DRIFT, paletteCss } from '#lib/design/palettes.ts';
 	import { cursorCss } from '#lib/design/cursor.ts';
 	import { palette } from '#lib/state/palette.svelte.ts';
@@ -15,6 +15,7 @@
 	import Rulers from '#lib/clear/Rulers.svelte';
 	import Mat from '#lib/clear/Mat.svelte';
 	import CursorTag from '#lib/sections/CursorTag.svelte';
+	import Panel from '#lib/chat/Panel.svelte';
 	import Sticker from '#lib/sections/Sticker.svelte';
 	import Pencil, { pencilPress } from '#lib/sections/Pencil.svelte';
 	import Eraser from '#lib/sections/Eraser.svelte';
@@ -65,26 +66,31 @@
 
 	/*
 	 * Fast clicks on the page are palette clicks, not text selection: a double or triple
-	 * click there selects nothing. Only a click that ends a drag (selecting text on
-	 * purpose) leaves the palette alone.
+	 * click there selects nothing. A press that ends a drag is not a click: selecting text,
+	 * or turning the globe and letting go off it (Carlos, 29 Dec 2026). Nor is one that
+	 * started on a control, wherever it ends.
 	 */
-	let downAt = { x: 0, y: 0 };
+	let downAt: { x: number; y: number } | null = null;
+	let downOn: Element | null = null;
 	function onmousedown(e: MouseEvent) {
 		downAt = { x: e.clientX, y: e.clientY };
+		downOn = e.target as Element | null;
 		const t = e.target as Element | null;
 		if (e.detail > 1 && t && !t.closest(INTERACTIVE)) e.preventDefault();
 	}
 
 	function onclick(e: MouseEvent) {
+		// the press this click ends, if it began on the page: read once, then forgotten
+		const [from, on] = [downAt, downOn];
+		downAt = downOn = null;
 		// a press held long enough to become the pencil is a drawing, not a click
 		if (pencilPress()) return;
 		if (e.button !== 0 || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
 		const t = e.target as Element | null;
-		if (!t || t.closest(INTERACTIVE)) return;
-		const dragged = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4;
-		if (dragged && window.getSelection()?.toString()) return;
+		if (!t || t.closest(INTERACTIVE) || on?.closest?.(INTERACTIVE)) return;
+		if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 4) return;
 		if (tripping) return stick(e.clientX, e.clientY);
-		if (eggsOff()) return palette.next({ x: e.clientX, y: e.clientY });
+		if (eggsOff()) return palette.next();
 		const now = performance.now();
 		burst = burst.filter((b) => now - b < WINDOW);
 		burst.push(now);
@@ -92,7 +98,7 @@
 			burst = [];
 			return trip(e.clientX, e.clientY);
 		}
-		palette.next({ x: e.clientX, y: e.clientY });
+		palette.next();
 	}
 
 	/** Every control clicks. data-sfx picks a sound; "none" when the state change plays its own. */
@@ -131,28 +137,32 @@
 	}
 
 	/*
-	 * All three eggs: the page turns Negativ, the secret palette. After acid mode has run
-	 * its course if that was the last egg, and from the eggs in the footer when they are
-	 * on screen, so the negative grows out of them.
+	 * All three eggs: the page turns Negativ, the secret palette, after acid mode has run
+	 * its course if that was the last egg.
 	 */
 	function unlockSecret() {
 		setTimeout(
-			() => {
-				const eggsEl = document.querySelector('[data-x="Eggs"] .set');
-				const r = eggsEl?.getBoundingClientRect();
-				const seen = r && r.top < innerHeight && r.bottom > 0;
-				palette.goto(
-					palette.list.findIndex((p) => p.negative),
-					seen
-						? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-						: { x: innerWidth / 2, y: innerHeight / 2 }
-				);
-			},
+			() => palette.goto(palette.list.findIndex((p) => p.negative)),
 			tripping ? TRIP + 200 : 900
 		);
 	}
 
+	/* Kai, the companion, comes once the page has settled, in its own chunk; a desktop only */
+	let Companion = $state<Component>();
+
 	onMount(() => {
+		const desk = matchMedia('(min-width: 60rem)');
+		// it waits for the card over the home page to be peeled off (Card.svelte)
+		const call = () => {
+			if (!desk.matches || Companion || document.documentElement.classList.contains('facade'))
+				return;
+			import('#lib/companion/Companion.svelte').then((m) => (Companion = m.default));
+		};
+		const idle = 'requestIdleCallback' in window ? requestIdleCallback(call, { timeout: 2500 }) : 0;
+		const later = idle ? 0 : setTimeout(call, 1200);
+		// a window made wide later gets it then
+		desk.addEventListener('change', call);
+		addEventListener('luccar:facade', call);
 		sfx.load();
 		const unwatch = sfx.watch();
 		addEventListener('luccar:secret', unlockSecret);
@@ -164,7 +174,11 @@
 		);
 		return () => {
 			unwatch();
+			desk.removeEventListener('change', call);
+			removeEventListener('luccar:facade', call);
 			removeEventListener('luccar:secret', unlockSecret);
+			if (idle) cancelIdleCallback(idle);
+			clearTimeout(later);
 		};
 	});
 </script>
@@ -195,6 +209,7 @@
 {@render children()}
 
 <Mat />
+<Panel />
 <Rulers />
 {#if clear.on}
 	<GridOverlay />
@@ -204,6 +219,9 @@
 <Pencil interactive={INTERACTIVE} />
 <Eraser />
 <CursorTag />
+{#if Companion}
+	<Companion />
+{/if}
 {#if acid}
 	<div class="acid" aria-hidden="true"></div>
 {/if}

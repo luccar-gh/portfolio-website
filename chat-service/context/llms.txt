@@ -12,7 +12,7 @@ I work in the Agentic AI Lab at WPP Enterprise Solutions MAP, run Scandinavia St
 Right now I'm building Silvia, my BCI project, at https://silvia-snowy.vercel.app/.
 
 ## How I work
-With AI, obviously. That's where the real work starts.
+With AI, obviously. That's where the real work starts. The model gets far more context than it needs and blocks out the whole thing in minutes. Then I carve, slowly, until every detail is right.
 
 Now, sculpting. You see the shape from the first minute, and with AI it comes fast. The details that finish the work take the rest of the time. Context, too much of it, on purpose. Block, 80% of the result in 20% of the time. Carve, the last 20% in the other 80%.
 
@@ -68,23 +68,24 @@ I use AI every day. It writes a lot of my first drafts, bits of this site includ
 - Design: Product design, UX research, UI design, interaction design, prototyping.
 - Product: Product strategy, product management, prioritization.
 - AI & engineering: Machine learning, generative AI, LLMs, Python, data analytics.
-- Tools: Claude Code, Figma, Adobe Creative Cloud.
+- Tools: Claude Code, GitHub, Figma, Adobe Creative Cloud.
 
 ## Volunteering
 - 2026 – Now | DTU Sailing | Member | https://dtusailing.dk/
 - 2026 – Now | Danish Red Cross | Technical Volunteer | https://lyngby-taarbaek.drk.dk/
-- 2022 – Now | Escuela de Negocios UAI | Mentor | https://www.uai.cl/negocios
+- 2022 – Now | Business School UAI | Mentor | https://www.uai.cl/negocios
 - 2022 – Now | Start-Up Chile | Mentor | https://startupchile.org/en/
 
 ## Languages
 - Spanish: Native
-- English: C1 / Fluent
+- English: Fluent
 - Danish: Learning
+- French: Learning
 
 ## Off-screen
 - Chess. Josef Hartwig designed his Bauhaus chess set in 1924. Every piece is shaped by how it moves, so the rook is a cube, the bishop an X and the knight an L. Form follows function, even when you are losing.
 - Sailing. Member of DTU Sailing since 2026.
-- Also painting, writing and outdoors.
+- Also cooking, writing and outdoors.
 - Countries (32): Argentina (visited); Australia (lived); Austria (visited ×2); Brazil (visited); Canada (lived, visited ×3); Chile (from Santiago); China (visited); Croatia (visited); Czech Republic (visited); Denmark (based in Copenhagen); France (visited); Germany (visited ×2); Gibraltar (visited); Hong Kong (visited); Hungary (visited ×2); Indonesia (visited); Italy (lived, visited ×2); Latvia (visited); Macao (visited); Monaco (visited); Norway (visited); Peru (visited); Poland (visited); Portugal (visited); Slovakia (visited); Spain (roots in Galicia, visited ×3); Sweden (visited ×4); Switzerland (visited ×2); Taiwan (visited); England (visited); United States (visited ×3); Vatican City (visited ×3)
 
 ## Contact

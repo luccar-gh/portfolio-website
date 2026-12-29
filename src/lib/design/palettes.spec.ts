@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
+	card,
 	allPalettes,
 	contrast,
 	DRIFT,
@@ -136,6 +137,12 @@ describe('palettes', () => {
 		expect(contrast(objects.muted, objects.paper)).toBeGreaterThanOrEqual(4.5);
 		expect(contrast(objects.ink, objects.yellow)).toBeGreaterThanOrEqual(4.5);
 		expect(paletteCss()).toContain('--obj-ink:#141414;');
+	});
+
+	it('the card over the home page is legible, and the same in every palette', () => {
+		expect(contrast(card.ink, card.bg)).toBeGreaterThanOrEqual(7);
+		expect(contrast(card.muted, card.bg)).toBeGreaterThanOrEqual(4.5);
+		expect(paletteCss()).toContain('--card-bg:#111111;');
 	});
 });
 

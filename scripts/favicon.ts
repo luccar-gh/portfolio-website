@@ -5,10 +5,11 @@
  *
  *   pnpm gen:favicon
  *
- * Made from src/lib/assets/favicon.svg, the one source: its 16 × 16 pixel grid is read
- * straight from the rects and scaled up whole pixels at a time, so the .ico is the same
- * drawing, never resampled. Writes static/favicon.ico (16, 32 and 48 px, PNG inside),
- * committed like og.png. Run it again after changing the SVG.
+ * Made from src/lib/assets/favicon.svg, the one source: the card's black with a white
+ * circle three fifths of it across, no pixels (Carlos, 29 Dec 2026). Its rects and circles
+ * are drawn here at each size, every pixel as much of each shape as covers it (16 by 16
+ * samples), so the .ico is the same drawing, smooth. Writes static/favicon.ico (16, 32
+ * and 48 px, PNG inside), committed like og.png. Run it again after changing the SVG.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,38 +19,68 @@ const SRC = fileURLToPath(new URL('../src/lib/assets/favicon.svg', import.meta.u
 const OUT = fileURLToPath(new URL('../static/favicon.ico', import.meta.url));
 const SIZES = [16, 32, 48];
 
-/* ---------- read the grid ---------- */
+/* ---------- read the shapes ---------- */
 
 const svg = readFileSync(SRC, 'utf8');
-const box = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+const box = svg.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/);
 if (!box) throw new Error('favicon.svg has no viewBox');
 const N = Number(box[1]);
 if (Number(box[2]) !== N) throw new Error('favicon.svg is not square');
 
-const hex = (s: string): [number, number, number, number] => {
+type RGB = [number, number, number];
+const hex = (s: string): RGB => {
 	const m = s.match(/^#([0-9a-f]{6})$/i);
 	if (!m) throw new Error(`only #rrggbb fills are read, got ${s}`);
 	const v = parseInt(m[1], 16);
-	return [v >> 16, (v >> 8) & 255, v & 255, 255];
+	return [v >> 16, (v >> 8) & 255, v & 255];
 };
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+const num = (tag: string, name: string, or = 0) => Number(attr(tag, name) ?? or);
 
-const grid: [number, number, number, number][] = Array.from({ length: N * N }, () => [0, 0, 0, 0]);
-const fills: (string | undefined)[] = [];
-for (const [tag] of svg.matchAll(/<\/?(?:g|rect)\b[^>]*>/g)) {
-	if (tag.startsWith('</g')) {
-		fills.pop();
-		continue;
-	}
-	if (tag.startsWith('<g')) {
-		fills.push(attr(tag, 'fill') ?? fills.at(-1));
-		continue;
-	}
-	const fill = attr(tag, 'fill') ?? fills.at(-1);
+type Shape = { fill: RGB; inside: (x: number, y: number) => boolean };
+const shapes: Shape[] = [];
+for (const [tag] of svg.matchAll(/<(?:rect|circle)\b[^>]*>/g)) {
+	const fill = attr(tag, 'fill');
 	if (!fill) continue;
-	const [x, y] = [Number(attr(tag, 'x') ?? 0), Number(attr(tag, 'y') ?? 0)];
-	const [w, h] = [Number(attr(tag, 'width')), Number(attr(tag, 'height'))];
-	for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) grid[j * N + i] = hex(fill);
+	if (tag.startsWith('<rect')) {
+		const [x, y, w, h] = [num(tag, 'x'), num(tag, 'y'), num(tag, 'width'), num(tag, 'height')];
+		shapes.push({
+			fill: hex(fill),
+			inside: (px, py) => px >= x && px < x + w && py >= y && py < y + h
+		});
+	} else {
+		const [cx, cy, r] = [num(tag, 'cx'), num(tag, 'cy'), num(tag, 'r')];
+		shapes.push({ fill: hex(fill), inside: (px, py) => (px - cx) ** 2 + (py - cy) ** 2 <= r * r });
+	}
+}
+
+/** one pixel of a size: the average of 16 by 16 samples, each the topmost shape there */
+const SAMPLES = 16;
+function pixel(size: number, x: number, y: number): [number, number, number, number] {
+	const k = N / size;
+	const sum = [0, 0, 0, 0];
+	for (let j = 0; j < SAMPLES; j++)
+		for (let i = 0; i < SAMPLES; i++) {
+			const px = (x + (i + 0.5) / SAMPLES) * k;
+			const py = (y + (j + 0.5) / SAMPLES) * k;
+			const top = shapes.findLast((s) => s.inside(px, py));
+			if (!top) continue;
+			sum[0] += top.fill[0];
+			sum[1] += top.fill[1];
+			sum[2] += top.fill[2];
+			sum[3] += 255;
+		}
+	const n = SAMPLES * SAMPLES;
+	const a = sum[3] / n;
+	// the color of what covers it, its coverage as the alpha
+	return a
+		? [
+				Math.round(sum[0] / (sum[3] / 255)),
+				Math.round(sum[1] / (sum[3] / 255)),
+				Math.round(sum[2] / (sum[3] / 255)),
+				Math.round(a)
+			]
+		: [0, 0, 0, 0];
 }
 
 /* ---------- one PNG per size ---------- */
@@ -64,14 +95,11 @@ const chunk = (type: string, data: Buffer) => {
 };
 
 function png(size: number) {
-	const k = size / N;
-	if (!Number.isInteger(k)) throw new Error(`${size} is not a whole multiple of ${N}`);
 	// each row: a filter byte (0, none), then RGBA
 	const raw = Buffer.alloc(size * (size * 4 + 1));
 	for (let y = 0; y < size; y++) {
 		const row = y * (size * 4 + 1);
-		for (let x = 0; x < size; x++)
-			raw.set(grid[Math.floor(y / k) * N + Math.floor(x / k)], row + 1 + x * 4);
+		for (let x = 0; x < size; x++) raw.set(pixel(size, x, y), row + 1 + x * 4);
 	}
 	const head = Buffer.alloc(13);
 	head.writeUInt32BE(size, 0);

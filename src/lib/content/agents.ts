@@ -55,7 +55,7 @@ export function portfolioData() {
 			email: profile.email,
 			links: profile.links.map(({ label, href }) => ({ label, href }))
 		},
-		languages: profile.languages,
+		languages: profile.languages.map(({ name, level }) => ({ name, level })),
 		experience,
 		education,
 		volunteering,

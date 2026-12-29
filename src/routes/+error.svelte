@@ -139,7 +139,7 @@
 		margin-top: calc(var(--spacing) * 2);
 		font-family: var(--font-outside-display);
 		font-weight: 820;
-		font-size: clamp(2.25rem, 4.6vw, 4rem);
+		font-size: clamp(2.25rem, calc(var(--cw) * 4.6), 4rem);
 		line-height: 1;
 		letter-spacing: -0.045em;
 		text-wrap: balance;
@@ -260,6 +260,12 @@
 		.post {
 			width: 52px;
 			height: 62px;
+		}
+	}
+	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .title {
+			transition: font-size var(--side-ms) var(--side-ease);
 		}
 	}
 </style>

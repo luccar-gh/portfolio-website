@@ -230,14 +230,14 @@
 
 <section id="method" class="method" data-section data-x="Method" bind:this={section}>
 	<div class="wrap">
-		<SectionHead n="02" title={method.title} {section} />
+		<!-- the lede with the title, as every section opens; the switch, the car and its
+		     controls under it are one instrument, and take the whole width -->
+		<SectionHead n="02" title={method.title} lede={method.lede} {section} />
 
 		<div class="cols body">
-			<!-- the words on top, the car, then its controls: beside each other from lg, where the
-			     canvas spans both rows and is exactly as tall as everything to its left -->
+			<!-- the switch on top, the car, then its controls: beside each other from lg, where
+			     the canvas spans both rows and is exactly as tall as everything to its left -->
 			<div class="side top col-span-4 md:col-span-8 lg:col-span-4">
-				<p class="lede">{method.lede}</p>
-
 				<div class="seg" role="radiogroup" aria-label="Way of building">
 					{#each modes as m (m.id)}
 						<button
@@ -406,16 +406,9 @@
 	.body {
 		row-gap: calc(var(--spacing) * 4);
 	}
-	.lede {
-		font-size: var(--text-lead);
-		line-height: var(--text-lead--line-height);
-		letter-spacing: var(--text-lead--letter-spacing);
-		max-width: 34ch;
-	}
 	/* two cards: now is the big one and comes first; then is the footnote. A phone makes
 	   them one small switch, below */
 	.seg {
-		margin-top: calc(var(--spacing) * 4);
 		display: grid;
 		grid-template-columns: 3fr 2fr;
 		gap: 8px;
@@ -506,10 +499,16 @@
 		line-height: 1.25rem;
 		color: var(--c-muted);
 	}
+	/* margin to margin over the car on a tablet (Carlos, 29 Dec 2026); held to a line's
+	   length only on a desktop, in the column beside the car */
 	.copy {
 		margin-top: calc(var(--spacing) * 3);
 		color: var(--c-muted);
-		max-width: 42ch;
+	}
+	@media (min-width: 60rem) {
+		.copy {
+			max-width: 42ch;
+		}
 	}
 	/*
 	 * A phone: the short version. The two cards become one switch of two halves, the
@@ -519,7 +518,6 @@
 	 */
 	@media (max-width: 43.98rem) {
 		.seg {
-			margin-top: calc(var(--spacing) * 3);
 			grid-template-columns: 1fr 1fr;
 			gap: 0;
 		}
@@ -586,19 +584,26 @@
 		height: 24px;
 		background: transparent;
 	}
+	/*
+	 * The line is drawn across the middle of a track as tall as the slider, so it sits at
+	 * the same height in every browser: the height Kai stands on (feetOn in world.ts). A
+	 * 2 px track went where each browser put it, and Kai stood on the slider's box, over
+	 * the line, in the air (Carlos, 29 Dec 2026).
+	 */
 	input[type='range']::-webkit-slider-runnable-track {
-		height: 2px;
-		background: var(--c-ink);
+		height: 24px;
+		background: linear-gradient(var(--c-ink), var(--c-ink)) center / 100% 2px no-repeat;
 	}
 	input[type='range']::-moz-range-track {
-		height: 2px;
-		background: var(--c-ink);
+		height: 24px;
+		background: linear-gradient(var(--c-ink), var(--c-ink)) center / 100% 2px no-repeat;
 	}
 	input[type='range']::-webkit-slider-thumb {
 		appearance: none;
 		width: 12px;
 		height: 16px;
-		margin-top: -7px;
+		/* centered on the line: (24 - 16) / 2 */
+		margin-top: 4px;
 		background: var(--c-red);
 		border: 1px solid var(--c-ink);
 		border-radius: 0;

@@ -10,7 +10,7 @@
  * runs of square pixels with no smoothing (Carlos, 27 Dec 2026).
  */
 import { allPalettes, contrast, defaultPalette, objects, type Palette } from './palettes';
-import { arrowCursor, eraserCursor, pencilCursor, runs } from '../pixel/sprites';
+import { arrowCursor, eraserCursor, hand, pencilCursor, runs } from '../pixel/sprites';
 
 /** A sprite as an SVG, `size` px per pixel, each letter in its color. */
 export function pixelSvg(map: string[], colors: Record<string, string>, size = 1): string {
@@ -78,7 +78,22 @@ export function eraserSvg(): string {
 	return pixelSvg(eraserCursor, { k: o.ink, r: o.red, b: o.blue, p: o.paper });
 }
 
-/** --cursor and --pencil for every palette, injected next to the palette CSS. */
+/**
+ * The hand, over Kai only (Companion.svelte): the stickers' pointing hand, in the arrow's
+ * colors, its fingertip the hotspot. The value carries its own fallback.
+ */
+export const HAND_HOTSPOT = [8, 0] as const;
+
+export function handSvg(fill: string, outline: string): string {
+	return pixelSvg(hand, { o: outline, s: fill, d: fill, c: fill, C: fill });
+}
+
+export function handValue(p: Palette): string {
+	const { fill, outline } = cursorColors(p);
+	return `url("data:image/svg+xml,${encodeURIComponent(handSvg(fill, outline))}") ${HAND_HOTSPOT.join(' ')}, pointer`;
+}
+
+/** --cursor, --pencil and --hand for every palette, injected next to the palette CSS. */
 export function cursorCss(): string {
 	return allPalettes
 		.map((p) => {
@@ -86,7 +101,8 @@ export function cursorCss(): string {
 				p.id === defaultPalette.id
 					? `:root,:root[data-palette="${p.id}"]`
 					: `:root[data-palette="${p.id}"]`;
-			return `${selector}{--cursor:${cursorValue(p)};--pencil:${pencilValue(p)};}`;
+			return `${selector}{--cursor:${cursorValue(p)};--pencil:${pencilValue(p)};--hand:${handValue(p)};}`;
 		})
+		.concat('.palette-fixed{--cursor:initial;--pencil:initial;--hand:initial}')
 		.join('\n');
 }

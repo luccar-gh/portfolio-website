@@ -2,7 +2,8 @@
 @import '../lib/design/fonts.css';
 
 /*
- * Tokens. 1u = 8px: Tailwind's spacing base is 0.5rem, so p-3 = 24px = 3u.
+ * Tokens. 1u = 8px: Tailwind's spacing base is 0.5rem, so p-3 = 24px = 3u. In rem, so
+ * the space zooms with the type on a wide screen (html, below).
  * Colors are palette slots only (see src/lib/design/palettes.ts); the default
  * Tailwind palette is removed on purpose so no stray purple-500 can sneak in.
  */
@@ -28,6 +29,13 @@
 	--text-pixel: 11px;
 	--text-pixel--line-height: 16px;
 	--text-pixel--letter-spacing: 0.02em;
+	/*
+	 * The pixel face read as sentences, not labels: the prompt, the chat, the small print.
+	 * 11 px is a floor for a label in capitals (Apple's smallest text size), too small for a
+	 * line to read (Carlos, 28 Dec 2026).
+	 */
+	--text-pixel-read: 13px;
+	--text-pixel-read--line-height: 20px;
 	--text-small: 0.875rem;
 	--text-small--line-height: 1.5rem;
 	--text-body: 1.0625rem;
@@ -55,21 +63,88 @@
 	--color-redline: var(--c-redline);
 }
 
+/*
+ * The chat behind the ruler (state/side.svelte.ts): its width, 0 while it is shut. The
+ * ruler stands at it; the page moves over by --push. Typed lengths, so calc() can read them.
+ */
+@property --side {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+/* how far the page moves over for it: --side, or 0 where it lies over the page */
+@property --push {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+/*
+ * What a hover moves: how far a lifted control's shadow drops, and how far a link's
+ * underline has turned to ink. Registered, so a hover steps them, and a palette change,
+ * which moves neither, changes every color at once: a box-shadow transition stepped the
+ * shadows to their new color a beat behind the page.
+ */
+@property --drop {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --underline {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 0%;
+}
+
 @layer base {
 	/* the space above and below each section: 10u, and 6u on a phone (the short version) */
 	:root {
 		--section-pad: calc(var(--spacing) * 10);
+		/* the chat behind the ruler opening and shutting: one long, smooth glide each way
+		   (Carlos, 29 Dec 2026), fast away and slow to rest. Read by the panel and by Kai */
+		--side-ms: 440ms;
+		--side-ease: cubic-bezier(0.32, 0.72, 0, 1);
 	}
 	@media (max-width: 43.98rem) {
 		:root {
 			--section-pad: calc(var(--spacing) * 6);
 		}
 	}
+	/* the page margin, 3u / 5u / 8u: anything that runs edge to edge bleeds by it */
+	:root {
+		--margin: calc(var(--spacing) * 3);
+		/* 1 % of the page's own width: the window less the chat behind the ruler. Type that
+		   grows with the page is sized in it, so an open chat shrinks it with the page */
+		--cw: calc((100vw - var(--push)) / 100);
+		/* the one size of everything a step under a section title (Carlos, 29 Dec 2026): the
+		   group titles, the folds' rows, the four cards of Human. 24 px on a phone, the h3
+		   token's 28 px from about 1024 px */
+		--text-sub: clamp(1.5rem, 1rem + calc(var(--cw) * 1.2), var(--text-h3));
+	}
+	@media (min-width: 44rem) {
+		:root {
+			--margin: calc(var(--spacing) * 5);
+		}
+	}
+	@media (min-width: 60rem) {
+		:root {
+			--margin: calc(var(--spacing) * 8);
+		}
+	}
 	html {
 		background: var(--c-bg);
 		color: var(--c-ink);
 		font-family: var(--font-outside);
-		font-size: 100%;
+		/*
+		 * A wide screen zooms in, as Safari does one step in (Carlos, 28 Dec 2026): from
+		 * 1100 px the root size grows a px every 140 px of window, to 115 % from 1440 px.
+		 * Type, space, margins and the page's width are all in rem, so they grow together
+		 * and the page keeps its margins, only larger; a 16" MacBook looks as it does at
+		 * 115 %. The pixel layer stays on its 11 px grid. Percent of the visitor's own size,
+		 * so a larger default still counts. The chat behind the ruler leaves it as it is: the
+		 * page narrows beside it, the size of its type does not change.
+		 */
+		font-size: clamp(100%, calc(100% + (100vw - 1100px) / 140), 115%);
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		text-rendering: optimizeLegibility;
@@ -91,6 +166,30 @@
 		overflow-x: clip;
 		/* the mat (Mat.svelte) spans the whole document from here */
 		position: relative;
+		/* the chat behind the ruler takes the left of the window; the page reflows beside it */
+		margin-left: var(--push);
+	}
+	/*
+	 * The chat opening or shutting: side.svelte.ts sets --side and --push once, where they
+	 * end, and adds side-moving for as long as it takes; what reads them glides there on its
+	 * own property (the body's margin, the belts', the type that grows with the page, the
+	 * panel's width, the ruler). Gliding the two on the root instead would restyle every
+	 * element of the page on every frame, about 12 ms; this way a frame costs about 2.
+	 * The type sized in --cw glides in its own component, under the same class: a class
+	 * on the root restyles only what its selectors name, a variable there all of it.
+	 */
+	@media (prefers-reduced-motion: no-preference) {
+		html.side-moving body {
+			transition: margin-left var(--side-ms) var(--side-ease);
+		}
+		html.side-moving .bleed {
+			transition:
+				margin-left var(--side-ms) var(--side-ease),
+				margin-right var(--side-ms) var(--side-ease);
+		}
+		html.side-moving .subhead {
+			transition: font-size var(--side-ms) var(--side-ease);
+		}
 	}
 	::selection {
 		background: var(--c-ink);
@@ -105,22 +204,33 @@
 		text-underline-offset: 0.2em;
 	}
 	/*
-	 * The visitor's cursor: a design-tool arrow in the palette's color.
-	 * Everything clickable keeps it (as in a design tool); text fields keep
-	 * the I-beam. See src/lib/design/cursor.ts.
+	 * The visitor's cursor: a design-tool arrow in the palette's color. Over what can be
+	 * clicked, and only that, the pixel hand in the same colors, so a click is never a
+	 * guess (Carlos, 29 Dec 2026; it was the arrow everywhere, as in a design tool, and
+	 * the hand over Kai alone). A printed object keeps out of the palette (.palette-fixed
+	 * clears --hand): there the system's hand. Text fields keep the I-beam. Things held
+	 * and dragged say so themselves (grab). See src/lib/design/cursor.ts.
 	 */
 	@media (pointer: fine) {
 		html {
 			cursor: var(--cursor), default;
 		}
+		label {
+			cursor: inherit;
+		}
 		:any-link,
-		button,
-		label,
+		button:not(:disabled),
 		summary,
 		select,
-		[role='button'],
+		input:is([type='range'], [type='checkbox'], [type='radio'], [type='submit']):not(:disabled),
+		[role='button']:not([aria-disabled='true']),
 		[role='tab'],
-		[role='radio'] {
+		[role='radio'],
+		[role='checkbox'],
+		[role='switch'] {
+			cursor: var(--hand, pointer);
+		}
+		button:disabled {
 			cursor: inherit;
 		}
 		input:not([type='range'], [type='checkbox'], [type='radio']),
@@ -135,12 +245,12 @@
 }
 
 @layer components {
-	/* Page frame: 3u / 5u / 8u margins, 1440 max. */
+	/* Page frame: the margin (--margin), 90rem at the most: 1440 px, 1656 zoomed in. */
 	.wrap {
 		width: 100%;
-		max-width: 1440px;
+		max-width: 90rem;
 		margin-inline: auto;
-		padding-inline: calc(var(--spacing) * 3);
+		padding-inline: var(--margin);
 	}
 	/* Swiss grid: 4 / 8 / 12 columns, 3u gutter. */
 	.cols {
@@ -149,17 +259,11 @@
 		column-gap: calc(var(--spacing) * 3);
 	}
 	@media (min-width: 44rem) {
-		.wrap {
-			padding-inline: calc(var(--spacing) * 5);
-		}
 		.cols {
 			grid-template-columns: repeat(8, minmax(0, 1fr));
 		}
 	}
 	@media (min-width: 60rem) {
-		.wrap {
-			padding-inline: calc(var(--spacing) * 8);
-		}
 		.cols {
 			grid-template-columns: repeat(12, minmax(0, 1fr));
 		}
@@ -178,7 +282,7 @@
 	.display {
 		font-family: var(--font-outside-display);
 		font-weight: 820;
-		font-size: clamp(4rem, 12.2vw, 12.5rem);
+		font-size: clamp(4rem, calc(var(--cw) * 12.2), 12.5rem);
 		line-height: 0.86;
 		letter-spacing: -0.052em;
 	}
@@ -189,20 +293,22 @@
 	}
 
 	/* at rest the underline is muted, not line: in a muted line of text it is the only
-	   sign of a link, and line is under 2:1 against the ground */
+	   sign of a link, and line is under 2:1 against the ground. A hover turns it to ink
+	   through --underline, registered, so it steps and a palette change moves it with
+	   every other color */
 	.link {
 		text-decoration-line: underline;
-		text-decoration-color: var(--c-muted);
-		transition: text-decoration-color 160ms steps(2);
+		text-decoration-color: color-mix(in srgb, currentColor var(--underline), var(--c-muted));
+		transition: --underline 160ms steps(2);
 	}
 	@media (hover: hover) {
 		.link:hover {
-			text-decoration-color: currentColor;
+			--underline: 100%;
 		}
 	}
 	@media (hover: none) {
 		.link:active {
-			text-decoration-color: currentColor;
+			--underline: 100%;
 		}
 	}
 
@@ -217,10 +323,11 @@
 		border: 1px solid var(--c-ink);
 		background: var(--c-bg);
 		color: var(--c-ink);
-		box-shadow: 2px 2px 0 var(--c-ink);
+		--drop: 2px;
+		box-shadow: var(--drop) var(--drop) 0 var(--c-ink);
 		transition:
 			transform 80ms steps(2),
-			box-shadow 80ms steps(2);
+			--drop 80ms steps(2);
 	}
 	/*
 	 * The group titles inside a section ("Where I've worked", "Places I've been"):
@@ -229,7 +336,7 @@
 	 */
 	.subhead {
 		font-family: var(--font-outside-display);
-		font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.75rem);
+		font-size: var(--text-sub);
 		line-height: 2rem;
 		font-weight: 780;
 		letter-spacing: -0.03em;
@@ -263,7 +370,7 @@
 	.pxbtn:active,
 	.pxbtn[aria-pressed='true'] {
 		transform: translate(2px, 2px);
-		box-shadow: 0 0 0 var(--c-ink);
+		--drop: 0px;
 	}
 	.pxbtn:disabled,
 	.pxbtn[aria-disabled='true'] {
@@ -285,14 +392,6 @@
 			inset: -9px -4px;
 		}
 	}
-}
-
-/* ---------- palette change: the new background, under all content (palette.svelte.ts) ---------- */
-.palette-reveal {
-	position: fixed;
-	z-index: -1;
-	pointer-events: none;
-	will-change: transform;
 }
 
 /* ---------- Clear mode: section labels from data-x ---------- */
@@ -357,6 +456,23 @@ html.clear .ruler {
 }
 
 /*
+ * A belt (the stamps, the case files) runs off the page: out to the screen's right edge,
+ * and on the left up to the ruler, or the screen's edge where there is none (Carlos,
+ * 28 Dec 2026). For a belt as wide as the page, which sits in the middle of the screen.
+ */
+.bleed {
+	--ruler: 0px;
+	margin-left: calc((100% - 100vw + var(--push)) / 2 + var(--ruler));
+	margin-right: calc((100% - 100vw + var(--push)) / 2);
+}
+/* the ruler's width, Rulers.svelte: it shows from the same width */
+@media (min-width: 60rem) {
+	.bleed {
+		--ruler: 20px;
+	}
+}
+
+/*
  * A rail: on a phone, a list that would stack into a long column runs sideways
  * instead, edge to edge, one item at a time under the thumb, the next one peeking in.
  * A component whose own rule sets display or gap repeats them in its phone query.
@@ -369,9 +485,9 @@ html.clear .ruler {
 		overscroll-behavior-x: contain;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
-		margin-inline: calc(var(--spacing) * -3);
-		padding: 8px calc(var(--spacing) * 3);
-		scroll-padding-inline: calc(var(--spacing) * 3);
+		margin-inline: calc(var(--margin) * -1);
+		padding: 8px var(--margin);
+		scroll-padding-inline: var(--margin);
 	}
 	.rail::-webkit-scrollbar {
 		display: none;

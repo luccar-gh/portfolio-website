@@ -351,7 +351,7 @@
 							{/each}
 						</div>
 					{:else if touch}
-						<div class="hand" data-no-pencil role="group" aria-label="Stamps" {...swipes}>
+						<div class="hand bleed" data-no-pencil role="group" aria-label="Stamps" {...swipes}>
 							<div class="track" bind:this={track}>
 								<!-- the row, then its start again; only the first is read out -->
 								{#each [ordered, ordered.slice(0, TAIL)] as copy, c (c)}
@@ -378,7 +378,7 @@
 					{:else}
 						<!-- shingled like a stockbook row: each stamp overlaps the last -->
 						<div
-							class={['strip', { grabbing: belt.grabbing }]}
+							class={['strip', 'bleed', { grabbing: belt.grabbing }]}
 							data-no-pencil
 							role="group"
 							aria-label="Stamps"
@@ -655,8 +655,8 @@
 		/* smaller stamps, so a screen holds more of them: four and a bit (Carlos, 26 Dec 2026) */
 		.hand {
 			--stamp-k: 0.72;
-			margin-inline: calc(var(--spacing) * -3);
-			padding-inline: calc(var(--spacing) * 3);
+			margin-inline: calc(var(--margin) * -1);
+			padding-inline: var(--margin);
 		}
 		.slot + .slot,
 		.copy + .copy {

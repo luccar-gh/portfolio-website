@@ -10,7 +10,9 @@
  */
 export const method = {
 	title: 'How I work',
-	lede: "With AI, obviously. That's where the real work starts.",
+	// a short title leaves room beside it: the line says the three steps below in words
+	// (Carlos, 29 Dec 2026). TODO(carlos): drafted from those steps, reword as you like
+	lede: "With AI, obviously. That's where the real work starts. The model gets far more context than it needs and blocks out the whole thing in minutes. Then I carve, slowly, until every detail is right.",
 	now: {
 		label: 'Now',
 		title: 'How I work now',

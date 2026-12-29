@@ -1,7 +1,7 @@
 <!--
 	A measured dimension line between two elements, like a designer's redline.
 	Place it inside the nearest positioned ancestor of both elements.
-	The label is the real distance in px and in units (1u = 8px).
+	The label is the real distance in px and in units (1u = 8px, more where the page zooms in).
 -->
 <script lang="ts">
 	import { observe, units } from './measure';

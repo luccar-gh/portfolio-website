@@ -83,7 +83,7 @@
 	data-sfx="stamp"
 >
 	<!-- the sheet holds paper and postmark together, so a smaller stamp shrinks as one -->
-	<span class="sheet">
+	<span class="sheet palette-fixed">
 		<!-- the edge wraps only the paper, so the outline follows the perforation, not the postmark -->
 		<span class="edge">
 			<span class="paper" style:clip-path={PAPER_CLIP}>
@@ -219,12 +219,20 @@
 			transform: rotate(0deg) translateY(-6px);
 		}
 	}
+	/*
+	 * The drawing: its perforated edge and its inked postmark are filters, the costliest
+	 * things on the page to draw. So it is drawn once, on a layer of its own, out of the
+	 * palette's reach (.palette-fixed): a palette change or the stamp lifting leaves it as
+	 * it is. Safari drew every stamp again on every palette change, wherever the page was.
+	 */
 	.sheet {
 		position: relative;
 		display: block;
 		width: 136px;
 		scale: var(--stamp-k, 1);
 		transform-origin: 0 0;
+		color: var(--obj-ink);
+		will-change: transform;
 	}
 	/* 17u × 22u, perforated with 5 px teeth */
 	.paper {

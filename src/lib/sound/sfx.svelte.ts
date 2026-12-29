@@ -13,7 +13,18 @@ const TOUCH_KEY = 'luccar:sound-touch';
 const PALETTE_NOTES = [523.25, 659.25, 783.99, 880, 1046.5, 1318.51];
 
 export type Sound =
-	'tap' | 'palette' | 'stamp' | 'step' | 'open' | 'close' | 'on' | 'off' | 'slap' | 'peel' | 'acid';
+	| 'tap'
+	| 'palette'
+	| 'stamp'
+	| 'step'
+	| 'open'
+	| 'close'
+	| 'on'
+	| 'off'
+	| 'slap'
+	| 'peel'
+	| 'acid'
+	| 'blip';
 
 /** a phone or a tablet: a finger and no mouse */
 const byTouch = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -72,14 +83,55 @@ class Sfx {
 		this.session('auto');
 	}
 
-	/** Let go of the audio while the page is hidden. Call after mount; returns the cleanup. */
+	/**
+	 * Let go of the audio while the page is hidden, and open it ahead of the first sound, in
+	 * a quiet moment after the first click or key (a mouse's only: a phone opens it in the
+	 * tap). Call after mount; returns the cleanup.
+	 */
 	watch() {
 		const hide = () => document.visibilityState === 'hidden' && this.drop();
 		document.addEventListener('visibilitychange', hide);
+		const ready = () => {
+			if (byTouch()) return;
+			this.quiet(() => {
+				if (this.on && !this.ctx) this.open(0.09);
+			});
+		};
+		addEventListener('pointerdown', ready, { once: true, capture: true });
+		addEventListener('keydown', ready, { once: true, capture: true });
 		return () => {
 			document.removeEventListener('visibilitychange', hide);
+			removeEventListener('pointerdown', ready, { capture: true });
+			removeEventListener('keydown', ready, { capture: true });
 			this.drop();
 		};
+	}
+
+	/** until when the page asked for no audio work: something of its own is moving */
+	private heldUntil = 0;
+
+	/** the page has a move of its own for `ms` (the card peeling off, Kai coming in) */
+	hold(ms: number) {
+		this.heldUntil = Math.max(this.heldUntil, performance.now() + ms);
+	}
+
+	/**
+	 * When the page has a moment: never while the chat behind the ruler glides open or shut
+	 * (side-moving on the root), nor while the card is up or just peeled off (facade, hold),
+	 * where opening the device, 100 ms and more, would stop the move for as long (measured
+	 * at the card's reveal, 29 Dec 2026). `late` says it had to wait for one.
+	 */
+	private quiet(then: (late: boolean) => void, late = false) {
+		const root = document.documentElement;
+		const moving = () =>
+			root.classList.contains('side-moving') ||
+			root.classList.contains('facade') ||
+			performance.now() < this.heldUntil;
+		// asked before a glide began and run once it has: the glide is checked again then
+		const run = () => (moving() ? setTimeout(() => this.quiet(then, true), 120) : then(late));
+		if (moving()) setTimeout(() => this.quiet(then, true), 120);
+		else if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 600 });
+		else setTimeout(run, 0);
 	}
 
 	/*
@@ -114,15 +166,16 @@ class Sfx {
 		this.out.connect(this.ctx.destination);
 	}
 
+	/* a sound held back by a glide is let go, not played late */
 	private wake(then: () => void) {
 		if (this.waking) return;
 		this.waking = true;
 		requestAnimationFrame(() =>
-			setTimeout(() => {
-				this.open(0.09);
+			this.quiet((late) => {
+				if (!this.ctx) this.open(0.09);
 				this.waking = false;
-				then();
-			}, 0)
+				if (!late) then();
+			})
 		);
 	}
 
@@ -230,6 +283,10 @@ class Sfx {
 				break;
 			case 'peel':
 				this.tone(t, 300, 0.12, { to: 1500, vol: 0.5 });
+				break;
+			case 'blip':
+				// the companion talking: one short note, in the palette's own pitch
+				this.tone(t, PALETTE_NOTES[n % PALETTE_NOTES.length], 0.025, { vol: 0.3 });
 				break;
 			case 'acid': {
 				// a fast climb through two octaves, wobbling

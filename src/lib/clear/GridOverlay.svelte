@@ -16,8 +16,14 @@
 	.overlay {
 		position: fixed;
 		inset: 0;
+		left: var(--push);
 		z-index: 60;
 		pointer-events: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .overlay {
+			transition: left var(--side-ms) var(--side-ease);
+		}
 	}
 	.col {
 		position: relative;

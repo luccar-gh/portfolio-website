@@ -110,8 +110,12 @@
 		canvas.width = Math.round(innerWidth * dpr);
 		canvas.height = Math.round(innerHeight * dpr);
 		canvas.setAttribute('aria-hidden', 'true');
-		// pinned to the page where it is on screen now, so it scrolls with what it rubbed out
-		canvas.style.top = `${scrollY}px`;
+		// pinned to the page where it is on screen now, so it scrolls with what it rubbed out:
+		// the window's top left corner, counted from the body's, which the chat behind the
+		// ruler moves over to the right
+		const body = document.body.getBoundingClientRect();
+		canvas.style.left = `${-body.left}px`;
+		canvas.style.top = `${-body.top}px`;
 		canvas.style.width = `${innerWidth}px`;
 		canvas.style.height = `${innerHeight}px`;
 		document.body.append(canvas);
@@ -237,7 +241,6 @@
 	:global(.eraser-layer) {
 		/* in the document, like the mat: body is the positioned box */
 		position: absolute;
-		left: 0;
 		z-index: 30;
 		pointer-events: none;
 	}

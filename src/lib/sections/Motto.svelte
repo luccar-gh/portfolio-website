@@ -16,10 +16,7 @@
 <section id="motto" class="motto" aria-label="My motto" data-section data-x="Motto">
 	<div class="wrap">
 		<div class="cols">
-			<details
-				class="fold col-span-4 md:col-span-6 md:col-start-3 lg:col-span-10 lg:col-start-3"
-				bind:open
-			>
+			<details class="fold col-span-4 md:col-span-8 lg:col-span-12" bind:open>
 				<summary data-sfx={open ? 'close' : 'open'}>
 					<span class="mark">
 						<Pixels map={aldus} colors={{ k: 'currentColor' }} size={1} />
@@ -48,7 +45,7 @@
 	/* one quiet line: no box, no shadow, the mark at a pixel a pixel */
 	summary {
 		list-style: none;
-		cursor: pointer;
+		cursor: var(--hand, pointer);
 		display: inline-flex;
 		align-items: center;
 		gap: 12px;

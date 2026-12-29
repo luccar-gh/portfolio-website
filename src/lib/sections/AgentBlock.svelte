@@ -389,8 +389,8 @@
 	}
 	pre {
 		font-family: var(--font-inside);
-		font-size: 11px;
-		line-height: 16px;
+		font-size: var(--text-pixel-read);
+		line-height: var(--text-pixel-read--line-height);
 		padding: 16px;
 		white-space: pre-wrap;
 		word-break: break-word;
@@ -452,6 +452,8 @@
 	.hint {
 		grid-area: 1 / 1;
 		text-transform: none;
+		font-size: var(--text-pixel-read);
+		line-height: var(--text-pixel-read--line-height);
 	}
 	.hint:not(.on) {
 		visibility: hidden;

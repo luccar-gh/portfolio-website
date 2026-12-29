@@ -15,7 +15,6 @@
 	import { tick, untrack } from 'svelte';
 	import { profile } from '#lib/content/profile.ts';
 	import { carets, trace, type Kind, type Layout, type Letter } from '#lib/design/fold.ts';
-	import { REVEAL } from '#lib/design/palettes.ts';
 	import { palette } from '#lib/state/palette.svelte.ts';
 
 	let { el = $bindable() }: { el?: HTMLElement } = $props();
@@ -167,8 +166,8 @@
 	}
 
 	/*
-	 * The kickoff, once a visit: Negativ came on. The fold starts once the circle has
-	 * grown, or once the name is on screen. A page that mounts after it folds as soon as
+	 * The kickoff, once a visit: Negativ came on. The fold starts after a beat, or once
+	 * the name is on screen. A page that mounts after it folds as soon as
 	 * the name is seen, or shows it folded if the fold already ran.
 	 */
 	let first = true;
@@ -179,7 +178,7 @@
 			first = false;
 			if (!seen || mode !== 'plain') return;
 			if (played || reduce()) return snap();
-			if (!mounting && inView()) soon(REVEAL.ms + 120);
+			if (!mounting && inView()) soon(300);
 			else pending = true;
 		});
 	});
@@ -240,7 +239,7 @@
 		display: flex;
 		flex-direction: column;
 		font-family: var(--font-name);
-		font-size: clamp(2.25rem, 5.2vw, 4.75rem);
+		font-size: clamp(2.25rem, calc(var(--cw) * 5.2), 4.75rem);
 		margin-left: -0.04em;
 	}
 	/*
@@ -254,7 +253,7 @@
 	 */
 	@media (max-width: 43.98rem) {
 		.name {
-			font-size: min(3.5rem, calc((100vw - var(--spacing) * 6) * 0.142));
+			font-size: min(3.5rem, calc((100vw - var(--margin) * 2) * 0.142));
 		}
 	}
 	@media (min-width: 44rem) and (max-width: 46.49rem) {
@@ -266,7 +265,7 @@
 		.name {
 			font-size: min(
 				3.125rem,
-				calc(((100vw - var(--spacing) * 10) / 2 - var(--spacing) * 1.5) * 0.142)
+				calc(((100vw - var(--margin) * 2) / 2 - var(--spacing) * 1.5) * 0.142)
 			);
 		}
 	}
@@ -310,5 +309,11 @@
 		width: max(2px, 0.05em);
 		height: 0.72em;
 		background: var(--c-redline);
+	}
+	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .name {
+			transition: font-size var(--side-ms) var(--side-ease);
+		}
 	}
 </style>

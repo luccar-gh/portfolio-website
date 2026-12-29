@@ -38,10 +38,10 @@ export const shelf = {
 /**
  * The rest, named and nothing more. Outdoors covers camping, hiking and trekking,
  * anything far from a screen in nature (Carlos, Dec 2026).
- * TODO(carlos): a line for each (what you paint, what you write, where you go
+ * TODO(carlos): a line for each (what you cook, what you write, where you go
  * outdoors), and they get it on their post-it.
  */
-export const also = ['Painting', 'Writing', 'Outdoors'];
+export const also = ['Cooking', 'Writing', 'Outdoors'];
 
 export const sailing = {
 	title: 'Sailing',

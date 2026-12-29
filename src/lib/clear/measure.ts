@@ -1,9 +1,15 @@
 import { palette } from '#lib/state/palette.svelte.ts';
 import { hexToRgb, type PaletteSlot } from '#lib/design/palettes.ts';
 
-/** 24 -> "3u", 20 -> "2.5u". */
+/** the unit as drawn now: 8 px, more on a wide screen that zooms in (layout.css) */
+function unit(): number {
+	if (typeof document === 'undefined') return 8;
+	return parseFloat(getComputedStyle(document.documentElement).fontSize) / 2 || 8;
+}
+
+/** 24 -> "3u", 20 -> "2.5u" (at the base size). */
 export function units(px: number): string {
-	const u = Math.round((px / 8) * 100) / 100;
+	const u = Math.round((px / unit()) * 100) / 100;
 	return `${u}u`;
 }
 

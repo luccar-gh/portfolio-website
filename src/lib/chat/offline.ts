@@ -64,7 +64,7 @@ export const topics: Topic[] = [
 	},
 	{
 		id: 'offscreen',
-		match: /\b(hobb|for fun|free time|spare time|off.?screen|paint|outdoor|nature|hik|camp|trek)/i,
+		match: /\b(hobb|for fun|free time|spare time|off.?screen|cook|outdoor|nature|hik|camp|trek)/i,
 		answer: () =>
 			`Off the screen it's ${and(notes.map((n) => n.name.toLowerCase()))}. Ask about the chess or the sailing and I'll tell you more.`
 	},
@@ -210,7 +210,7 @@ const FAVE_WORDS: Record<string, RegExp> = {
 	Designer: /\bdesigner/i,
 	Sport: /\b(sport|team)/i,
 	// a person who makes music asks for the musician, the rest for the band
-	Music: /\b(music|bands?|songs?|albums?)\b/i,
+	Band: /\b(music|bands?|songs?|albums?)\b/i,
 	Musician: /\b(musician|singer|guitarist|beatle)s?\b/i,
 	Country: /\bcountr/i,
 	'Video game': /\b(game|gaming)/i,

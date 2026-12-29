@@ -58,20 +58,15 @@
 
 <section id="human" class="human" data-section data-x="Human" bind:this={section}>
 	<div class="wrap">
-		<SectionHead n="03" title={human.title} {section} />
-
-		<div class="cols">
-			<p class="statement col-span-4 md:col-span-8 lg:col-span-9 lg:col-start-3">
-				{human.statement}
-			</p>
-		</div>
+		<SectionHead n="03" title={human.title} lede={human.statement} {section} />
 
 		<ol class="cols skills">
 			{#each human.skills as s, i (s.name)}
 				<li class="skill col-span-4 md:col-span-4 lg:col-span-3" data-x="Skill">
 					<div class="top">
 						<span class="pixel idx">{String(i + 1).padStart(2, '0')}</span>
-						<span class="spin">
+						<!-- data-turns: Kai jumps off it when it spins, and does not land on another -->
+						<span class="spin" data-turns>
 							<Pixels
 								map={shape(s.shape, 10)}
 								colors={{ x: `var(--c-${s.color})`, o: 'var(--c-ink)' }}
@@ -156,19 +151,8 @@
 		position: relative;
 		padding-block: var(--section-pad);
 	}
-	.statement {
-		font-family: var(--font-outside-display);
-		font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-		line-height: 1.2;
-		letter-spacing: -0.025em;
-		/* a statement, not a title: book weight on every screen (Carlos, 26 Dec 2026) */
-		font-weight: 400;
-		/* the full nine columns: big type, few lines */
-		max-width: 48ch;
-		text-wrap: pretty;
-	}
 	.skills {
-		margin-top: calc(var(--spacing) * 8);
+		margin-top: calc(var(--spacing) * 2);
 		row-gap: calc(var(--spacing) * 6);
 		list-style: none;
 	}
@@ -188,9 +172,9 @@
 	.name {
 		font-family: var(--font-outside-display);
 		font-weight: 780;
-		font-size: var(--text-h3);
-		line-height: var(--text-h3--line-height);
-		letter-spacing: var(--text-h3--letter-spacing);
+		font-size: var(--text-sub);
+		line-height: 2rem;
+		letter-spacing: -0.03em;
 	}
 	.text {
 		margin-top: calc(var(--spacing) * 2);
@@ -202,7 +186,7 @@
 	}
 	.manifesto > summary {
 		list-style: none;
-		cursor: pointer;
+		cursor: var(--hand, pointer);
 		display: flex;
 		align-items: center;
 		gap: 16px;
@@ -229,8 +213,8 @@
 	.mq {
 		flex: 1;
 		font-family: var(--font-outside-display);
-		font-weight: 760;
-		font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+		font-weight: 780;
+		font-size: var(--text-sub);
 		line-height: 1.15;
 		letter-spacing: -0.03em;
 	}
@@ -249,7 +233,7 @@
 	.th {
 		margin-top: 8px;
 		font-family: var(--font-outside-display);
-		font-weight: 760;
+		font-weight: 700;
 		font-size: 1.375rem;
 		line-height: 1.2;
 		letter-spacing: -0.025em;
@@ -269,10 +253,6 @@
 	 * twelve, folded, still run sideways (.rail), a card and a bit at a time.
 	 */
 	@media (max-width: 43.98rem) {
-		/* a step lighter at this size: at 520 it read as a second title (Carlos, 26 Dec 2026) */
-		.statement {
-			letter-spacing: -0.015em;
-		}
 		/* no boxes, a size up (Carlos, 26 Dec 2026): the shape and the name are enough */
 		.skills {
 			margin-top: calc(var(--spacing) * 4);
@@ -298,10 +278,6 @@
 			display: block;
 			width: 32px;
 			height: 32px;
-		}
-		.name {
-			font-size: 1.375rem;
-			line-height: 2rem;
 		}
 		.theses {
 			align-items: stretch;
@@ -349,6 +325,13 @@
 		}
 		.name {
 			font-size: 1.125rem;
+		}
+	}
+	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .name,
+		:global(html.side-moving) .mq {
+			transition: font-size var(--side-ms) var(--side-ease);
 		}
 	}
 </style>

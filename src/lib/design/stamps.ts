@@ -72,6 +72,8 @@ export const designs: Record<string, Design> = {
 	CH: { build: 'cross', ground: '#DA291C', shape: W, at: 'swiss' },
 	DK: { build: 'cross', ground: '#C8102E', shape: W, at: 'hoist' },
 	ENG: { build: 'cross', ground: W, shape: '#CE1124', at: 'middle' },
+	// not a stamp yet: the flag beside English in Talk (Flag.svelte draws it whole)
+	GB: { build: 'cross', ground: '#012169', shape: '#C8102E', border: W, at: 'middle' },
 	NO: { build: 'cross', ground: '#BA0C2F', shape: '#00205B', border: W, at: 'hoist' },
 	SE: { build: 'cross', ground: '#006AA7', shape: '#FECC02', at: 'hoist' },
 	// corner field

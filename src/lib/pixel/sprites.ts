@@ -413,23 +413,26 @@ const boat = [
 	'................'
 ];
 
-/** A painter's palette, three colors on it and a hole for the thumb. */
-const palette = [
+/**
+ * Two maki rolls, one behind the other: rice round a red heart, nori round the rice. The
+ * red sits on the rice, so it reads on any stock, the red post-it too.
+ */
+const maki = [
 	'................',
-	'.....kkkkkk.....',
-	'...kkppppppkk...',
-	'..kpbbppyyprrk..',
-	'.kppbbppyyprrpk.',
-	'.kppppppppppppk.',
-	'kppppppppppppppk',
-	'kppppppppppppppk',
-	'kpppppppppkkpppk',
-	'kppppppppk..kppk',
-	'.kpppppppk..kpk.',
-	'.kppppppppkkpk..',
-	'..kppppppppkk...',
-	'...kkkkkkkk.....',
 	'................',
+	'..kkkkkk........',
+	'.kppppppk.......',
+	'kpprrrppk.......',
+	'kprrrrrpkkkkkk..',
+	'kpprrrppkppppppk',
+	'kkppppkkpprrrppk',
+	'kkkkkkkkprrrrrpk',
+	'klkkkkkkpprrrppk',
+	'klkkkkkkkkppppkk',
+	'.kkkkkkkkkkkkkkk',
+	'..kkkkklkkkkkkkk',
+	'.......lkkkkkkkk',
+	'........kkkkkkk.',
 	'................'
 ];
 
@@ -478,7 +481,7 @@ export const hobbyIcons: Record<string, string[]> = {
 	Chess: pawn,
 	Reading: book,
 	Sailing: boat,
-	Painting: palette,
+	Cooking: maki,
 	Writing: pencil,
 	Outdoors: outdoors
 };

@@ -189,7 +189,7 @@ export const volunteering: Patch[] = [
 	},
 	{
 		years: '2022 –',
-		name: 'Escuela de Negocios UAI',
+		name: 'Business School UAI',
 		href: 'https://www.uai.cl/negocios',
 		text: '',
 		role: 'Mentor',
@@ -400,6 +400,6 @@ export const capabilities = [
 	},
 	{
 		area: 'Tools',
-		items: 'Claude Code, Figma, Adobe Creative Cloud.'
+		items: 'Claude Code, GitHub, Figma, Adobe Creative Cloud.'
 	}
 ];

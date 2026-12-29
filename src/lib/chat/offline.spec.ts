@@ -51,7 +51,7 @@ describe('offline chat', () => {
 		expect(answer('Favorite musician?')).toBe(
 			'His favorite musician is George Harrison (The Beatles).'
 		);
-		expect(answer('Favorite band?')).toBe('His favorite music is Kings of Convenience.');
+		expect(answer('Favorite band?')).toBe('His favorite band is Kings of Convenience.');
 		expect(answer('Favorite coffee?')).toBe('His favorite coffee is Flat white.');
 		expect(answer('Favorite coffee drink?')).toContain('Flat white.');
 		expect(answer('Favorite drink?')).toBe('His favorite drink is Mate.');
@@ -102,6 +102,7 @@ describe('topics that used to fall into the wrong answer', () => {
 		const a = answer('What do you do for fun?');
 		expect(a).toContain('outdoors');
 		expect(a).not.toContain('Consultant');
+		expect(answer('Do you like cooking?')).toContain('cooking');
 	});
 
 	it('answers how he works with the method', () => {

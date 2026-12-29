@@ -21,12 +21,13 @@ src/
   lib/
     content/      # ALL copy and data. Page, /llms.txt, skill, JSON and chat read from here.
     design/       # palettes.ts (+ tests), cover.ts, cursor.ts, fonts.css; type and space tokens in routes/layout.css
-    state/        # runes-based global state (*.svelte.ts): palette, clear mode
+    state/        # runes-based global state (*.svelte.ts): palette, clear mode, the chat's width
     clear/        # transparency layer: inspector, redlines, rulers, grid
     sections/     # one component per page section, numbered as in PORTFOLIO.md §7
     pixel/        # pixel-art sprites (SVG rects from string maps)
-    three/        # Threlte scenes (lazy-loaded)
-    chat/         # ChatTransport interface + transports
+    three/        # Threlte scenes (lazy-loaded); Steady holds a canvas at its size while the chat glides
+    companion/    # Kai, the pixel creature that comes down the page and opens the chat behind the ruler: forms, motion, what it sees (lazy-loaded)
+    chat/         # ChatTransport interface + transports, the one conversation, the panel behind the ruler
     data/         # generated data (globe points). Do not edit by hand.
   routes/
     +page.svelte

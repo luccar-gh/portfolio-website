@@ -124,17 +124,18 @@
 		<div class={['part', { off: part !== 'worked' }]} {...panel('worked')}>
 			<div class="index" data-x="IndexTable">
 				<h3 class="subhead lhead dup">Where I've worked</h3>
+				<!-- the years, then the companies -->
 				<div class="cols thead pixel" aria-hidden="true">
-					<span class="col-span-1 md:col-span-1 lg:col-span-2">Years</span>
-					<span class="col-span-3 md:col-span-5 lg:col-span-7">Company</span>
+					<span class="col-span-1 md:col-span-2 lg:col-span-2">Years</span>
+					<span class="col-span-3 md:col-span-4 lg:col-span-7">Company</span>
 					<span class="hidden text-right md:col-span-2 md:block lg:col-span-3">Role</span>
 				</div>
 				{#snippet row(r: Entry, first = false)}
 					<div class="cols row" {@attach first && ((el) => void (firstRow = el))}>
-						<span class="pixel years col-span-1 md:col-span-1 lg:col-span-2">
+						<span class="pixel years col-span-1 md:col-span-2 lg:col-span-2">
 							{shownYears(r.years)}
 						</span>
-						<div class="col-span-3 md:col-span-5 lg:col-span-7">
+						<div class="col-span-3 md:col-span-4 lg:col-span-7">
 							<h4 class="nm">
 								{#if r.href}<a href={r.href} class="link" rel="noopener" target="_blank">
 										{r.name}<span class="sr-only"> (opens in a new tab)</span>
@@ -161,14 +162,16 @@
 
 		<!-- 2 · the schools' logos and sew-on patches -->
 		<div class={['part', { off: part !== 'studied' }]} {...panel('studied')}>
+			<!-- the schools and, beside them on a desktop, the patches: small tapes, they take
+			     the narrow side (Carlos, 29 Dec 2026); a tablet has them under the schools -->
 			<div class="cols pair">
-				<div class="col-span-4 md:col-span-8 lg:col-span-9" data-x="Education">
+				<div class="edu col-span-4 md:col-span-8 lg:col-span-8" data-x="Education">
 					<h3 class="subhead lhead dup">Where I've studied</h3>
 					<ul class="schools">
 						{#each education as c (c.name)}<li><School {c} /></li>{/each}
 					</ul>
 				</div>
-				<div class="col-span-4 md:col-span-8 lg:col-span-3" data-x="Volunteering">
+				<div class="vol col-span-4 md:col-span-8 lg:col-span-4" data-x="Volunteering">
 					<h3 class="subhead lhead">Where I've volunteered</h3>
 					<ul class="patches">
 						{#each volunteering as r, i (r.name)}
@@ -255,7 +258,7 @@
 				</div>
 			</div>
 			<div
-				class={['reel', { grabbing: belt.grabbing }]}
+				class={['reel', 'bleed', { grabbing: belt.grabbing }]}
 				style:--card="{CARD}px"
 				style:--gap="{GAP}px"
 				data-no-pencil
@@ -307,8 +310,8 @@
 		<!-- 4 · big type -->
 		<div class={['part', { off: part !== 'cando' }]} {...panel('cando')}>
 			<div class="cols caps">
-				<h3 class="subhead kick dup col-span-4 md:col-span-8 lg:col-span-2">What I can do</h3>
-				<div class="capgrid col-span-4 md:col-span-8 lg:col-span-10">
+				<h3 class="subhead kick dup col-span-4 md:col-span-8 lg:col-span-12">What I can do</h3>
+				<div class="capgrid col-span-4 md:col-span-8 lg:col-span-12">
 					{#each capabilities as c, i (c.area)}
 						<div class="area">
 							<h4 class="pixel aname">
@@ -340,30 +343,25 @@
 		color: var(--c-muted);
 		padding-bottom: 8px;
 	}
-	/* no rule between rows: the mat under the page already draws lines; space separates */
+	/*
+	 * no rule between rows: the mat under the page already draws lines; space separates.
+	 * No ground under a row on hover either: only the company's name is a link, and only
+	 * it answers the pointer (Carlos, 29 Dec 2026: the whole row went dark, dates and role
+	 * with it, as if all of it were a button).
+	 */
 	.row {
 		padding-block: calc(var(--spacing) * 3);
-		transition: background-color 120ms steps(2);
-	}
-	/* the one hover ground: surface, the only tint muted text is tested on */
-	@media (hover: hover) {
-		.row:hover {
-			background: var(--c-surface);
-		}
-	}
-	@media (hover: none) {
-		.row:active {
-			background: var(--c-surface);
-		}
 	}
 	.years {
 		color: var(--c-muted);
 		padding-top: 6px;
 	}
+	/* the name of a thing in a list, a company or a past role: the lead's size, bold, as
+	   the theses in Human (Carlos, 29 Dec 2026) */
 	.nm {
-		font-weight: 650;
-		font-size: 1.25rem;
-		line-height: 1.75rem;
+		font-weight: 700;
+		font-size: var(--text-lead);
+		line-height: var(--text-lead--line-height);
 		letter-spacing: -0.015em;
 	}
 	/* a phone: the company on its line, the whole role under it, no dot between
@@ -396,7 +394,7 @@
 		display: block;
 		width: fit-content;
 		list-style: none;
-		cursor: pointer;
+		cursor: var(--hand, pointer);
 		margin-block: calc(var(--spacing) * 2);
 	}
 	.past > summary::-webkit-details-marker {
@@ -416,12 +414,20 @@
 	.lhead {
 		padding-bottom: calc(var(--spacing) * 3);
 	}
-	/* four schools in a row from a tablet up, in the space three seals took */
+	/* two by two, the four in a row where their side is wide enough (a large desktop) */
+	.edu {
+		container: edu / inline-size;
+	}
 	.schools {
 		list-style: none;
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+	}
+	@container edu (min-width: 760px) {
+		.schools {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 	/* small name tapes, sewn on a little crooked, in one column: the name embroidered,
 	   the rest printed under it */
@@ -429,6 +435,33 @@
 		list-style: none;
 		display: grid;
 		gap: calc(var(--spacing) * 3);
+	}
+	/* from a tablet up, side by side, as the schools over them */
+	@media (min-width: 44rem) {
+		.patches {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	/* a desktop: beside the schools, the four in one column, against the right margin
+	   (Carlos, 29 Dec 2026) */
+	@media (min-width: 60rem) {
+		/* the patches take only their own width; the schools have the rest, and spread out
+		   across it (Carlos, 29 Dec 2026) */
+		.pair {
+			grid-template-columns: minmax(0, 1fr) max-content;
+			column-gap: calc(var(--spacing) * 8);
+		}
+		.edu,
+		.vol {
+			grid-column: auto;
+		}
+		.vol {
+			width: max-content;
+			max-width: 100%;
+		}
+		.patches {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 	.item {
 		display: flex;
@@ -510,7 +543,8 @@
 		color: var(--c-ink);
 		text-decoration: none;
 		white-space: nowrap;
-		box-shadow: 2px 2px 0 var(--c-ink);
+		--drop: 2px;
+		box-shadow: var(--drop) var(--drop) 0 var(--c-ink);
 	}
 	.more :global(svg) {
 		display: block;
@@ -520,31 +554,33 @@
 		.more {
 			transition:
 				transform 120ms steps(2),
-				box-shadow 120ms steps(2);
+				--drop 120ms steps(2);
 		}
 	}
 	.more:focus-visible {
 		transform: translate(-1px, -1px);
-		box-shadow: 3px 3px 0 var(--c-ink);
+		--drop: 3px;
 	}
 	@media (hover: hover) {
 		.more:hover {
 			transform: translate(-1px, -1px);
-			box-shadow: 3px 3px 0 var(--c-ink);
+			--drop: 3px;
 		}
 	}
 	@media (hover: none) {
 		.more:active {
 			transform: translate(1px, 1px);
-			box-shadow: 1px 1px 0 var(--c-ink);
+			--drop: 1px;
 		}
 	}
+	/* at the right end, also when the title takes the line and they go under it */
 	.ctl {
 		display: flex;
 		gap: 8px;
+		margin-left: auto;
 	}
-	/* endless, so a scrollbar would only lie about where the ends are; cards come in
-	   and go out at the margins of the page, like the stamps */
+	/* endless, so a scrollbar would only lie about where the ends are; cards come in at
+	   the screen's edge and go out at the ruler, like the stamps (.bleed) */
 	.reel {
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
@@ -586,25 +622,26 @@
 		text-decoration: none;
 		border: 1px solid var(--c-ink);
 		background: var(--c-surface);
-		box-shadow: 4px 4px 0 var(--c-ink);
+		--drop: 4px;
+		box-shadow: var(--drop) var(--drop) 0 var(--c-ink);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.file {
 			transition:
 				translate 120ms steps(2),
-				box-shadow 120ms steps(2);
+				--drop 120ms steps(2);
 		}
 	}
 	@media (hover: hover) {
 		.file:hover {
 			translate: -4px -4px;
-			box-shadow: 8px 8px 0 var(--c-ink);
+			--drop: 8px;
 		}
 	}
 	@media (hover: none) {
 		.file:active {
 			translate: 2px 2px;
-			box-shadow: 2px 2px 0 var(--c-ink);
+			--drop: 2px;
 		}
 	}
 	@media (hover: hover) {
@@ -679,7 +716,7 @@
 	}
 	/* items run on as one line of big type, split by slashes */
 	.items {
-		font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+		font-size: clamp(1.25rem, calc(var(--cw) * 1.9), 1.75rem);
 		line-height: 1.25;
 		letter-spacing: -0.02em;
 		font-weight: 500;
@@ -793,6 +830,12 @@
 		}
 		.items {
 			font-size: 1.125rem;
+		}
+	}
+	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.side-moving) .items {
+			transition: font-size var(--side-ms) var(--side-ease);
 		}
 	}
 </style>

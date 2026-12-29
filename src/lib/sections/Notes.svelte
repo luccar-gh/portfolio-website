@@ -13,6 +13,8 @@
 	import { notes } from '#lib/content/offscreen.ts';
 	import { sfx } from '#lib/sound/sfx.svelte.ts';
 	import { printedOn } from '#lib/design/palettes.ts';
+	import { side } from '#lib/state/side.svelte.ts';
+	import { untrack } from 'svelte';
 
 	// printed paper in fixed --obj-* colors, like the stamps and patches; the text is
 	// whatever is printed on that stock (printedOn, docs/design-system.md §6)
@@ -45,10 +47,12 @@
 		// where the note would be on the page with no offset (a translation moves its box whole)
 		const left = r.left + scrollX - at[i].x;
 		const up = r.top + scrollY - at[i].y;
-		// 8 px clear of the sides: let go, a note tilts again and its box grows a little
+		// 8 px clear of the sides: let go, a note tilts again and its box grows a little. The
+		// page's sides: the left one moves over when the chat behind the ruler is open
 		const right = document.documentElement.clientWidth - 8;
+		const start = document.body.getBoundingClientRect().left + scrollX + 8;
 		return {
-			x: Math.min(right - r.width - left, Math.max(8 - left, x)),
+			x: Math.min(right - r.width - left, Math.max(start - left, x)),
 			y: Math.min(bottom - r.height - up, Math.max(-up, y))
 		};
 	}
@@ -161,6 +165,17 @@
 			window.removeEventListener('resize', onresize);
 		};
 	});
+
+	// the chat behind the ruler opened or changed width: the page is narrower, the same
+	// as a narrower window, once its steps (160 ms) are done
+	$effect(() => {
+		void side.width;
+		const later = setTimeout(
+			() => untrack(() => (at = at.map((p, i) => (p.x || p.y ? keep(i, p.x, p.y) : p)))),
+			side.ms + 80
+		);
+		return () => clearTimeout(later);
+	});
 </script>
 
 <div class="board" data-x="Hobbies">
@@ -221,8 +236,11 @@
 	}
 	/*
 	 * Margin to margin at every width (Carlos, 27 Dec 2026): the six fill the board, two
-	 * rows of three, then one row of six once each note can be 136 px wide. A note grows
-	 * with its share of the row, and its name, icon and padding with it.
+	 * rows of three, then one row of six. A note grows with its share of the row, and its
+	 * name, icon and padding with it. The row of six comes on a 40rem board, where a note
+	 * of three would outgrow the biggest a desktop shows (about 200 px, six across 90rem):
+	 * from there a tablet's notes are a phone's size, never giant (Carlos, 29 Dec 2026; at
+	 * 56rem, a tablet's three went up to 290 px).
 	 */
 	.notes {
 		--per: 3;
@@ -232,7 +250,7 @@
 		align-items: start;
 		gap: var(--gap);
 	}
-	@container (min-width: 56rem) {
+	@container (min-width: 40rem) {
 		.notes {
 			--per: 6;
 		}

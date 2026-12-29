@@ -74,6 +74,8 @@
 			return;
 		}
 		turning = true;
+		// whatever stands on the tower is told it turns: Kai jumps off (Companion.svelte)
+		root?.dispatchEvent(new CustomEvent('luccar:turn', { bubbles: true }));
 		const t0 = performance.now();
 		let raf = 0;
 		const frame = (now: number) => {
@@ -184,6 +186,7 @@
 
 <svg
 	bind:this={root}
+	data-turns
 	class="stack"
 	viewBox="0 0 {vw.toFixed(0)} {vh.toFixed(0)}"
 	role="group"
@@ -242,7 +245,7 @@
 		overflow: visible;
 	}
 	.slab {
-		cursor: pointer;
+		cursor: var(--hand, pointer);
 		outline: none;
 		transition: transform 180ms steps(4);
 	}

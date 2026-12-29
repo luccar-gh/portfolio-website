@@ -102,9 +102,25 @@ export const profile = {
 		{ label: 'Portfolio', file: 'carlos-lucero-portfolio.pdf' },
 		{ label: 'Cover letter', file: 'carlos-lucero-cover-letter.pdf' }
 	],
+	/** the flag beside each in Talk (Carlos, 29 Dec 2026): Spain, the United Kingdom, Denmark, France */
 	languages: [
-		{ name: 'Spanish', level: 'Native' },
-		{ name: 'English', level: 'C1 / Fluent' },
-		{ name: 'Danish', level: 'Learning' }
+		{ name: 'Spanish', level: 'Native', flag: 'ES' },
+		{ name: 'English', level: 'Fluent', flag: 'GB' },
+		{ name: 'Danish', level: 'Learning', flag: 'DK' },
+		{ name: 'French', level: 'Learning', flag: 'FR' }
 	]
 } as const;
+
+/**
+ * The card over the home page only (Card.svelte): his address at each job he has now, by
+ * the job's name, beside the job (Carlos, 29 Dec 2026). Not on the page, in the agent files
+ * or in the chat.
+ */
+/** On the card his own studio comes first, its name a link to its site (Carlos, 29 Dec 2026) */
+export const ownStudio = 'Scandinavia Studio';
+
+export const jobMail: Record<string, string> = {
+	'WPP Enterprise Solutions MAP': 'carlos.lucero@es.wpp.com',
+	'Scandinavia Studio': profile.email,
+	'Design Lab UAI': 'carlos.lucero@edu.uai.cl'
+};
