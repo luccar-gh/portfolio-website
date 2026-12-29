@@ -7,6 +7,7 @@
 	import { renderedFamily } from '#lib/clear/measure.ts';
 	import { contrast, DRIFT, seen, type Palette } from '#lib/design/palettes.ts';
 	import { palette } from '#lib/state/palette.svelte.ts';
+	import { phone } from '#lib/state/phone.svelte.ts';
 	import { clear } from '#lib/state/clear.svelte.ts';
 	import { sfx } from '#lib/sound/sfx.svelte.ts';
 	import { designSystem, sourceUrl } from '#lib/content/stack.ts';
@@ -237,18 +238,20 @@
 	const minRatio = $derived(Math.min(...ratios.flatMap((r) => [r.ink, r.muted])));
 	const grade = (r: number) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : 'fail');
 
+	$effect(() => phone.watch());
+
 	// the back of the pile: words from content, values measured
 	const design: Layer[] = $derived(
 		designSystem.map((d) => ({
 			id: d.id,
 			layer: d.layer,
 			name: d.name,
-			why: d.why,
+			why: phone.on && 'phone' in d ? d.phone : d.why,
 			version:
 				{
 					motion: sys && (sys.reduced ? 'reduced' : 'full'),
 					sound: sfx.on ? 'on' : 'muted',
-					clear: clear.on ? 'on' : 'off',
+					clear: phone.on ? 'not on phones' : clear.on ? 'on' : 'off',
 					shape: `${human.skills.length} shapes`,
 					grotesk: sys?.grotesk,
 					mono: sys?.mono,

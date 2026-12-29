@@ -72,7 +72,7 @@
 		pointer-events: none;
 		z-index: 2;
 	}
-	/* Too tight on phones: redlines only show there in Clear mode. */
+	/* Too tight on phones: no redlines there. */
 	@media (max-width: 43.99rem) {
 		:global(html:not(.clear)) .redline {
 			display: none;

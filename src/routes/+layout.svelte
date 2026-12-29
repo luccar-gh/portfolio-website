@@ -118,6 +118,7 @@
 		if (v !== seenVersion && !tripping) sfx.play('palette', palette.index);
 		seenVersion = v;
 	});
+	$effect(() => clear.watch());
 	let seenClear = false;
 	$effect(() => {
 		const on = clear.on;

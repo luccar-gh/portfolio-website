@@ -69,6 +69,7 @@ export const stack = [
  * stack, top to bottom. The page measures each layer's value (typeface, ratios,
  * targets, weight, unit, columns) at runtime; only the words live here.
  */
+/** `phone`: the words where there is no Clear mode to point at */
 export const designSystem = [
 	{
 		id: 'motion',
@@ -88,7 +89,9 @@ export const designSystem = [
 		id: 'clear',
 		layer: 'Clear',
 		name: 'See-through',
-		why: 'One key turns the page into its own spec sheet, with the grid, rulers and redlines all measured live. Press X or the Clear button.'
+		why: 'One key turns the page into its own spec sheet, with the grid, rulers and redlines all measured live. Press X or the Clear button.',
+		phone:
+			'The page turns into its own spec sheet, with the grid, rulers and redlines all measured live. Open it on a desktop to try it.'
 	},
 	{
 		id: 'shape',
@@ -142,7 +145,9 @@ export const designSystem = [
 		id: 'grid',
 		layer: 'Grid',
 		name: 'Columns',
-		why: 'The same columns as the cutting mat under this page. Press X, or the Clear button, to see them. The count changes with your screen.'
+		why: 'The same columns as the cutting mat under this page. Press X, or the Clear button, to see them. The count changes with your screen.',
+		phone:
+			'The same columns as the cutting mat under this page. The count changes with your screen.'
 	}
 ] as const;
 

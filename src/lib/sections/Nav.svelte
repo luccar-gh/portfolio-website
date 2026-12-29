@@ -304,7 +304,7 @@
 		display: none;
 	}
 	/* a phone: the name field is gone, so all six colors sit on the left where it was,
-	   and Clear and sound on the right (Carlos, 26 Dec 2026) */
+	   and sound on the right (Carlos, 26 Dec 2026). No Clear there (29 Dec 2026) */
 	@media (max-width: 43.98rem) {
 		.tools {
 			flex: 1;
@@ -449,6 +449,11 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
+	}
+	@media (max-width: 43.98rem) {
+		.clear-btn {
+			display: none;
+		}
 	}
 	kbd {
 		display: none;

@@ -358,35 +358,59 @@ test.describe('portfolio', () => {
 			await expect(line.locator('[data-found="true"]')).toHaveCount(0);
 		});
 
-		test('a tapped control keeps no hover: Clear off looks as it did before', async ({ page }) => {
+		test('no Clear mode: no button, no key, and nothing points at one', async ({ page }) => {
+			await open(page);
+			await expect(page.locator('.clear-btn')).toBeHidden();
+			await page.keyboard.press('x');
+			await expect(page.locator('html')).not.toHaveClass(/clear/);
+			const anatomy = page.locator('#anatomy');
+			await anatomy.locator('.fold').click();
+			await anatomy.getByRole('button', { name: 'Design system' }).click();
+			const slabs = anatomy.locator('[data-x="StackLayers"] [data-i]');
+			const words = anatomy.locator('.twhy');
+			for (const [i, says] of [
+				[2, 'Open it on a desktop'],
+				[11, 'The count changes with your screen']
+			] as const) {
+				// a pile still turning takes no tap
+				await expect(async () => {
+					await slabs.and(page.locator(`[data-i="${i}"]`)).dispatchEvent('click');
+					await expect(words).toContainText(says, { timeout: 300 });
+				}).toPass({ timeout: 5000 });
+				await expect(words).not.toContainText('Clear button');
+			}
+			// turned on in a wide window, it goes when the window gets as narrow as a phone
+			await page.setViewportSize({ width: 1000, height: 800 });
+			await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+			await page.keyboard.press('x');
+			await expect(page.locator('html')).toHaveClass(/clear/);
+			await page.setViewportSize({ width: 390, height: 800 });
+			await expect(page.locator('html')).not.toHaveClass(/clear/);
+		});
+
+		test('a tapped control keeps no hover: sound off looks as it did before', async ({ page }) => {
 			await open(page);
 			const look = (l: Locator) =>
 				l.evaluate((el) => {
 					const s = getComputedStyle(el);
 					return [s.backgroundColor, s.color, s.boxShadow, s.transform].join(' / ');
 				});
-			const clear = page.locator('.clear-btn');
-			const rest = await look(clear);
-			const [bg, ink] = await clear.evaluate((el) => {
+			const sound = page.locator('.snd');
+			// awake, and still: raised over its shadow
+			await expect(sound).toHaveAttribute('aria-pressed', 'false');
+			await expect(sound).toHaveCSS('box-shadow', /2px 2px 0px 0px/);
+			const rest = await look(sound);
+			const [bg, ink] = await sound.evaluate((el) => {
 				const s = getComputedStyle(el);
 				return [s.backgroundColor, s.color];
 			});
-			await clear.tap();
-			await expect(clear).toHaveAttribute('aria-pressed', 'true');
-			// chosen, as on a desktop: still outlined, moved into its shadow, the square filled
-			await expect(clear).toHaveCSS('background-color', bg);
-			await expect(clear).toHaveCSS('color', ink);
-			await expect(clear).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 2)');
-			await expect(clear.locator('.dot.on')).toBeVisible();
-			await clear.tap();
-			await expect.poll(() => look(clear)).toBe(rest);
-
-			const sound = page.locator('.snd');
-			const was = await look(sound);
 			await sound.tap();
+			await expect(sound).toHaveAttribute('aria-pressed', 'true');
+			// chosen, as on a desktop: still outlined, moved into its shadow
 			await expect(sound).toHaveCSS('background-color', bg);
+			await expect(sound).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 2)');
 			await sound.tap();
-			await expect.poll(() => look(sound)).toBe(was);
+			await expect.poll(() => look(sound)).toBe(rest);
 
 			// filled while the finger is on it, and only then: an arrow of the stamps
 			const arrow = page.getByRole('button', { name: 'Next stamp' });

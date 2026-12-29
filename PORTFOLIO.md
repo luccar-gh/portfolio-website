@@ -258,8 +258,8 @@ break, not at device sizes: the 8-column tablet page holds down to about 700 px 
 - Lists that would stack into long columns run sideways as rails (`.rail` in
   `layout.css`), edge to edge, the next item peeking in: the four skills, the
   manifesto's twelve, the schools, the patches and the capabilities.
-- The always-on specs and redlines wait for Clear mode, which brings all of them
-  back.
+- No Clear mode, in the nav or by key, and none of the specs and redlines (Carlos,
+  29 Dec 2026). They start at 704 px.
 - Left for a wider screen: the job descriptions in the index (names, roles and
   years stay), the schools' caption lines, the sentence under the Method steps, the
   travel intro and the tally's notes, the Anatomy specimen, and the projects belt with its buttons.
@@ -309,7 +309,7 @@ Three levels:
 2. **Clear mode** (`X` key or the toggle in the nav). Shows the 12-column grid
    and turns the cursor into an inspector: margin, padding and content boxes,
    size, font, line-height, color token and the Svelte component name
-   (`data-x`). On touch: tap to inspect.
+   (`data-x`). On touch: tap to inspect. Not on a phone (§5.7).
 3. **Anatomy section.** The open book: installed framework versions read at
    build time, the type scale, the spacing scale, the palettes, the build date
    and the page weight measured in the browser.

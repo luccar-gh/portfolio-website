@@ -445,9 +445,8 @@ html.clear .ruler {
 }
 
 /*
- * On a phone the measured annotations (specs, redlines) wait for Clear mode: on a
- * 375 px screen they took a line or two under every title and read as noise. Clear
- * mode, one tap in the nav, brings all of them back.
+ * A phone has no measured annotations (specs, redlines) and no Clear mode to bring them
+ * back: on a 375 px screen they took a line or two under every title and read as noise.
  */
 @media (max-width: 43.98rem) {
 	html:not(.clear) :is(.specs, .specline, .rowspec, .stage-spec, .redline) {
