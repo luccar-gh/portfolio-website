@@ -52,6 +52,7 @@ pnpm preview             # serve the build on :4173
 pnpm test:e2e            # Playwright against the build (first time: pnpm exec playwright install chromium)
 pnpm gen:globe           # regenerate src/lib/data/globe-points.json
 pnpm gen:og              # regenerate static/og.png, the share image, and its version in src/lib/data/og.json (Playwright's Chromium; PW_CHROMIUM to point at one)
+pnpm gen:ink             # regenerate src/lib/data/ink.json, the ink texture of the stamps' postmarks (PW_CHROMIUM as for gen:og)
 pnpm gen:favicon         # regenerate static/favicon.ico from src/lib/assets/favicon.svg (after changing the SVG)
 pnpm gen:documents       # render documents/*.html (CV, portfolio, cover letter) to PDFs in documents/pdf/, the portfolio with its cover and index in Blau and its projects on white (PW_CHROMIUM as for gen:og)
 pnpm gen:peeks           # regenerate static/peeks/, the first screen of the studio's site and Silvia's that the agent box shows on hover (needs the network; PW_CHROMIUM as for gen:og)

@@ -40,6 +40,7 @@
 </script>
 
 <script lang="ts">
+	import ink from '#lib/data/ink.json';
 	import StampArt from './StampArt.svelte';
 	import { designs } from '#lib/design/stamps.ts';
 	import { placeStatus, tierOf, type Place } from '#lib/content/offscreen.ts';
@@ -53,12 +54,13 @@
 	const tier = $derived(tierOf(place));
 	const tilt = $derived(((index * 37) % 5) - 2);
 	const pmTilt = $derived(((index * 53) % 41) - 20);
-	// no two strikes alike: where it lands, how big, how much ink, and the grain of the rubber
+	// no two strikes alike: where it lands, how big, how much ink, and where it did not take
 	const pmX = $derived((index * 29) % 37);
 	const pmY = $derived((index * 17) % 19);
 	const pmScale = $derived(0.92 + ((index * 13) % 15) / 100);
 	const pmInk = $derived(0.74 + ((index * 7) % 17) / 100);
-	const seed = $derived(((index * 31) % 97) + 1);
+	const inkX = $derived((index * 47) % ink.size);
+	const inkY = $derived((index * 83) % ink.size);
 	const mid = $derived(tier ? tier.label.toUpperCase() : `×${place.visits ?? 1}`);
 	// "Italy, Lived, visited ×2"; the tier is said only when the status does not say it
 	const label = $derived.by(() => {
@@ -77,6 +79,8 @@
 	style:--pm-y="{pmY}px"
 	style:--pm-s={pmScale}
 	style:--pm-ink={pmInk}
+	style:--ink-x="{-inkX}px"
+	style:--ink-y="{-inkY}px"
 	aria-pressed={active}
 	aria-label={label}
 	data-x="Stamp"
@@ -86,6 +90,7 @@
 	<span class="sheet palette-fixed">
 		<!-- the edge wraps only the paper, so the outline follows the perforation, not the postmark -->
 		<span class="edge">
+			<svg class="rim" viewBox="0 0 {W} {H}" aria-hidden="true"><path d={PERFORATION} /></svg>
 			<span class="paper" style:clip-path={PAPER_CLIP}>
 				{#if design}<StampArt {design} class="pic" />{/if}
 				<span class="code">{place.code}</span>
@@ -95,53 +100,16 @@
 		</span>
 		<!--
 		A circular date stamp: the place on the top arc, the continent on the bottom,
-		both centered; the tier or the trips in the middle. The filter roughens the
-		edges and leaves gaps where the rubber did not take ink, seeded per stamp.
+		both centered; the tier or the trips in the middle. The ink tile (--ink, set
+		once for all of them in Offscreen) leaves gaps where
+		the rubber did not take any, a different piece of it per stamp.
 	-->
 		<svg class="postmark" viewBox="0 0 100 100" aria-hidden="true">
 			<defs>
-				<filter
-					id="ink-{uid}"
-					x="-6%"
-					y="-6%"
-					width="112%"
-					height="112%"
-					color-interpolation-filters="sRGB"
-				>
-					<feTurbulence
-						type="fractalNoise"
-						baseFrequency="0.9"
-						numOctaves="2"
-						{seed}
-						result="grain"
-					/>
-					<feDisplacementMap
-						in="SourceGraphic"
-						in2="grain"
-						scale="2.4"
-						xChannelSelector="R"
-						yChannelSelector="G"
-						result="rough"
-					/>
-					<feTurbulence
-						type="fractalNoise"
-						baseFrequency="0.06"
-						numOctaves="2"
-						seed={seed + 11}
-						result="blot"
-					/>
-					<feColorMatrix
-						in="blot"
-						type="matrix"
-						values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.2 0 0 0 -0.95"
-						result="ink"
-					/>
-					<feComposite in="rough" in2="ink" operator="in" />
-				</filter>
 				<path id="pm-top-{uid}" d="M17 50 A33 33 0 0 1 83 50" />
 				<path id="pm-bottom-{uid}" d="M9 50 A41 41 0 0 0 91 50" />
 			</defs>
-			<g filter="url(#ink-{uid})">
+			<g>
 				<circle cx="50" cy="50" r="46" />
 				<circle cx="50" cy="50" r="27" />
 				<circle class="dot" cx="9.5" cy="50" r="2" />
@@ -220,8 +188,9 @@
 		}
 	}
 	/*
-	 * The drawing: its perforated edge and its inked postmark are filters, the costliest
-	 * things on the page to draw. So it is drawn once, on a layer of its own, out of the
+	 * The drawing, with no live filters: the ink is a ready-made tile and the edge a stroke.
+	 * As filters, 48 stamps stopped a phone for a quarter of a second as they came on screen,
+	 * and they popped in (Carlos, 29 Dec 2026). It is drawn once, on a layer of its own, out of the
 	 * palette's reach (.palette-fixed): a palette change or the stamp lifting leaves it as
 	 * it is. Safari drew every stamp again on every palette change, wherever the page was.
 	 */
@@ -261,8 +230,17 @@
 	 */
 	.edge {
 		display: block;
-		filter: drop-shadow(1px 0 0 var(--stock-dark)) drop-shadow(-1px 0 0 var(--stock-dark))
-			drop-shadow(0 1px 0 var(--stock-dark)) drop-shadow(0 -1px 0 var(--stock-dark));
+	}
+	.rim {
+		position: absolute;
+		inset: 0;
+		width: 136px;
+		height: 176px;
+		overflow: visible;
+		fill: var(--stock-dark);
+		stroke: var(--stock-dark);
+		/* half of it is under the paper */
+		stroke-width: 2;
 	}
 	/* no frame: the perforation is the only edge */
 	.paper > :global(*) {
@@ -341,9 +319,12 @@
 		transform: rotate(var(--pm-tilt)) scale(var(--pm-s));
 		fill: none;
 		stroke: var(--obj-ink);
-		stroke-width: 2.6;
+		stroke-width: 3;
 		opacity: var(--pm-ink);
 		mix-blend-mode: multiply;
+		/* 62 px of stamp for the drawing's 100: the tile at the same scale */
+		-webkit-mask: var(--ink) var(--ink-x) var(--ink-y) / 80px;
+		mask: var(--ink) var(--ink-x) var(--ink-y) / 80px;
 		pointer-events: none;
 		overflow: visible;
 	}

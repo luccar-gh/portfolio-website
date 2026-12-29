@@ -4,6 +4,7 @@
 	import SectionHead from './SectionHead.svelte';
 	import Notes from './Notes.svelte';
 	import Stamp from './Stamp.svelte';
+	import ink from '#lib/data/ink.json';
 	import Flag, { hasFlag } from './Flag.svelte';
 	import { Belt, untab } from '#lib/state/belt.svelte.ts';
 	import { phone } from '#lib/state/phone.svelte.ts';
@@ -329,7 +330,7 @@
 						</button>
 					</div>
 				</div>
-				<div id="stamps">
+				<div id="stamps" style:--ink="url({ink.tile})">
 					{#if showAlbum}
 						<div class="album">
 							{#each album as g (g.continent)}

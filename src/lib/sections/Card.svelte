@@ -617,9 +617,11 @@
 			grid-row: 1;
 			grid-column: 3 / span 2;
 		}
+		/* two by two, the second of each line under the one above it (Carlos, 29 Dec 2026) */
 		.ways ul {
-			display: flex;
-			flex-wrap: wrap;
+			display: grid;
+			grid-template-columns: repeat(2, auto);
+			justify-content: start;
 			column-gap: calc(var(--spacing) * 2);
 		}
 		.big span {

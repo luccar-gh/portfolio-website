@@ -21,6 +21,7 @@
 		"test:e2e": "playwright install && playwright test",
 		"gen:globe": "node scripts/build-globe.ts",
 		"gen:og": "node scripts/og.ts",
+		"gen:ink": "node scripts/ink.ts",
 		"gen:favicon": "node scripts/favicon.ts",
 		"gen:documents": "node scripts/documents.ts",
 		"gen:peeks": "node scripts/peeks.ts"
