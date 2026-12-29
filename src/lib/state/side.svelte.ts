@@ -1,3 +1,4 @@
+import { glide, MOVED, settle } from './glide.ts';
 import { sfx } from '#lib/sound/sfx.svelte.ts';
 
 /**
@@ -21,6 +22,13 @@ export const SIDE = {
 
 const snap = (px: number) => Math.round(px / 8) * 8;
 
+/**
+ * A CSS time in ms. The build writes 440ms as .44s: read as a bare number it was under a
+ * millisecond, and every glide was cut short on the live site (29 Dec 2026).
+ */
+export const toMs = (time: string) =>
+	(parseFloat(time) || 0) * (/[\d.]\s*s\s*$/i.test(time) ? 1000 : 1);
+
 class SideState {
 	/** px; 0 is shut */
 	width = $state(0);
@@ -32,6 +40,8 @@ class SideState {
 	moving = $state(false);
 	/** asked to open by a click or a key: the field takes the focus */
 	focus = $state(false);
+	/** where the page was in the window just before the chat last opened or shut */
+	before = { left: 0, scroll: 0 };
 	open = $derived(this.width > 0);
 	#last: number = SIDE.start;
 	#moving: ReturnType<typeof setTimeout> | undefined;
@@ -51,33 +61,54 @@ class SideState {
 	/** ms the chat takes to open or shut (--side-ms, layout.css); 0 with reduced motion */
 	get ms() {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
-		return (
-			parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side-ms')) || 0
-		);
+		return toMs(getComputedStyle(document.documentElement).getPropertyValue('--side-ms'));
 	}
 
 	/**
 	 * --side and --push go straight to where they end; unless a hand is dragging the ruler,
-	 * side-moving lets what reads them glide there (layout.css), and goes once it has.
+	 * everything in sight glides there (glide.ts), and side-moving is on until it has.
 	 */
 	#apply(w: number) {
 		const was = this.width;
 		const pushed = this.push;
-		this.width = w;
-		this.push = innerWidth - w >= 960 ? w : 0;
+		const push = innerWidth - w >= 960 ? w : 0;
 		const root = document.documentElement;
-		const ms = this.dragging || (w === was && this.push === pushed) ? 0 : this.ms;
+		const ms = this.dragging || (w === was && push === pushed) ? 0 : this.ms;
+		const change = () => {
+			this.before = { left: pushed, scroll: scrollY };
+			this.width = w;
+			this.push = push;
+			if (w) root.style.setProperty('--column', `${w}px`);
+			root.style.setProperty('--side', `${w}px`);
+			root.style.setProperty('--push', `${push}px`);
+		};
 		if (ms) {
-			root.classList.add('side-moving');
 			this.moving = true;
 			clearTimeout(this.#moving);
 			this.#moving = setTimeout(() => {
+				settle();
 				root.classList.remove('side-moving');
 				this.moving = false;
+				dispatchEvent(new Event(MOVED));
 			}, ms + 60);
+			glide(
+				() => {
+					root.classList.add('side-moving');
+					change();
+				},
+				ms,
+				getComputedStyle(root).getPropertyValue('--side-ease').trim()
+			);
+		} else {
+			// a hand took the ruler, or the window changed, before a glide was over
+			if (this.moving) {
+				clearTimeout(this.#moving);
+				settle();
+				root.classList.remove('side-moving');
+				this.moving = false;
+			}
+			if (w !== was || push !== pushed) change();
 		}
-		root.style.setProperty('--side', `${w}px`);
-		root.style.setProperty('--push', `${this.push}px`);
 		if (!was !== !w) sfx.play(w ? 'open' : 'close');
 	}
 

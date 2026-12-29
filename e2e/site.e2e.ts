@@ -1100,6 +1100,55 @@ test.describe('portfolio', () => {
 			.toBe(true);
 	});
 
+	test('the chat glides with its ruler, whole, and the page keeps its place', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, '/#human');
+		// the four names the first thing under the nav: what the reader has at the top
+		const name = page.locator('#human .name').first();
+		const top = () => name.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+		// the page is still on its way to #human when it opens: placed again until it stays
+		await expect(async () => {
+			await name.evaluate((el) =>
+				scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: 'instant' })
+			);
+			await page.waitForTimeout(400);
+			expect(await top()).toBe(90);
+		}).toPass({ timeout: 8000 });
+		const before = await top();
+		await page.locator('.ruler').evaluate((el) => el.focus({ preventScroll: true }));
+		for (const end of ['336', '0']) {
+			const seen = await page.evaluate(async () => {
+				const ruler = document.querySelector('.ruler')!;
+				const chat = document.querySelector('#side-chat')!;
+				const start = performance.now();
+				ruler.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+				let [apart, hidden, still] = [0, false, 0];
+				const places = new Set<number>();
+				while (document.documentElement.classList.contains('side-moving')) {
+					await new Promise(requestAnimationFrame);
+					if (!document.documentElement.classList.contains('side-moving')) break;
+					const [r, c] = [ruler.getBoundingClientRect(), chat.getBoundingClientRect()];
+					apart = Math.max(apart, Math.abs(r.left - c.right));
+					hidden ||= getComputedStyle(chat).visibility !== 'visible';
+					places.add(Math.round(r.left));
+					still = performance.now() - start;
+				}
+				return { apart, hidden, still, places: places.size };
+			});
+			expect(seen.apart).toBeLessThan(1);
+			expect(seen.hidden).toBe(false);
+			// all of its time, in the built page too, and through places on the way
+			expect(seen.still).toBeGreaterThan(380);
+			expect(seen.places).toBeGreaterThan(4);
+			await expect(page.locator('.ruler')).toHaveAttribute('aria-valuenow', end);
+			expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2);
+		}
+		// nothing is left moved, stretched or cut
+		expect(
+			await page.evaluate(() => document.querySelectorAll('.bleed[style*="margin"]').length)
+		).toBe(0);
+	});
+
 	test('the ruler drags the chat out and back, and takes keys', async ({ page }) => {
 		await page.setViewportSize({ width: 1600, height: 900 });
 		await open(page);
@@ -1435,9 +1484,12 @@ test.describe('portfolio', () => {
 		for (const width of [1280, 1440]) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.getByRole('separator', { name: 'Chat' }).focus();
+			const still = () => expect(page.locator('html')).not.toHaveClass(/side-moving/);
 			await page.keyboard.press('End');
+			await still();
 			await line(width);
 			await page.keyboard.press('Home');
+			await still();
 		}
 	});
 

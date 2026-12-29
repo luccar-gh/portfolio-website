@@ -88,6 +88,7 @@
 		aria-label="Kai"
 		inert={!side.open}
 		data-x="Chat"
+		data-glide-edge="right"
 		data-no-palette
 		bind:this={panel}
 	>
@@ -189,7 +190,9 @@
 		top: calc(var(--spacing) * 8 + 1px);
 		bottom: 0;
 		left: 0;
-		width: var(--side);
+		/* as wide as it gets from the start, and slid in from the window's edge with the ruler */
+		width: var(--column);
+		transform: translateX(calc(var(--side) - var(--column)));
 		z-index: 45;
 		display: none;
 		overflow: hidden;
@@ -207,19 +210,11 @@
 	.side.open {
 		visibility: visible;
 	}
-	/* opening or shutting, it glides with the ruler (layout.css); shutting, it stays in
-	   sight until the ruler is back over it */
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.side-moving) .side {
-			transition: width var(--side-ms) var(--side-ease);
-		}
-		:global(html.side-moving) .side:not(.open) {
-			transition:
-				width var(--side-ms) var(--side-ease),
-				visibility 0s linear var(--side-ms);
-		}
+	/* shutting, it stays in sight until the ruler is back at the window's edge (glide.ts) */
+	:global(html.side-moving) .side {
+		visibility: visible;
 	}
-	/* never narrower than its least width inside: while it opens, the edge uncovers it */
+	/* never narrower than its least width inside: dragged open, the edge uncovers it */
 	.inner {
 		display: flex;
 		flex-direction: column;

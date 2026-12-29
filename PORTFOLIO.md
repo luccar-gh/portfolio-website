@@ -506,10 +506,12 @@ original character on purpose: no game's creatures, art or names.
   does them well. Its cross, Escape or Kai shuts it: Kai rides the closing edge and
   lands on the page once it is still.
 - It opens and shuts in one glide, 440 ms on the curve a drawer has, the same both ways,
-  and the only eased motion on the page (§8 of the design system). Only what moves is
-  animated, each on its own property: the page's margin, the column, the ruler, the type
-  sized to the page, and the globe held at its size and resized once at the end. A
-  sound waits for the glide to finish, so nothing drops a frame.
+  and the only eased motion on the page (§8 of the design system). The page is
+  laid out once, at the start, and every piece in sight slides from where it was to its
+  new place with the ruler and the column, on the same frames (`state/glide.ts`); what the
+  reader has at the top of the window stays there. The globe is held at its size and
+  resized once at the end. A sound waits for the glide to finish, so nothing drops a
+  frame.
 - The ruler is the column's edge and its handle. Dragged right it opens the chat or
   makes it wider, dragged back near the window's edge it shuts it. A keyboard has it too,
   as a window splitter: Enter opens and shuts, the arrows move it a unit, Home and End.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { gliding, MOVED } from '#lib/state/glide.ts';
 	import SectionHead from './SectionHead.svelte';
 	import { profile } from '#lib/content/profile.ts';
 	import { icons } from '#lib/design/icons.ts';
@@ -29,6 +30,7 @@
 		if (!extras) return;
 		const desk = matchMedia('(min-width: 60rem)');
 		const measure = () => {
+			if (gliding()) return;
 			const top = extras?.querySelector('.case')?.getBoundingClientRect().top;
 			if (!desk.matches || top === undefined) return (tall = undefined);
 			const y =
@@ -40,9 +42,11 @@
 		ro.observe(document.body);
 		ro.observe(extras);
 		desk.addEventListener('change', measure);
+		addEventListener(MOVED, measure);
 		return () => {
 			ro.disconnect();
 			desk.removeEventListener('change', measure);
+			removeEventListener(MOVED, measure);
 		};
 	});
 </script>

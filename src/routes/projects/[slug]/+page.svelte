@@ -244,11 +244,4 @@
 		flex: none;
 		white-space: nowrap;
 	}
-	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.side-moving) .title,
-		:global(html.side-moving) .nname {
-			transition: font-size var(--side-ms) var(--side-ease);
-		}
-	}
 </style>

@@ -72,6 +72,12 @@
 	inherits: true;
 	initial-value: 0px;
 }
+/* how wide the column itself is: --side, and its last width while it is shut */
+@property --column {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 360px;
+}
 /* how far the page moves over for it: --side, or 0 where it lies over the page */
 @property --push {
 	syntax: '<length>';
@@ -170,26 +176,12 @@
 		margin-left: var(--push);
 	}
 	/*
-	 * The chat opening or shutting: side.svelte.ts sets --side and --push once, where they
-	 * end, and adds side-moving for as long as it takes; what reads them glides there on its
-	 * own property (the body's margin, the belts', the type that grows with the page, the
-	 * panel's width, the ruler). Gliding the two on the root instead would restyle every
-	 * element of the page on every frame, about 12 ms; this way a frame costs about 2.
-	 * The type sized in --cw glides in its own component, under the same class: a class
-	 * on the root restyles only what its selectors name, a variable there all of it.
+	 * The chat opening or shutting: the page takes its new width at once and its pieces
+	 * slide there (state/glide.ts). The browser's own scroll anchoring stands aside
+	 * meanwhile: the glide keeps the reader's place itself.
 	 */
-	@media (prefers-reduced-motion: no-preference) {
-		html.side-moving body {
-			transition: margin-left var(--side-ms) var(--side-ease);
-		}
-		html.side-moving .bleed {
-			transition:
-				margin-left var(--side-ms) var(--side-ease),
-				margin-right var(--side-ms) var(--side-ease);
-		}
-		html.side-moving .subhead {
-			transition: font-size var(--side-ms) var(--side-ease);
-		}
+	html.side-moving {
+		overflow-anchor: none;
 	}
 	::selection {
 		background: var(--c-ink);

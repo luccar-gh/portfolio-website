@@ -1,4 +1,5 @@
 import { palette } from '#lib/state/palette.svelte.ts';
+import { gliding, MOVED } from '#lib/state/glide.ts';
 import { hexToRgb, type PaletteSlot } from '#lib/design/palettes.ts';
 
 /** the unit as drawn now: 8 px, more on a wide screen that zooms in (layout.css) */
@@ -102,16 +103,21 @@ export function shorthand(b: Box): string {
 	return v.join(' ');
 }
 
-/** Run `fn` now, on resize, on font load and on palette change. Returns cleanup. */
+/**
+ * Run `fn` now, on resize, on font load and once the chat has moved the page; never while
+ * things slide, out of their places. Returns cleanup.
+ */
 export function observe(targets: Element[], fn: () => void): () => void {
-	const ro = new ResizeObserver(() => fn());
+	const ro = new ResizeObserver(() => !gliding() && fn());
 	targets.forEach((t) => ro.observe(t));
 	const onResize = () => fn();
 	window.addEventListener('resize', onResize);
+	window.addEventListener(MOVED, onResize);
 	document.fonts?.ready.then(fn);
 	fn();
 	return () => {
 		ro.disconnect();
 		window.removeEventListener('resize', onResize);
+		window.removeEventListener(MOVED, onResize);
 	};
 }

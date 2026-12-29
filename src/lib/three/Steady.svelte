@@ -14,25 +14,30 @@
 	let held = $state<{ w: number; h: number } | null>(null);
 	let scale = $state(1);
 
+	/** the slot's size while nothing moves: what the canvas is drawn at */
+	let last = { w: 0, h: 0 };
 	$effect(() => {
-		if (!slot || !side.moving) {
-			held = null;
-			scale = 1;
-			return;
-		}
-		// before the next frame: the page has not moved yet, so this is the size it had
-		const r = slot.getBoundingClientRect();
-		held = { w: r.width, h: r.height };
+		if (!slot) return;
 		const ro = new ResizeObserver(([e]) => {
-			const { width, height } = e.contentRect;
-			if (held) scale = Math.min(width / held.w, height / held.h);
+			if (!side.moving) last = { w: e.contentRect.width, h: e.contentRect.height };
 		});
 		ro.observe(slot);
 		return () => ro.disconnect();
 	});
+	// the page has its new layout already; the canvas is held before Threlte sees it
+	$effect(() => {
+		if (!slot || !side.moving || !last.w || !last.h) {
+			held = null;
+			scale = 1;
+			if (slot) last = { w: slot.offsetWidth, h: slot.offsetHeight };
+			return;
+		}
+		held = { ...last };
+		scale = Math.min(slot.offsetWidth / last.w, slot.offsetHeight / last.h);
+	});
 </script>
 
-<div class="slot" bind:this={slot}>
+<div class="slot" data-glide="scale" bind:this={slot}>
 	<div
 		class={['stage', { held }]}
 		style:width={held ? `${held.w}px` : null}

@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { clear } from '#lib/state/clear.svelte.ts';
 	import { editedOn, type Edit } from '#lib/clear/edited.ts';
+	import { gliding, MOVED } from '#lib/state/glide.ts';
 	import { sourceUrl } from '#lib/content/stack.ts';
 
 	type Props = {
@@ -22,8 +23,8 @@
 	/*
 	 * Where the opening line starts on a desktop: the first column of the grid a gutter clear
 	 * of the title's last letter, so it sits close to its title and still on the grid (Carlos,
-	 * 29 Dec 2026); the eighth at the latest, to leave it room. The title's box hugs its text,
-	 * so a title that glides to a new size with the chat moves it too.
+	 * 29 Dec 2026); the eighth at the latest, to leave it room. The title is measured with all
+	 * that room: held to the column it had, it broke in lines and kept that column.
 	 */
 	let at = $state(7);
 	$effect(() => {
@@ -32,7 +33,8 @@
 		if (!box || !t || !lede) return;
 		const wide = matchMedia('(min-width: 60rem)');
 		const place = () => {
-			if (!wide.matches) return;
+			if (!wide.matches || gliding()) return;
+			box.style.setProperty('--at', '8');
 			const st = getComputedStyle(box);
 			const cols = st.gridTemplateColumns.split(' ').map(parseFloat);
 			const gap = parseFloat(st.columnGap);
@@ -46,16 +48,19 @@
 				}
 				x += cols[i] + gap;
 			}
+			box.style.setProperty('--at', `${col}`);
 			at = col;
 		};
 		const watch = new ResizeObserver(place);
 		watch.observe(box);
 		watch.observe(t);
 		wide.addEventListener('change', place);
+		addEventListener(MOVED, place);
 		place();
 		return () => {
 			watch.disconnect();
 			wide.removeEventListener('change', place);
+			removeEventListener(MOVED, place);
 		};
 	});
 	// when git last saw this section change (+page.server.ts); Clear mode shows it
@@ -164,12 +169,6 @@
 		.head {
 			margin-bottom: calc(var(--spacing) * 4);
 			row-gap: calc(var(--spacing) * 2);
-		}
-	}
-	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.side-moving) .title {
-			transition: font-size var(--side-ms) var(--side-ease);
 		}
 	}
 </style>

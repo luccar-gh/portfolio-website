@@ -107,6 +107,7 @@
 	aria-valuetext={side.open ? `Chat open, ${side.width} px` : 'Chat shut'}
 	tabindex="0"
 	data-x="Rulers"
+	data-glide-edge
 	data-no-palette
 	data-sfx="none"
 	style:--off="{-(scrollY % 64)}px"
@@ -125,7 +126,7 @@
 </div>
 
 {#if fine && cursor}
-	<div class="readout pixel" aria-hidden="true">
+	<div class="readout pixel" aria-hidden="true" data-glide-edge>
 		x {String(cursor.x).padStart(4, '0')} · y {String(cursor.y).padStart(5, '0')}
 	</div>
 {/if}
@@ -136,12 +137,13 @@
 		top: 0;
 		bottom: 0;
 		/* the chat's right edge when it is open, the window's when it is shut; moved, not
-		   placed, so its glide is the compositor's alone */
+		   placed, so a drag of it lays out nothing. Over the column's own edge, never
+		   under it (glide.ts slides both) */
 		left: 0;
 		transform: translateX(var(--side));
 		/* a belt (.bleed, layout.css) stops at it */
 		width: 20px;
-		z-index: 40;
+		z-index: 46;
 		display: none;
 		cursor: col-resize;
 		touch-action: none;
@@ -186,12 +188,6 @@
 		width: 20px;
 		height: 1px;
 		background: var(--c-redline);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.side-moving) .ruler,
-		:global(html.side-moving) .readout {
-			transition: transform var(--side-ms) var(--side-ease);
-		}
 	}
 	.readout {
 		position: fixed;

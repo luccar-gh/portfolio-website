@@ -397,8 +397,9 @@
 	function dockIn() {
 		cancelAnimationFrame(frameId);
 		clearTimeout(landing);
-		const left = document.body.getBoundingClientRect().left;
-		const from = { x: feet.x + left, y: feet.y - scrollY };
+		// the page has moved over already: from where it stood in the window before
+		const { left, scroll } = side.before;
+		const from = { x: feet.x + left, y: feet.y - scroll };
 		docked = true;
 		on = null;
 		const to = home();

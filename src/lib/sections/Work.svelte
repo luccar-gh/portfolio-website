@@ -832,10 +832,4 @@
 			font-size: 1.125rem;
 		}
 	}
-	/* sized in --cw: it glides with the page while the chat opens or shuts (layout.css) */
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.side-moving) .items {
-			transition: font-size var(--side-ms) var(--side-ease);
-		}
-	}
 </style>

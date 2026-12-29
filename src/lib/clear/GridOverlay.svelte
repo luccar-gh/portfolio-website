@@ -2,7 +2,7 @@
 	The real grid, not a picture of it: same .wrap/.cols classes as the page,
 	so if the grid changes, the overlay changes with it.
 -->
-<div class="overlay" aria-hidden="true" data-x="GridOverlay">
+<div class="overlay" aria-hidden="true" data-x="GridOverlay" data-glide-edge>
 	<div class="wrap cols h-full">
 		{#each Array(12) as _, i (i)}
 			<div class={['col', { 'hide-sm': i >= 4, 'hide-md': i >= 8 }]}>
@@ -19,11 +19,6 @@
 		left: var(--push);
 		z-index: 60;
 		pointer-events: none;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.side-moving) .overlay {
-			transition: left var(--side-ms) var(--side-ease);
-		}
 	}
 	.col {
 		position: relative;
